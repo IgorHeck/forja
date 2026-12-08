@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/IgorHeck/forja/schemas/agent.schema.json",
+  "title": "forja agent front matter (agents/<name>.md)",
+  "type": "object",
+  "required": ["name", "description", "tools", "model"],
+  "additionalProperties": false,
+  "properties": {
+    "name": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "description": { "type": "string", "minLength": 60, "maxLength": 600 },
+    "tools": { "type": "string", "pattern": "^(Read|Grep|Glob|Bash|Write|Edit|WebFetch|WebSearch|PowerShell)(, (Read|Grep|Glob|Bash|Write|Edit|WebFetch|WebSearch|PowerShell))*$" },
+    "model": { "type": "string", "enum": ["haiku", "sonnet", "opus", "inherit"] },
+    "effort": { "type": "string", "enum": ["low", "medium", "high", "xhigh", "max"] },
+    "color": { "type": "string" }
+  }
+}

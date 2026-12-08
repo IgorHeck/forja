@@ -51,11 +51,26 @@ The director reads this file to decide which skills to summon. Each row is one s
 | mobile-pwa | department | users need the system on their phones, or a manifest/app exists | manifest, service worker, mobile app folder | sonnet | ready |
 | seo | department | there are public pages meant to be found on search engines | public routes, metadata, sitemap, robots | haiku | ready |
 
+## Stacks (stacks) — languages and frameworks
+
+Each stack department reviews and plans the code of its stack; its rule set (`rules/<set>/`, installed by the `regras` tool) holds the day-to-day standards, and its reviewer agent does line-level reviews of diffs.
+
+| Skill | Role | Applies when | Look at (review) | Model | Status |
+| --- | --- | --- | --- | --- | --- |
+| java-spring | department | `pom.xml` or `build.gradle*` exists (Java/Kotlin, Spring Boot, Quarkus) | `src/main/java`, `application*.yml`, build file, `src/test` | sonnet | ready |
+| angular | department | `@angular/core` in a `package.json` | `src/app`, `angular.json`, specs | sonnet | ready |
+| node-typescript | department | a Node.js backend or shared TS package exists (express, nestjs, fastify, prisma...) | `src/`, `package.json`, `tsconfig.json` | sonnet | ready |
+| python-backend | department | `pyproject.toml`/`requirements.txt` with a web framework or workers | app package, settings, tests | sonnet | ready |
+| go-backend | department | `go.mod` exists | `cmd/`, `internal/`, tests | sonnet | ready |
+| dotnet | department | `*.csproj`/`*.sln` exists | projects, `Program.cs`, test projects | sonnet | ready |
+
 ## Quality (qualidade)
 
 | Skill | Role | Applies when | Look at (review) | Model | Status |
 | --- | --- | --- | --- | --- | --- |
 | tdd | department | always for code projects (test strategy) | test folders, coverage config, CI | sonnet | ready |
+| testes-integracao | department | the system has a database, a broker or calls partners | integration test folders, Testcontainers/WireMock/MSW setup, CI | sonnet | ready |
+| cobertura-testes | department | there is a test suite (always for code projects in review mode) | coverage config, reports, CI gates | haiku | ready |
 | testar-webapp | department | the system has a web UI with critical flows | e2e folders, Playwright config | sonnet | ready |
 | dados-teste | department | there are tests or demo/staging environments | factories, fixtures, seed scripts | haiku | ready |
 | homologacao | department | there is a customer who accepts releases, or a staging environment | release process docs, staging config | sonnet | ready |
@@ -119,7 +134,45 @@ The director reads this file to decide which skills to summon. Each row is one s
 
 ## Tools (never summoned as departments)
 
-`enxuto`, `compacto`, `pesquisar-antes`, `interrogar`, `mudanca`, `explorar`, `propor`, `impacto`, `planejar`, `aplicar`, `arquivar`, `decidir`, `virar-issues`, `diagnosticar`, `revisar`, `verificar`, `desembaracar`, `git-seguro`, `logo`, `video-lancamento`, `engenharia-reversa`, `sessao`, `escrever-skill`, `criar-mcp`, `modelos`, `ajuda`, `saas-boilerplate`. The director uses `interrogar` to fill the profile, `decidir` (via the `mentor` agent) to settle conflicts between departments, and `aplicar` / `verificar` when executing an approved plan.
+`enxuto`, `compacto`, `pesquisar-antes`, `interrogar`, `mudanca`, `explorar`, `propor`, `impacto`, `planejar`, `aplicar`, `arquivar`, `decidir`, `virar-issues`, `diagnosticar`, `revisar`, `verificar`, `desembaracar`, `git-seguro`, `logo`, `video-lancamento`, `engenharia-reversa`, `sessao`, `escrever-skill`, `criar-mcp`, `modelos`, `ajuda`, `saas-boilerplate`, `regras`, `corrigir-build`. The director uses `interrogar` to fill the profile, `decidir` (via the `mentor` agent) to settle conflicts between departments, and `aplicar` / `verificar` when executing an approved plan.
+
+## Agents (subagents the skills and the director send)
+
+| Agent | Model | Sent when | Writes code? |
+| --- | --- | --- | --- |
+| `mentor` | opus | consolidating department reports, settling conflicts | no |
+| `arquiteto` | opus | structural decisions, `design.md`, ADR drafts | design docs only |
+| `auditor-seguranca` | opus | security-sensitive change or audit | no |
+| `planejador` | sonnet | drafting `design.md`/`tasks.md` of a change | change folder only |
+| `revisor` | sonnet | general review of a diff | no |
+| `revisor-java` · `revisor-typescript` · `revisor-angular` · `revisor-react` · `revisor-vue` · `revisor-python` · `revisor-go` · `revisor-csharp` | sonnet | review of a diff in that stack (pick by the changed files; run in parallel with `revisor-banco` and `auditor-seguranca` when relevant) | no |
+| `revisor-banco` | sonnet | schema, migration or heavy query in the diff | no |
+| `analista-testes` | sonnet | do the PR's tests prove the change? | no |
+| `cacador-falhas-silenciosas` | sonnet | swallowed errors, integrations, jobs, "fails without error" | no |
+| `verificador` | sonnet | before saying done (runs `scripts/forja-check.mjs`) | no |
+| `testador` | sonnet | writing failing tests first, filling coverage gaps | tests only |
+| `executor-e2e` | sonnet | running or writing browser journeys | e2e tests only |
+| `resolvedor-build` | sonnet | build/typecheck red | minimal fixes |
+| `simplificador` | sonnet | behaviour-preserving cleanup after green | refactors |
+| `otimizador-performance` | sonnet | something is slow; measure first | no |
+| `cacador-falhas` | sonnet | a bug resists the first fix | no |
+| `explorador` | haiku | reading a large repository, drafting the profile | no |
+| `documentador` | haiku | docs updates | docs only |
+| `pesquisador-docs` | haiku | library and API facts for the version in use | no |
+
+## Stack routing (which stack department and reviewer)
+
+| Files in the change | Stack department | Reviewer agent | Rule set |
+| --- | --- | --- | --- |
+| `*.java`, `*.kt`, `pom.xml`, `build.gradle*` | `java-spring` | `revisor-java` | `java`, `kotlin` |
+| Angular files (`*.component.ts`, `angular.json`) | `angular` | `revisor-angular` | `angular`, `typescript`, `web` |
+| `*.tsx`/`*.jsx` (React, Next.js) | `react-boas-praticas` | `revisor-react` | `react`, `typescript`, `web` |
+| `*.vue` | — (no Vue department yet; `revisar` + the `vue` rules) | `revisor-vue` | `vue`, `typescript`, `web` |
+| Node/TS backend files | `node-typescript` | `revisor-typescript` | `typescript` |
+| `*.py` | `python-backend` | `revisor-python` | `python` |
+| `*.go` | `go-backend` | `revisor-go` | `golang` |
+| `*.cs` | `dotnet` | `revisor-csharp` | `csharp` |
+| `*.sql`, migrations, schema files | `modelar-banco`, `migracoes-banco` | `revisor-banco` | `sql` |
 
 ## Change workflow (tools the director runs, never summons as departments)
 
@@ -139,10 +192,18 @@ The director reads this file to decide which skills to summon. Each row is one s
 
 When the user asks for one thing, the director picks the owner without running the full roster. Requests that change behavior of an existing system (types S, M, L in the triage) go through the change workflow above first; the rows below then say which departments contribute.
 
-When the user asks for one thing, the director picks the owner without running the full roster.
-
 | The user talks about | Owner skill | Often also |
 | --- | --- | --- |
+| Java, Spring Boot, Quarkus, JPA, MyBatis, Maven/Gradle | java-spring | modelar-banco, tdd |
+| Angular component, service, form, signals, RxJS, ng build | angular | design-ui, testar-webapp |
+| Node/TypeScript API, NestJS, Express, Prisma | node-typescript | api-design |
+| Python, FastAPI, Django | python-backend | api-design |
+| Go service | go-backend | api-design |
+| C#, .NET, ASP.NET Core, EF Core | dotnet | api-design |
+| build broken, does not compile, type errors | corrigir-build | diagnosticar |
+| coding standards, install rules, `.claude/rules` | regras | — |
+| integration tests, Testcontainers, WireMock, contract tests | testes-integracao | dados-teste |
+| coverage, mutation testing, weak tests | cobertura-testes | tdd |
 | tables, schema, relationships, indexes | modelar-banco | migracoes-banco |
 | migration, alter table, backfill | migracoes-banco | modelar-banco |
 | clinics/customers sharing the system, tenant, isolation | multi-tenant | modelar-banco, seguranca |

@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: backend-integracoes
   argument-hint: "[review|plan] <e-mail to build, or path to e-mail code>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # E-mail

@@ -6,7 +6,7 @@ metadata:
   role: tool
   department: processo
   argument-hint: "[salvar|retomar]"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Session hygiene
@@ -124,6 +124,7 @@ Goal of this stretch: <one sentence>
 - `git-seguro`: commits and pushes before leaving.
 - `aplicar`, `verificar`: the next action is usually the next plan item, checked before ticking.
 - `documentar`: when the note's decisions deserve an ADR.
+- Hooks: `session-start` reminds the next session that `.forja/sessao.md` exists (and lists active changes); `pre-compact` writes `.forja/compactacao.md` with branch, commits, changed files and active changes before every compaction, and tells the summarizer what to keep. Both are in `hooks/` and can be switched off (`FORJA_DISABLED_HOOKS`).
 
 ## Sources
 - [Manage sessions (Claude Code docs)](https://code.claude.com/docs/en/sessions) — `--continue`, `--resume`, `/resume`, `/rename`, `/clear`, `/compact [instructions]`, `/context`, `--fork-session`.

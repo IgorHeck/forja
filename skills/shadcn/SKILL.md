@@ -6,7 +6,7 @@ metadata:
   department: frontend-design
   role: tool
   argument-hint: "<component, block or task, e.g. 'add a data table'>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # shadcn/ui

@@ -6,7 +6,7 @@ metadata:
   role: tool
   department: qualidade
   argument-hint: "[optional: path or focus area]"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Untangle a Messy Codebase

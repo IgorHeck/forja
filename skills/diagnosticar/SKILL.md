@@ -6,7 +6,7 @@ metadata:
   role: tool
   department: qualidade
   argument-hint: "<symptom: error message, failing test, wrong behaviour or slow route>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Diagnose

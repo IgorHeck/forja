@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: opcionais
   argument-hint: "[review|plan] <app, platform or feature>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Mobile e PWA

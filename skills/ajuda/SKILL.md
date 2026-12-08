@@ -6,7 +6,7 @@ metadata:
   role: tool
   department: processo
   argument-hint: "[topic or situation, optional]"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Forja help
@@ -47,9 +47,10 @@ The index of the forja plugin. It tells the user which command fits their situat
     - **The change workflow (every new request or change):** `explorar` (think it through), `propor` (fast path: proposal, specs, impact, design, tasks), `especificar` (proposal and delta specs), `impacto` (where it touches, who is affected, which docs), `planejar` (design and tasks), `aplicar` (implement the tasks), `verificar` (check against the specs), `arquivar` (merge specs and docs into the system), `mudanca` (the hub: start `forja/`, list changes, status).
     - **Start an idea:** `interrogar` (sharpen a vague idea), `pesquisar-mercado`, `definir-mvp`, `priorizar`, `estimar`.
     - **Plan and decide:** `decidir`, `virar-issues`, `tdd`.
-    - **Design and front end:** `design-ui`, `shadcn`, `react-boas-praticas`, `logo`.
+    - **Design and front end:** `design-ui`, `shadcn`, `react-boas-praticas`, `angular`, `logo`.
+    - **Languages and frameworks:** `java-spring`, `node-typescript`, `python-backend`, `go-backend`, `dotnet`, `angular`; standards per language with `regras`.
     - **Data and backend:** `modelar-banco`, `migracoes-banco`, `multi-tenant`, `api-design`, `jobs-filas`, `upload-arquivos`, `integracoes-webhooks`, `auth`, `emails`.
-    - **Quality and review:** `revisar`, `verificar`, `diagnosticar`, `auditar-repo`, `desembaracar`, `testar-webapp`, `performance`, `testes-carga`.
+    - **Quality and review:** `revisar`, `verificar`, `diagnosticar`, `corrigir-build`, `auditar-repo`, `desembaracar`, `tdd`, `testes-integracao`, `cobertura-testes`, `testar-webapp`, `performance`, `testes-carga`.
     - **Security and compliance:** `seguranca`, `lgpd`, `trilha-auditoria`, `documentos-legais`, `segredos-config`, `git-seguro`.
     - **Release and operations:** `lancar`, `github`, `containers-ambientes`, `observabilidade`, `backup-recuperacao`, `incidentes`, `custos-cloud`.
     - **Brazil:** `pagamentos-brasil`, `nota-fiscal`, `whatsapp`, `migracao-dados`.
@@ -77,6 +78,11 @@ The index of the forja plugin. It tells the user which command fits their situat
 | "Which model?" | `modelos recomendar <task>` |
 | "Too long answers or tokens" | `compacto`, `enxuto` |
 | "Make a skill" | `escrever-skill` |
+| "Build is broken / does not compile" | `corrigir-build` |
+| "Install coding standards / rules for my stack" | `regras instalar` |
+| "How covered are we / weak tests" | `cobertura-testes` |
+| "Test with a real database / partner fakes" | `testes-integracao` |
+| "Is forja set up right?" | `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-doctor.mjs"` |
 
 4. If the situation matches nothing, say so, and offer `diretor encaminhar` which routes by a table in the registry.
 
@@ -87,8 +93,12 @@ The index of the forja plugin. It tells the user which command fits their situat
 6. Without naming any skill, a request inside a project is triaged by the `diretor`, which calls the skills the work needs (also when the user picked the wrong one). Writing `forja ...` at the start of a message always starts it. Settings go in the `env` block of Claude Code's `settings.json`:
     - `FORJA_AUTO=off` (or `prefix`): no triage hint on ordinary messages; only messages starting with `forja` or a `/forja:` command are handled.
     - `FORJA_ROUTER=off`: turns the router hook off completely.
-    - `FORJA_GIT_GUARD=on`: turns on `hooks/git-guard.mjs`, which asks for confirmation before risky git commands (off by default).
-   The hook files are `hooks/forja-router.mjs` and `hooks/git-guard.mjs`; they only add a short note or ask for confirmation and never rewrite the prompt. Read the hook files if the user asks for exact behavior.
+    - `FORJA_GIT_GUARD=on`: turns on `hooks/git-guard.mjs`, which asks for confirmation before risky git commands (off by default; also on with the `strict` profile).
+    - `FORJA_HOOK_PROFILE=minimal|standard|strict` (default `standard`): how much the other hooks do. `minimal` keeps only the router, the session-start note and the safety blocks (secrets, destructive commands); `standard` adds config protection, debug-leftover warnings, commit-message checks, the pre-compact snapshot, compact reminders and the stop check; `strict` turns warnings into confirmations, turns on git-guard and the formatter.
+    - `FORJA_DISABLED_HOOKS=id,id`: switches single hooks off (`router`, `git-guard`, `bash-guard`, `edit-guard`, `post-edit`, `session-start`, `pre-compact`, `suggest-compact`, `stop-check`); `FORJA_HOOKS=off` switches all off.
+    - `FORJA_FORMAT=on` (run the project's formatter after edits), `FORJA_TYPECHECK=on` (tsc after TypeScript edits), `FORJA_COMPACT_AT` / `FORJA_COMPACT_EVERY` (compact reminder thresholds).
+   The table of every hook, its event, profile and effect is `hooks/hooks.metadata.json`; the explanation is `docs/hooks.md`. Hooks only add notes, ask, or block secrets; they never rewrite the prompt. Read the hook files if the user asks for exact behavior.
+   **Rules and setup.** Coding standards per language are installed with `/forja:regras` (script `scripts/forja-regras.mjs`); `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-doctor.mjs"` checks the whole setup (Node, git, hook settings, rules for the detected stack, `forja/`, `.gitignore`) and says how to fix each problem.
 
 ### The director
 7. Explain it in five lines: `/forja:diretor revisar [path]` audits an existing system (each relevant department reports on its own area, the mentor settles conflicts, one consolidated report is saved under `docs/diretor/`); `montar <description>` plans a new system or large feature by phase; `continuar` executes an approved plan one item at a time; `encaminhar <request>` picks the one skill that owns a request; `equipe` shows the roster. It builds a project profile first (asking at most a couple of questions), shows the cost before starting (how many subagents, how many on Opus), changes nothing except `docs/diretor/` in `revisar` and `montar`, and asks for confirmation before touching production, money, legal documents, personal data or deletions. A department that is not built yet is reported as "no owner yet", never simulated. Its details are in `skills/diretor/SKILL.md` and its `references/`.
@@ -113,7 +123,8 @@ The index of the forja plugin. It tells the user which command fits their situat
 ## Sources
 - `skills/diretor/references/registry.md` — roles, applicability, models, status and the routing table (read it every time).
 - `skills/diretor/SKILL.md` and `skills/diretor/references/contract.md` — director subcommands and the report contract.
-- `hooks/forja-router.mjs`, `hooks/git-guard.mjs` and `hooks/hooks.json` — the automatic triage and git guard settings (read the header comments).
+- `hooks/hooks.json`, `hooks/hooks.metadata.json` and the header comment of each `hooks/*.mjs` — triage, guards, profiles and switches.
+- `docs/catalogo.md`, `docs/hooks.md`, `docs/regras.md`, `docs/guia.md` — the human documentation (Portuguese, with English twins `*.en.md`).
 - `docs/AUTHORING.md` — the house standard that every skill follows.
 - [Extend Claude with skills (Claude Code docs)](https://code.claude.com/docs/en/skills) — plugin skills are namespaced `/plugin-name:skill-name`.
 - [Subagents (Claude Code docs)](https://code.claude.com/docs/en/sub-agents) — agents bundled with a plugin and their model field.

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/IgorHeck/forja/schemas/rule.schema.json",
+  "title": "forja rule front matter (rules/<set>/<topic>.md)",
+  "description": "Language rules are path-scoped: Claude Code loads them only when it works on matching files. rules/common/* has no front matter and is always loaded.",
+  "type": "object",
+  "required": ["paths"],
+  "additionalProperties": false,
+  "properties": {
+    "paths": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 3 } }
+  }
+}

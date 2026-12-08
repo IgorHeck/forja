@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: arquitetura-dados
   argument-hint: "[review|plan] <what is searched, volume, or repo path>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Search and Filters

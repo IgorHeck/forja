@@ -26,7 +26,7 @@ Este departamento é dono de como o comportamento é provado por testes automati
 6. Combine o que importa antes de escrever: o esforço vai para caminhos críticos e lógica complexa, não para todo caso de borda.
 
 ## Fluxo de trabalho (build)
-1. Leia o Perfil do Projeto e ache o executor de testes e o comando do projeto (scripts do `package.json`: por exemplo `vitest`, `jest`, `node --test`). Não adicione um segundo executor. Rode a suíte uma vez para conhecer a linha de base.
+1. Leia o Perfil do Projeto e ache o executor de testes e o comando do projeto (scripts do `package.json`: por exemplo `vitest`, `jest`, `node --test`). Não adicione um segundo executor. Rode a suíte uma vez para conhecer a linha de base. (Também: Maven/Gradle com JUnit 5; pytest; `go test`; `dotnet test`.) Para os comandos exatos de um teste e da suíte relacionada por stack, leia `references/stacks.md` (traduzido no fim deste arquivo).
 2. Nomeie os comportamentos em frases simples ("uma paciente não pode marcar duas consultas sobrepostas"). Proponha ao usuário como uma lista curta ordenada por importância e obtenha concordância; marque o que deliberadamente não será testado.
 3. Escolha as costuras: a interface pública onde o comportamento é observável (uma função de serviço, uma rota HTTP, a saída renderizada de um componente). Escreva cada costura com uma linha sobre o que ela pega e o que deixa passar; confirme com o usuário. Nenhum teste em costura não confirmada.
 4. **Vermelho.** Escreva um teste para o primeiro comportamento, com um nome que se leia como especificação. Execute. Confirme que falha (e não que dá erro), com a mensagem esperada, porque falta a funcionalidade e não por um erro de digitação.
@@ -137,6 +137,8 @@ O valor esperado é um literal tirado da regra, o relógio é injetado e nada in
 - Para `dados-teste`: fixtures e dados de seed.
 - Para `desembaracar`: testes de caracterização para código legado sem teste.
 - Para `revisar`: o diff dos testes é revisado junto com o código.
+- Para `testes-integracao`: testes de banco, broker, parceiros e contrato; para `cobertura-testes`: medir o que a suíte protege.
+- Agentes: `testador` escreve os testes que falham; `analista-testes` confere os testes de um PR; skills de stack (`java-spring`, `angular`, `node-typescript`, `python-backend`, `go-backend`, `dotnet`) guardam as particularidades de cada framework.
 
 ## Fontes
 - [mattpocock/skills: tdd](https://github.com/mattpocock/skills) (MIT; clone local novos/mattpocock_skills, incluindo tests.md e mocking.md) — costuras, fatias verticais, testes tautológicos e acoplados à implementação, mocks nas fronteiras, injeção; parafraseado.
@@ -144,3 +146,32 @@ O valor esperado é um literal tirado da regra, o relógio é injetado e nada in
 - [addyosmani/agent-skills: test-driven-development](https://github.com/addyosmani/agent-skills) (MIT; clone local) — descoberta da stack e ideias de dimensionamento de testes.
 - [Martin Fowler: Test Pyramid](https://martinfowler.com/bliki/TestPyramid.html) — muitos testes unitários rápidos, menos testes de serviço e de UI, evitar a pirâmide invertida, escrever um teste unitário para um bug achado por um teste amplo.
 - [Guia do Vitest](https://vitest.dev/guide/) — executor citado no plano (página não buscada nesta sessão; questão em aberto: conferir os nomes da API de timers falsos `vi.useFakeTimers` na documentação).
+
+---
+
+# Referência: TDD por stack (`references/stacks.md`)
+
+Leia quando o projeto não for TypeScript/Vitest (o exemplo trabalhado na SKILL.md) ou quando precisar dos comandos exatos para rodar um teste, vê-lo falhar e rodar a suíte relacionada. Use o executor que o projeto já tem; os conjuntos de regras instalados (`.claude/rules/forja/<conjunto>/testing.md`) guardam os detalhes.
+
+| Stack | Rodar um teste (vermelho) | Rodar a suíte relacionada (verde) | Tempo simulado | Simulação de fronteira | Banco real |
+| --- | --- | --- | --- | --- | --- |
+| Java + JUnit 5 (Maven) | `./mvnw -q test -Dtest=AgendaServiceTest#recusaHorarioOcupado` | `./mvnw -q test -Dtest='Agenda*Test'` | injetar `Clock`, `Clock.fixed(...)` | `@Mock` do Mockito, WireMock | Testcontainers + `@ServiceConnection` |
+| Java (Gradle) | `./gradlew test --tests 'AgendaServiceTest.recusaHorarioOcupado'` | `./gradlew test --tests '*Agenda*'` | idem | idem | idem |
+| Kotlin | igual ao Gradle | igual | `Clock` / tempo virtual do `TestScope` | MockK | Testcontainers |
+| TypeScript (Vitest) | `npx vitest run src/agenda/agenda.service.test.ts -t "recusa"` | `npx vitest run src/agenda` | `vi.useFakeTimers()` + `vi.setSystemTime()` | MSW, `vi.fn()` nas fronteiras | `@testcontainers/postgresql` |
+| TypeScript (Jest) | `npx jest src/agenda -t "recusa"` | `npx jest src/agenda` | `jest.useFakeTimers()` | MSW, nock | Testcontainers |
+| Angular (Karma) | `fdescribe`/`fit` localmente, nunca commitados; ou `npx ng test --watch=false --include src/app/agenda/**` | `npx ng test --watch=false` | `fakeAsync` + `tick` | `HttpTestingController`, spy objects | — (lado da API) |
+| Python (pytest) | `python -m pytest tests/test_agenda.py::test_recusa_horario_ocupado -x` | `python -m pytest tests/agenda -q` | `freezegun`/`time-machine` | `respx`, `responses`, `pytest-mock` | Testcontainers / banco de teste do Django |
+| Go | `go test ./internal/agenda -run 'TestAgendar/ocupado' -v` | `go test -race ./internal/agenda/...` | injetar `func() time.Time` ou interface de relógio | `httptest.Server`, fakes escritos à mão | Testcontainers for Go |
+| .NET (xUnit) | `dotnet test --filter "FullyQualifiedName~AgendaServiceTests.Agendar_HorarioOcupado"` | `dotnet test --filter "FullyQualifiedName~Agenda"` | `FakeTimeProvider` | NSubstitute/Moq, WireMock.Net | Testcontainers + Respawn |
+| PHP (PHPUnit) | `vendor/bin/phpunit --filter test_recusa_horario_ocupado` | `vendor/bin/phpunit tests/Agenda` | `Carbon::setTestNow()` | `Http::fake()`, Mockery | `RefreshDatabase` |
+
+## Vermelho pelo motivo certo, por stack
+- **Java/Kotlin:** erro de compilação não é vermelho — crie o método com um corpo que lança `UnsupportedOperationException` (ou devolve um valor errado) para o teste compilar e falhar na asserção.
+- **TypeScript:** erro de tipo no teste não é vermelho — declare antes a assinatura da função; o que precisa falhar é a asserção.
+- **Python/Go:** `ImportError`/símbolo indefinido não é vermelho — crie o esboço e rode de novo.
+- **Componentes Angular/React:** a mensagem de falha deve citar o texto/papel que o usuário veria e que está faltando.
+
+## Nomes em projetos em português
+- Java: `deveRecusarAgendamento_quandoHorarioOcupado()` ou `@DisplayName("recusa agendamento em horário ocupado")`.
+- TS/Python/Go/.NET: siga a caixa da linguagem com o comportamento no nome; mantenha um idioma por arquivo de teste.

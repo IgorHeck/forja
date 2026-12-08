@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: backend-integracoes
   argument-hint: "[review|plan] <API, route or OpenAPI file>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # API Design

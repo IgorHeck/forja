@@ -14,22 +14,17 @@
 //
 // The hook only ADDS a short note to the conversation; it never blocks or rewrites the prompt.
 
-import { stdin, stdout, env, cwd } from "node:process";
+import { stdout, env, cwd } from "node:process";
 import { existsSync } from "node:fs";
 import { dirname, join, parse } from "node:path";
+import { hookEnabled, readInput } from "./lib/runtime.mjs";
 
+// FORJA_ROUTER=off is kept for compatibility; FORJA_DISABLED_HOOKS=router and FORJA_HOOKS=off also work.
 const mode = (env.FORJA_ROUTER || "on").toLowerCase();
-if (mode === "off") process.exit(0);
+if (mode === "off" || !hookEnabled("router", "minimal")) process.exit(0);
 
-let raw = "";
-for await (const chunk of stdin) raw += chunk;
-
-let input;
-try {
-  input = JSON.parse(raw);
-} catch {
-  process.exit(0);
-}
+const input = await readInput();
+if (!input) process.exit(0);
 
 const prompt = typeof input?.prompt === "string" ? input.prompt.trim() : "";
 if (!prompt) process.exit(0);
@@ -69,8 +64,8 @@ if (auto === "off" || auto === "prefix") process.exit(0);
 if (prompt.length < 15 || prompt.startsWith("/")) process.exit(0);
 
 // Only inside a project: look for a marker in the working directory or its parents.
-const markers = [".git", "package.json", "pyproject.toml", "requirements.txt", "go.mod", "pom.xml", "composer.json", "Gemfile", "Cargo.toml", "forja", "docs"];
-let dir = cwd();
+const markers = [".git", "package.json", "pyproject.toml", "requirements.txt", "go.mod", "pom.xml", "build.gradle", "build.gradle.kts", "composer.json", "Gemfile", "Cargo.toml", "forja", "docs"];
+let dir = input.cwd || cwd();
 const root = parse(dir).root;
 let inProject = false;
 for (let i = 0; i < 6 && dir && dir !== root; i++) {

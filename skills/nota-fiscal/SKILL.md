@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: brasil
   argument-hint: "[review|plan] <city, tax regime, provider or repo path>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Nota Fiscal (NFS-e)

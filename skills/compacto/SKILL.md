@@ -6,7 +6,7 @@ metadata:
   department: processo
   role: tool
   argument-hint: "[on|off]"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Terse replies and context hygiene (compacto)
@@ -70,6 +70,7 @@ Cuts the words of Claude's replies, not their content, and watches the context w
 - `especificar`, `planejar` — their phase ends are the usual moments to compact; the files in `specs/<number>-<name>/` carry the state across a `/compact` or `/clear`.
 - `sessao` — for saving and resuming session state when a longer break is coming.
 - `documentar` — when the user wants the full written version of something that terse mode would shorten.
+- Hooks: `suggest-compact` counts tool calls and reminds Claude to propose `/compact` at the next boundary (thresholds `FORJA_COMPACT_AT`, `FORJA_COMPACT_EVERY`); `pre-compact` saves `.forja/compactacao.md` and gives the summarizer the list of what must survive.
 
 ## Sources
 - [Claude Code: Manage costs effectively](https://code.claude.com/docs/en/costs) — `/clear` between tasks, `/compact` with focus instructions, `/context`, `/usage`, subagents for verbose work, cost of compacting a large context.

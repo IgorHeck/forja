@@ -6,7 +6,7 @@ metadata:
   role: tool
   department: opcionais
   argument-hint: "[start|customize|checklist|decide] <project name or question>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # SaaS boilerplate (Open SaaS on Wasp)

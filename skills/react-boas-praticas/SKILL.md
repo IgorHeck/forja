@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: frontend-design
   argument-hint: "[review|plan] <component, route or path>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # React and Next.js Best Practices

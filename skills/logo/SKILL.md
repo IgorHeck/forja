@@ -6,7 +6,7 @@ metadata:
   department: opcionais
   role: tool
   argument-hint: "<new logo for NAME | critique FILE.svg | export FILE.svg>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Logo and Brand-Mark Design

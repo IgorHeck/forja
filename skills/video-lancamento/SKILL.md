@@ -6,7 +6,7 @@ metadata:
   role: tool
   department: opcionais
   argument-hint: "[--tom <preset>] [--formato horizontal|vertical|quadrado] [--duracao s] [--sem-musica] [--voz]"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Launch video from the code

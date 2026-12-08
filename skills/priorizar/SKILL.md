@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: produto
   argument-hint: "[review|plan] <backlog, issue list or roadmap>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Prioritization

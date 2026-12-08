@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: processo
   argument-hint: "[iniciar|atualizar [mudança]|decisao <titulo>|regra <titulo>|runbook <titulo>|auditar|consolidar] [review|plan]"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # System Documentation

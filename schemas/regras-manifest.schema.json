@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/IgorHeck/forja/schemas/regras-manifest.schema.json",
+  "title": "Installed forja rules manifest (.claude/rules/forja/.forja-regras.json)",
+  "description": "Written by scripts/forja-regras.mjs. The hash of every file lets updates preserve files the user edited.",
+  "type": "object",
+  "required": ["version", "sets", "files"],
+  "properties": {
+    "version": { "type": "string" },
+    "sets": { "type": "array", "items": { "type": "string" } },
+    "files": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{16}$" } },
+    "updated": { "type": "string" }
+  }
+}

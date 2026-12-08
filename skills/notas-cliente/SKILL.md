@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: crescimento-producao
   argument-hint: "[review|plan] <release, PR list or changelog>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Customer-facing release notes

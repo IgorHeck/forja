@@ -24,7 +24,8 @@ Uma revisão de uma mudança. O resultado: uma lista curta e ordenada de problem
 3. Leia quem chama e quem é chamado por cada função alterada (busque os usos), mais os testes que a tocam.
 4. Percorra os eixos em ordem (Regras abaixo). Escreva cada achado candidato com o caso que o dispara.
 5. Execute, não adivinhe, quando for barato: os testes alterados, a checagem de tipos, o caminho suspeito. Achados sustentados por saída são mais fortes; o que não foi executado é informado como não executado.
-6. Agrupe, numere, dê um veredito.
+6. **Distribua para especialistas** quando houver subagentes e a mudança tiver mais que alguns arquivos: envie em paralelo o agente revisor de cada stack do diff (`revisor-java`, `revisor-typescript`, `revisor-angular`, `revisor-react`, `revisor-vue`, `revisor-python`, `revisor-go`, `revisor-csharp` — tabela "Roteamento por stack" em `../diretor/references/registry.md`), `revisor-banco` para schema/migrações/consultas pesadas, `analista-testes` para os testes, `cacador-falhas-silenciosas` para código de integrações e jobs, `auditor-seguranca` para autenticação, dinheiro, dados pessoais ou de saúde. Dê a cada um a base, a lista de arquivos e a intenção. Junte os achados, tire duplicados, mantenha a evidência.
+7. Agrupe, numere, dê um veredito.
 
 ## Regras
 
@@ -74,6 +75,8 @@ Uma revisão de uma mudança. O resultado: uma lista curta e ordenada de problem
 - Para `seguranca`, `performance`, `lancar`: achados nessas áreas que precisam de profundidade.
 - De `aplicar`, `tdd`: trabalho concluído que precisa de um segundo par de olhos.
 - Para `auditar-repo`: quando os problemas estão por toda parte, não nesta mudança.
+- Agentes: os revisores por stack (`revisor-java`, `revisor-typescript`, `revisor-angular`, `revisor-react`, `revisor-vue`, `revisor-python`, `revisor-go`, `revisor-csharp`), `revisor-banco`, `analista-testes`, `cacador-falhas-silenciosas`, `auditor-seguranca`; o agente geral `revisor` roda esta skill num contexto limpo.
+- As regras instaladas (`rules/common/code-review.md` e os conjuntos por stack, skill `regras`) são o padrão que os revisores aplicam.
 
 ## Fontes
 - [Google Engineering Practices: The Standard of Code Review](https://google.github.io/eng-practices/review/reviewer/standard.html) — aprovar quando a mudança melhora a saúde do código; rotular nits.

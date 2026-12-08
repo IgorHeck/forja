@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: infra-operacao
   argument-hint: "[review|plan] <Dockerfile, compose file or environment to work on>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Containers and environments

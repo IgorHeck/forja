@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: opcionais
   argument-hint: "[review|plan] <AI feature or use case>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # IA no produto

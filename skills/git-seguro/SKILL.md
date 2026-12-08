@@ -6,7 +6,7 @@ metadata:
   role: tool
   department: processo
   argument-hint: "[ligar|desligar]"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Safe Git
@@ -83,6 +83,7 @@ Rules and an optional hook that make destructive git commands hard to run by acc
 - To `desembaracar`: branch and tag baselines for the refactor.
 - To `lancar`: tags and releases that go to production.
 - From `aplicar`, `tdd`: commit cadence after each green step.
+- Hooks: `git-guard` (risky history commands, off by default, on with `FORJA_GIT_GUARD=on` or the `strict` profile) and `bash-guard` (always on: destructive shell commands ask; `git commit` with a secret in the staged diff is blocked; debug leftovers and non-Conventional subjects are flagged). Rule set `common/git-workflow.md` (skill `regras`).
 
 ## Sources
 - [Git: git-push](https://git-scm.com/docs/git-push) — `--force` vs `--force-with-lease`, explicit expect form, background fetch caveat, `--force-if-includes`.

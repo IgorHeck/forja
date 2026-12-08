@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: seguranca-conformidade
   argument-hint: "[review|plan] <system, repository path or entity set>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Audit trail: who did what to which record, provably

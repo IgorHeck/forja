@@ -6,7 +6,7 @@ metadata:
   department: processo
   role: tool
   argument-hint: "<request or change-name> [leve|padrao|completo]"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Propose a change (propor)

@@ -6,7 +6,7 @@ metadata:
   role: tool
   department: qualidade
   argument-hint: "[branch | PR number | files]"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Code Review
@@ -33,7 +33,8 @@ A review of one change. The outcome: a short, ordered list of problems that each
 3. Read callers and callees of every changed function (search for usages), plus the tests touching them.
 4. Walk the axes in order (Rules below). Write each candidate finding with its triggering case.
 5. Run, do not guess, when cheap: the changed tests, the type check, the one suspicious path. Findings backed by output are stronger; anything not run is reported as not run.
-6. Group, number, give a verdict.
+6. **Fan out to specialists** when subagents are available and the change is more than a few files: send in parallel the reviewer agent of each stack in the diff (`revisor-java`, `revisor-typescript`, `revisor-angular`, `revisor-react`, `revisor-vue`, `revisor-python`, `revisor-go`, `revisor-csharp` — table "Stack routing" in `../diretor/references/registry.md`), `revisor-banco` for schema/migrations/heavy queries, `analista-testes` for the tests, `cacador-falhas-silenciosas` for integration and job code, `auditor-seguranca` for auth, money, personal or health data. Give each the base, the file list and the intent. Merge their findings, drop duplicates, keep the evidence.
+7. Group, number, give a verdict.
 
 ## Rules
 
@@ -83,6 +84,8 @@ A review of one change. The outcome: a short, ordered list of problems that each
 - To `seguranca`, `performance`, `lancar`: findings in those areas that need depth.
 - From `aplicar`, `tdd`: finished work needing a second pair of eyes.
 - To `auditar-repo`: when the problems are everywhere, not in this change.
+- Agents: the stack reviewers (`revisor-java`, `revisor-typescript`, `revisor-angular`, `revisor-react`, `revisor-vue`, `revisor-python`, `revisor-go`, `revisor-csharp`), `revisor-banco`, `analista-testes`, `cacador-falhas-silenciosas`, `auditor-seguranca`; the general `revisor` agent runs this skill in a fresh context.
+- The installed rules (`rules/common/code-review.md` and the stack sets, skill `regras`) are the standard the reviewers apply.
 
 ## Sources
 - [Google Engineering Practices: The Standard of Code Review](https://google.github.io/eng-practices/review/reviewer/standard.html) — approve when the change improves code health; label nits.

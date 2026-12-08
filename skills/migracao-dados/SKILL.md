@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: brasil
   argument-hint: "[review|plan] <source system, target system, or migration folder>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Migração de Dados

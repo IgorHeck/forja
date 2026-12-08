@@ -1,0 +1,17 @@
+{
+  "name": "forja",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Repository tooling for the forja Claude Code plugin (validators and tests). The plugin itself needs only Node >= 18 at runtime; there are no dependencies.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "validate": "node scripts/ci/validate.mjs",
+    "validate:strict": "node scripts/ci/validate.mjs --strict",
+    "test": "node --test tests/hooks.test.mjs tests/lib.test.mjs tests/scripts.test.mjs",
+    "check": "npm run validate && npm test",
+    "regras": "node scripts/forja-regras.mjs",
+    "doctor": "node scripts/forja-doctor.mjs"
+  }
+}

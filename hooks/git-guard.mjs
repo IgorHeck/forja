@@ -1,28 +1,21 @@
 #!/usr/bin/env node
 // forja git-guard: asks for confirmation before risky git commands.
-// OFF by default. Turn it on by setting FORJA_GIT_GUARD=on in the "env" block of
-// your Claude Code settings.json (user or project). Without it this script exits at once.
+// OFF by default. Turned on by FORJA_GIT_GUARD=on, or by the strict profile
+// (FORJA_HOOK_PROFILE=strict). FORJA_GIT_GUARD=off keeps it off even in strict.
 // It never blocks outright: it returns "ask", so you still decide.
 
-import { stdin, stdout, env } from "node:process";
+import { stdout, env } from "node:process";
+import { hookEnabled, readInput, shellParts } from "./lib/runtime.mjs";
 
-if ((env.FORJA_GIT_GUARD || "").toLowerCase() !== "on") process.exit(0);
+const flag = (env.FORJA_GIT_GUARD || "").toLowerCase();
+const on = flag === "on" ? hookEnabled("git-guard", "minimal") : flag !== "off" && hookEnabled("git-guard", "strict");
+if (!on) process.exit(0);
 
-let raw = "";
-for await (const chunk of stdin) raw += chunk;
-
-let input;
-try {
-  input = JSON.parse(raw);
-} catch {
-  process.exit(0);
-}
-
+const input = await readInput();
 const command = input?.tool_input?.command;
-if (input?.tool_name !== "Bash" || typeof command !== "string") process.exit(0);
+if (!input || !["Bash", "PowerShell"].includes(input.tool_name) || typeof command !== "string") process.exit(0);
 
-// Split on shell separators so "cd x && git push -f" is still seen.
-const parts = command.split(/&&|\|\||;|\n|\|/).map((s) => s.trim());
+const parts = shellParts(command);
 
 const rules = [
   [/\bgit\s+(?:-C\s+\S+\s+)?push\b.*(?:--force(?!-with-lease)\b|--force-with-lease\b|\s-f\b|\s-[a-zA-Z]*f[a-zA-Z]*\b)/, "force push rewrites remote history"],

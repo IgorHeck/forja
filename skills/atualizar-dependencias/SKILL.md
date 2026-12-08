@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: qualidade
   argument-hint: "[review|plan] <repo | package | upgrade target>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Dependency Updates

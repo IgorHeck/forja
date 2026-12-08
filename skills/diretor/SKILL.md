@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: processo
   argument-hint: "triagem <pedido> | revisar [caminho] | montar <descrição> | continuar | encaminhar <pedido> | rota | equipe"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Diretor
@@ -16,8 +16,27 @@ Read before acting:
 
 - `references/contract.md` — the `build` / `review` / `plan` modes and the report formats every department returns.
 - `references/profile.md` — the Project Profile passed to every department.
-- `references/registry.md` — who exists, when each department applies, which model it runs on, and the routing table.
+- `references/registry.md` — who exists, when each department applies, which model it runs on, the agents table, the stack routing table and the request routing table.
 - `references/dispatch.md` — the exact brief sent to each department subagent and the consolidation brief for the mentor.
+
+## When to use
+- Any request to build, change, fix, review, plan, document, test, secure or release something in a project, when the user did not name a skill, named one that does not fit, or needs several (the `forja-router` hook usually starts it).
+- A whole-system review (`revisar`), a new system or large feature (`montar`), resuming a plan (`continuar`).
+
+**Not for:** plain questions, chat, or a trivial one-line edit.
+
+## How forja fits together
+
+```text
+pedido ─▶ hook forja-router ─▶ diretor (triagem) ─▶ skills (setores e ferramentas)
+                                     │                  │
+                                     │                  ├─▶ agentes (revisores por stack, verificador, testador...)
+                                     │                  └─▶ scripts (forja-check, forja-regras, forja-status)
+                                     └─▶ regras instaladas (.claude/rules/forja) + hooks de segurança e qualidade
+```
+
+- **Skills** say how to do the work; **rules** (installed by the `regras` tool) are the standards Claude follows while doing it; **agents** do focused work in a separate context; **hooks** guard and inform automatically; **scripts** are the deterministic parts (verification loop, rules installer, status).
+- Stack work routes through the stack table in `references/registry.md`: the stack department (`java-spring`, `angular`, `node-typescript`, `python-backend`, `go-backend`, `dotnet`, `react-boas-praticas`) and its reviewer agent.
 
 ## Subcommands
 
@@ -49,7 +68,7 @@ Goal: understand what the user really asked, pick the smallest set of skills tha
 
 ### 1. Read the request and the project (cheap, no questions yet)
 
-1. Strip the leading word `forja`. Read `forja/config.yaml` and `docs/diretor/perfil.md` if they exist; otherwise glance at the repository (package files, folders) or send the `explorador` agent when the repository is large.
+1. Strip the leading word `forja`. Read `forja/config.yaml` and `docs/diretor/perfil.md` if they exist; otherwise glance at the repository (package files, folders) or send the `explorador` agent when the repository is large. Note the stack (the `session-start` hook already reports it); if the request writes code and `.claude/rules/forja/` lacks the stack's rule set, add "instalar regras (`regras`)?" to the triage line once.
 2. Look for the signals in `forja/config.yaml` `rigor.always_completo` and in the registry "Applies when" column: authentication, money, personal or health data, tenants, public API, production data migration, more than three areas.
 
 ### 2. Classify
@@ -58,7 +77,7 @@ Goal: understand what the user really asked, pick the smallest set of skills tha
 | --- | --- | --- |
 | **Q** question | "como funciona", "o que é", opinion, explanation | Answer directly. `pesquisar-antes` only if it needs library facts. No change folder. |
 | **T** trivial | one file or line, no behavior change: typo, rename, formatting, copy | Do it directly under the `enxuto` rules. No change folder. |
-| **B** bug | error, failing test, "não funciona" | `diagnosticar` first; then the result is a T or an S. |
+| **B** bug | error, failing test, "não funciona" | `diagnosticar` first; then the result is a T or an S. A red build or typecheck goes to `corrigir-build` (agent `resolvedor-build`). |
 | **S** small change | one area, small behavior change | Rigor `leve`: `propor` (proposal + tasks) → `aplicar`. |
 | **M** feature or behavior change | one area, a new capability or a changed requirement | Rigor `padrao`: `propor` (`especificar` → `impacto` → `planejar`), then stop and show; apply on the next request. |
 | **L** high-risk or wide | any `always_completo` signal, or more than three areas | Rigor `completo`: `propor` with the departments in plan mode and the `mentor`; decisions to the user before the tasks. |
@@ -96,8 +115,9 @@ Forja keeps every change in a folder (`forja/changes/<name>/`) with its proposal
 1. **Plan** (`propor`): proposal and delta specs (`especificar`), then `impacto`, then design and tasks (`planejar`). The director's part is the impact step: it chooses the departments from the registry signals and the proposal, dispatches them in plan mode scoped to the change with the "Change impact brief" in `references/dispatch.md`, and (at `completo`) has the `mentor` consolidate with the "Change consolidation brief". Each department returns an Impact Note (format in `references/contract.md`).
 2. **Show and stop.** Present a table: artifacts, rigor, departments consulted, decisions for the user, number of tasks. Wait.
 3. **Apply** (`aplicar`): task by task, each with its owner skill's rules, tests first where behavior changes, verification shown before a box is ticked. If the plan turns out wrong the work pauses and the artifact is updated (`mudanca atualizar`) with the user's confirmation.
-4. **Verify** (`verificar`, change mode): completeness, correctness, coherence, impact coverage. Advisory; the user decides.
-5. **Archive** (`arquivar`): merge the delta specs into `forja/specs/`, push decisions, architecture, API, runbook, guide and glossary changes into the system manual through `documentar`, draft the release notes, move the folder to `forja/changes/arquivo/`. One combined summary and a confirmation before anything is written.
+4. **Review** (`revisar`): send the reviewer agents that match the changed files (stack routing table) in parallel, plus `revisor-banco` for schema/migrations, `analista-testes` for the tests and `auditor-seguranca` at rigor `completo`; merge their findings into one list.
+5. **Verify** (`verificar`, change mode, with `scripts/forja-check.mjs` for the code phases): completeness, correctness, coherence, impact coverage. Advisory; the user decides.
+6. **Archive** (`arquivar`): merge the delta specs into `forja/specs/`, push decisions, architecture, API, runbook, guide and glossary changes into the system manual through `documentar`, draft the release notes, move the folder to `forja/changes/arquivo/`. One combined summary and a confirmation before anything is written.
 
 Several changes can be in flight. `continuar` and every action pick the change from the conversation, or list the active ones and ask.
 
@@ -250,3 +270,13 @@ If subagents are not available in the current app, run the departments one by on
 - `mudanca`, `propor`, `impacto`, `arquivar` — the change workflow described above.
 - `aplicar`, `verificar` — used by `continuar` and by the change workflow.
 - `documentar` — the consolidated documents feed `docs/` and the decisions log.
+- `regras` — installs the stack's rule set the first time code is written in a project.
+- Stack departments (`java-spring`, `angular`, `node-typescript`, `python-backend`, `go-backend`, `dotnet`) and the reviewer agents in the registry's agents table.
+- `corrigir-build` / `resolvedor-build` — red builds found during `continuar` or `aplicar`.
+
+## Sources
+- `references/contract.md`, `references/profile.md`, `references/registry.md`, `references/dispatch.md` — forja's own contracts.
+- [Claude Code: Subagents](https://code.claude.com/docs/en/sub-agents) — dispatching departments and reviewers in separate contexts, model per agent.
+- [Claude Code: Hooks](https://code.claude.com/docs/en/hooks) — how the `forja-router` note reaches the conversation (`UserPromptSubmit` additional context).
+- [OpenSpec](https://github.com/Fission-AI/OpenSpec) (MIT) — the change workflow (see `CREDITS.md`).
+- [ECC](https://github.com/affaan-m/ECC) (MIT) — per-stack reviewer agents and "review by the files that changed" routing.

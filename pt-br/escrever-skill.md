@@ -75,6 +75,7 @@ Uma skill é uma pasta com um `SKILL.md` que o Claude carrega quando um pedido c
 - `pesquisar-antes`: achar skills existentes e documentação oficial antes de escrever uma nova.
 - `criar-mcp`: quando a capacidade precisa de uma conexão viva com uma API, e não de instruções.
 - `documentar`: para documentação de projeto, que não é uma skill.
+- `node scripts/ci/validate.mjs` (repositório da forja): confere o front matter contra `schemas/skill.schema.json`, o par em `pt-br/`, as referências, as entradas no registro e no catálogo; rode antes de commitar uma skill nova da forja. Regras (`rules/`) e agentes (`agents/`) têm seus próprios schemas em `schemas/`.
 - `aprender`: uma lição que é uma regra de uma linha pertence ao `CLAUDE.md`, não a uma skill nova.
 - `verificar`: conferência final de que os arquivos existem e o validador passa.
 

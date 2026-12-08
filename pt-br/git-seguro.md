@@ -74,6 +74,7 @@ Regras e um hook opcional que dificultam executar comandos git destrutivos por a
 - Para `desembaracar`: branch e tags de base para a refatoração.
 - Para `lancar`: tags e releases que vão para produção.
 - De `aplicar`, `tdd`: cadência de commits após cada etapa verde.
+- Hooks: `git-guard` (comandos que reescrevem histórico; desligado por padrão, ligado com `FORJA_GIT_GUARD=on` ou no perfil `strict`) e `bash-guard` (sempre ligado: comandos de shell destrutivos perguntam; `git commit` com segredo no diff preparado é bloqueado; restos de depuração e assuntos fora do Conventional Commits são apontados). Conjunto de regras `common/git-workflow.md` (skill `regras`).
 
 ## Fontes
 - [Git: git-push](https://git-scm.com/docs/git-push) — `--force` vs `--force-with-lease`, forma explícita de esperado, ressalva do fetch em segundo plano, `--force-if-includes`.

@@ -115,6 +115,7 @@ Objetivo deste trecho: <uma frase>
 - `git-seguro`: commits e pushes antes de sair.
 - `aplicar`, `verificar`: a próxima ação costuma ser o próximo item do plano, conferido antes de marcar.
 - `documentar`: quando as decisões da nota merecem um ADR.
+- Hooks: `session-start` lembra a próxima sessão de que existe `.forja/sessao.md` (e lista as mudanças ativas); `pre-compact` grava `.forja/compactacao.md` com branch, commits, arquivos alterados e mudanças ativas antes de toda compactação, e diz ao resumidor o que manter. Os dois ficam em `hooks/` e podem ser desligados (`FORJA_DISABLED_HOOKS`).
 
 ## Fontes
 - [Manage sessions (documentação do Claude Code)](https://code.claude.com/docs/en/sessions) — `--continue`, `--resume`, `/resume`, `/rename`, `/clear`, `/compact [instruções]`, `/context`, `--fork-session`.

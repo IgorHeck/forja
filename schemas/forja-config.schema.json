@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/IgorHeck/forja/schemas/forja-config.schema.json",
+  "title": "forja/config.yaml (project configuration of the change workflow)",
+  "description": "Created by /forja:mudanca iniciar. Add '# yaml-language-server: $schema=<raw URL of this file>' at the top of config.yaml for editor completion.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "language": { "type": "string", "default": "pt-BR" },
+    "context": { "type": "string", "maxLength": 51200 },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "proposal": { "type": "array", "items": { "type": "string" } },
+        "specs": { "type": "array", "items": { "type": "string" } },
+        "impact": { "type": "array", "items": { "type": "string" } },
+        "design": { "type": "array", "items": { "type": "string" } },
+        "tasks": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "rigor": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default": { "type": "string", "enum": ["leve", "padrao", "completo"] },
+        "always_completo": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "departments": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "always": { "type": "array", "items": { "type": "string" } },
+        "never": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

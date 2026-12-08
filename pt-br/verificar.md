@@ -23,7 +23,7 @@ O último portão antes de qualquer afirmação de sucesso. O resultado: um rela
 5. O verificador não confia no que não viu: relatos de agentes são conferidos contra o diff real.
 
 ## Fluxo de trabalho
-1. Detecte os comandos a partir do projeto: scripts do `package.json`, `Makefile`, workflow de CI (`.github/workflows`). Use os nomes do próprio projeto; não invente scripts. Anote a lista.
+1. Detecte os comandos a partir do projeto: scripts do `package.json`, `Makefile`, workflow de CI (`.github/workflows`), wrappers do Maven/Gradle, `pyproject.toml`, `go.mod`, `*.csproj`. Use os nomes do próprio projeto; não invente scripts. Atalho: `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-check.mjs" --simular` lista o que a forja rodaria por módulo (monorepos inclusive); sem `--simular` ele roda build, tipos, lint, testes, varredura de segredos, varredura de restos de depuração e diff, e imprime a tabela de relatório abaixo (`--cobertura` acrescenta cobertura, `--continuar` não para no primeiro vermelho, `--json` para máquinas). Compare o plano dele com o CI e acrescente o que o CI roda e ele não viu.
 2. Rode as fases nesta ordem, cada uma completa e recente, parando para informar no primeiro vermelho quando as fases seguintes dependem dele: estado da instalação, build, checagem de tipos, lint, testes unitários, testes de integração ou e2e (se existirem e rodarem), busca de segredos, revisão do diff.
 3. Leia a saída inteira e o código de saída, conte as falhas, não confie só na linha de resumo.
 4. Confira a afirmação em si: para uma correção de bug, execute o sintoma original; para uma funcionalidade, percorra os critérios de aceite linha a linha contra a especificação ou o plano.
@@ -103,6 +103,8 @@ Formato do relatório da mudança, no idioma da configuração:
 - Para `git-seguro`: commit e push após um relatório verde.
 - Para `arquivar`: depois do modo mudança sem CRÍTICO; para `aplicar` e `mudanca atualizar`: tarefas CRÍTICAS e defeitos de artefato.
 - De `tdd`, `aplicar`, `desembaracar`: cada etapa termina aqui.
+- Para `corrigir-build` (agente `resolvedor-build`): build ou checagem de tipos vermelhos; para `cobertura-testes`: cobertura abaixo do gate combinado.
+- O agente `verificador` roda esta skill num contexto limpo; `scripts/forja-check.mjs` é o motor determinístico dela e compartilha os padrões de segredos e de depuração com os hooks `bash-guard`, `edit-guard` e `stop-check` (`scripts/lib/patterns.mjs`).
 
 ## Fontes
 - [Superpowers: verification-before-completion](https://github.com/obra/superpowers) (MIT; clone local novos/obra_superpowers) — lei de ferro, função de portão, tabela de falhas comuns; parafraseado.

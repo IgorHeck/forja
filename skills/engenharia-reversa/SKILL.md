@@ -6,7 +6,7 @@ metadata:
   role: tool
   department: opcionais
   argument-hint: "<path or name of the target> <the question to answer>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Reverse engineering (optional)

@@ -6,7 +6,7 @@ metadata:
   role: tool
   department: processo
   argument-hint: "<idea for the skill or path of the skill to improve>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Writing a skill
@@ -84,6 +84,7 @@ A skill is a folder with a `SKILL.md` that Claude loads when a request matches i
 - `pesquisar-antes`: find existing skills and official docs before writing a new one.
 - `criar-mcp`: when the capability needs a live API connection rather than instructions.
 - `documentar`: for project documentation, which is not a skill.
+- `node scripts/ci/validate.mjs` (forja repository): checks front matter against `schemas/skill.schema.json`, the `pt-br/` twin, references, registry and catalog entries; run it before committing a new forja skill. Rules (`rules/`) and agents (`agents/`) have their own schemas in `schemas/`.
 - `aprender`: a lesson that is a one-line rule belongs in `CLAUDE.md`, not in a new skill.
 - `verificar`: final check that the files exist and the validator passes.
 

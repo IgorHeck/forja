@@ -6,7 +6,7 @@ metadata:
   department: processo
   role: tool
   argument-hint: "[idea or plan]"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Interview the idea (interrogar)

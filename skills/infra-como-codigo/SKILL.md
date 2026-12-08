@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: infra-operacao
   argument-hint: "[review|plan] <infra folder, cloud provider or system to provision>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Infrastructure as code

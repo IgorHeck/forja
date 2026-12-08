@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: backend-integracoes
   argument-hint: "[review|plan] <integration, provider or webhook endpoint>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Integrations and Webhooks

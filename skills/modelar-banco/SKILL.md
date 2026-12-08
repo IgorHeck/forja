@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: arquitetura-dados
   argument-hint: "[review|plan] <entities, business rules or path to schema>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Database Modeling

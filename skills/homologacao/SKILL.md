@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: qualidade
   argument-hint: "[review|plan] <release | system | customer>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Customer Acceptance (Homologação)

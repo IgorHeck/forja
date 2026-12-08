@@ -6,7 +6,7 @@ metadata:
   role: tool
   department: processo
   argument-hint: "[configurar|recomendar <task>]"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Models: which one, where it is set

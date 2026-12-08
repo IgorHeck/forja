@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: processo
   role: tool
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Research before building (pesquisar-antes)

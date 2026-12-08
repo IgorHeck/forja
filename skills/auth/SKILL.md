@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: backend-integracoes
   argument-hint: "[review|plan] <what to build, or path to auth code>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Authentication and Authorization

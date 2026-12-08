@@ -38,9 +38,10 @@ O índice do plugin forja. Diz ao usuário qual comando serve para a situação 
     - **O fluxo da mudança (todo pedido novo ou mudança):** `explorar` (pensar a fundo), `propor` (caminho rápido: proposta, specs, impacto, design, tarefas), `especificar` (proposta e specs delta), `impacto` (onde mexe, quem é afetado, quais docs), `planejar` (design e tarefas), `aplicar` (implementar as tarefas), `verificar` (conferir contra as specs), `arquivar` (levar specs e docs para o sistema), `mudanca` (o hub: iniciar `forja/`, listar mudanças, status).
     - **Começar uma ideia:** `interrogar` (afiar uma ideia vaga), `pesquisar-mercado`, `definir-mvp`, `priorizar`, `estimar`.
     - **Planejar e decidir:** `decidir`, `virar-issues`, `tdd`.
-    - **Design e front-end:** `design-ui`, `shadcn`, `react-boas-praticas`, `logo`.
+    - **Design e front-end:** `design-ui`, `shadcn`, `react-boas-praticas`, `angular`, `logo`.
+    - **Linguagens e frameworks:** `java-spring`, `node-typescript`, `python-backend`, `go-backend`, `dotnet`, `angular`; padrões por linguagem com `regras`.
     - **Dados e back-end:** `modelar-banco`, `migracoes-banco`, `multi-tenant`, `api-design`, `jobs-filas`, `upload-arquivos`, `integracoes-webhooks`, `auth`, `emails`.
-    - **Qualidade e revisão:** `revisar`, `verificar`, `diagnosticar`, `auditar-repo`, `desembaracar`, `testar-webapp`, `performance`, `testes-carga`.
+    - **Qualidade e revisão:** `revisar`, `verificar`, `diagnosticar`, `corrigir-build`, `auditar-repo`, `desembaracar`, `tdd`, `testes-integracao`, `cobertura-testes`, `testar-webapp`, `performance`, `testes-carga`.
     - **Segurança e conformidade:** `seguranca`, `lgpd`, `trilha-auditoria`, `documentos-legais`, `segredos-config`, `git-seguro`.
     - **Lançamento e operação:** `lancar`, `github`, `containers-ambientes`, `observabilidade`, `backup-recuperacao`, `incidentes`, `custos-cloud`.
     - **Brasil:** `pagamentos-brasil`, `nota-fiscal`, `whatsapp`, `migracao-dados`.
@@ -68,6 +69,11 @@ O índice do plugin forja. Diz ao usuário qual comando serve para a situação 
 | "Qual modelo?" | `modelos recomendar <tarefa>` |
 | "Respostas longas demais ou muitos tokens" | `compacto`, `enxuto` |
 | "Fazer uma skill" | `escrever-skill` |
+| "O build quebrou / não compila" | `corrigir-build` |
+| "Instalar padrões de código / regras da minha stack" | `regras instalar` |
+| "Quanto está coberto / testes fracos" | `cobertura-testes` |
+| "Testar com banco real / simular parceiros" | `testes-integracao` |
+| "A forja está bem instalada?" | `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-doctor.mjs"` |
 
 4. Se a situação não combina com nada, diga isso e ofereça o `diretor encaminhar`, que roteia por uma tabela no registro.
 
@@ -78,8 +84,12 @@ O índice do plugin forja. Diz ao usuário qual comando serve para a situação 
 6. Sem nomear nenhuma skill, um pedido dentro de um projeto é triado pelo `diretor`, que chama as skills de que o trabalho precisa (também quando o usuário escolheu a errada). Escrever `forja ...` no início de uma mensagem sempre o inicia. As configurações vão no bloco `env` do `settings.json` do Claude Code:
     - `FORJA_AUTO=off` (ou `prefix`): sem aviso de triagem em mensagens comuns; só mensagens que começam com `forja` ou um comando `/forja:` são tratadas.
     - `FORJA_ROUTER=off`: desliga o hook roteador por completo.
-    - `FORJA_GIT_GUARD=on`: liga o `hooks/git-guard.mjs`, que pede confirmação antes de comandos git arriscados (desligado por padrão).
-   Os arquivos dos hooks são `hooks/forja-router.mjs` e `hooks/git-guard.mjs`; eles só acrescentam uma nota curta ou pedem confirmação e nunca reescrevem o prompt. Leia os arquivos dos hooks se o usuário perguntar o comportamento exato.
+    - `FORJA_GIT_GUARD=on`: liga o `hooks/git-guard.mjs`, que pede confirmação antes de comandos git arriscados (desligado por padrão; também ligado no perfil `strict`).
+    - `FORJA_HOOK_PROFILE=minimal|standard|strict` (padrão `standard`): quanto os outros hooks fazem. `minimal` mantém só o roteador, a nota de início de sessão e os bloqueios de segurança (segredos, comandos destrutivos); `standard` acrescenta proteção de configs, avisos de restos de depuração, checagem da mensagem de commit, o retrato antes da compactação, lembretes de compactar e a checagem ao parar; `strict` transforma avisos em confirmações, liga o git-guard e o formatador.
+    - `FORJA_DISABLED_HOOKS=id,id`: desliga hooks específicos (`router`, `git-guard`, `bash-guard`, `edit-guard`, `post-edit`, `session-start`, `pre-compact`, `suggest-compact`, `stop-check`); `FORJA_HOOKS=off` desliga todos.
+    - `FORJA_FORMAT=on` (roda o formatador do projeto depois das edições), `FORJA_TYPECHECK=on` (tsc depois de editar TypeScript), `FORJA_COMPACT_AT` / `FORJA_COMPACT_EVERY` (limites do lembrete de compactar).
+   A tabela de todos os hooks, evento, perfil e efeito é `hooks/hooks.metadata.json`; a explicação está em `docs/hooks.md`. Hooks só acrescentam notas, perguntam ou bloqueiam segredos; nunca reescrevem o prompt. Leia os arquivos dos hooks se o usuário perguntar o comportamento exato.
+   **Regras e instalação.** Padrões de código por linguagem são instalados com `/forja:regras` (script `scripts/forja-regras.mjs`); `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-doctor.mjs"` confere a instalação inteira (Node, git, configuração dos hooks, regras da stack detectada, `forja/`, `.gitignore`) e diz como corrigir cada problema.
 
 ### O diretor
 7. Explique em cinco linhas: `/forja:diretor revisar [caminho]` audita um sistema existente (cada setor relevante relata sobre a própria área, o mentor resolve conflitos, um relatório consolidado é salvo em `docs/diretor/`); `montar <descrição>` planeja um sistema novo ou uma feature grande por fases; `continuar` executa um plano aprovado um item por vez; `encaminhar <pedido>` escolhe a única skill dona de um pedido; `equipe` mostra a lista de setores. Ele monta primeiro um perfil do projeto (com no máximo duas perguntas), mostra o custo antes de começar (quantos subagentes, quantos em Opus), não altera nada além de `docs/diretor/` em `revisar` e `montar`, e pede confirmação antes de tocar produção, dinheiro, documentos legais, dados pessoais ou exclusões. Um setor que ainda não foi construído aparece como "sem responsável ainda", nunca é simulado. Os detalhes estão em `skills/diretor/SKILL.md` e em suas `references/`.

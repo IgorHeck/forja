@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: frontend-design
   argument-hint: "[shape|document|extract|system|critique|audit|polish|bolder|quieter|distill|harden|onboard|animate|colorize|typeset|layout|delight|clarify|adapt|optimize|review|plan] [target]"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # UI Design and Front-End Quality

@@ -6,7 +6,7 @@ metadata:
   role: tool
   department: processo
   argument-hint: "<service or API to connect>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Building an MCP server

@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: seguranca-conformidade
   argument-hint: "[review|plan|audit] <question, file/folder, or 'full audit'>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Application Security

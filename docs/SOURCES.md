@@ -22,6 +22,16 @@ Gerado a partir da seção `Sources` de cada `SKILL.md`. Cada linha é uma fonte
 - [ANPD - Guia orientativo: Cookies e proteção de dados pessoais](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia-orientativo-cookies-e-protecao-de-dados-pessoais.pdf) - cookie categories, banner expectations; the PDF itself could not be opened, so details come from the summary below (see open question in rule 18).
 - [Lefosse - ANPD publica guia orientativo sobre cookies](https://lefosse.com/noticias/anpd-publica-guia-orientativo-sobre-o-uso-de-cookies) - law-firm summary: publication 18 Oct 2022, cookie criteria, legitimate interest for audience measurement, banner rules.
 
+## angular
+- [Angular documentation (angular.dev)](https://angular.dev/overview) — components, signals, control flow, DI, routing, forms.
+- [Angular: Signals guide](https://angular.dev/guide/signals) — `signal`, `computed`, `effect`, `linkedSignal`, `resource`.
+- [Angular style guide](https://angular.dev/style-guide) — naming, file organisation, one concept per file.
+- [Angular: Security](https://angular.dev/best-practices/security) — sanitization, bypass APIs, CSP, Trusted Types, XSRF.
+- [Angular: Testing](https://angular.dev/guide/testing) — TestBed, HTTP testing, component harnesses, router testing harness.
+- [Angular: Update guide](https://angular.dev/update-guide) and [releases and support](https://angular.dev/reference/releases) — one major at a time, supported versions.
+- [RxJS documentation](https://rxjs.dev/guide/overview) — flattening operators and error handling.
+- [ECC: angular-developer skill and rules/angular](https://github.com/affaan-m/ECC) (MIT) — version-aware guidance and review checklist; paraphrased.
+
 ## api-design
 - [RFC 9457 - Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html) — error media type, members, extension members, security note on internals.
 - [Microsoft Azure Architecture: RESTful web API design](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design) — noun resources, method semantics, status codes per method, limit/offset caps, versioning options, 202 async pattern.
@@ -117,6 +127,17 @@ Gerado a partir da seção `Sources` de cada `SKILL.md`. Cada linha é uma fonte
 - [Redis: Cache stampede prevention](https://redis.antirez.com/fundamental/cache-stampede-prevention.html) — `SET NX PX` lock with token check, early refresh (X-Fetch), serving stale.
 - [Cloudflare blog: Sometimes I cache](https://blog.cloudflare.com/sometimes-i-cache/) — cache lock vs probabilistic early revalidation, and the note that most services do not need it.
 
+## cobertura-testes
+- [Google Testing Blog: Code Coverage Best Practices](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html) — coverage as a signal, diff coverage, no single magic number.
+- [JaCoCo documentation](https://www.jacoco.org/jacoco/trunk/doc/) — Maven/Gradle integration, check rules.
+- [PIT mutation testing](https://pitest.org/) — mutation operators and Maven/Gradle usage.
+- [Stryker Mutator](https://stryker-mutator.io/) — mutation testing for JS/TS and .NET.
+- [Vitest coverage](https://vitest.dev/guide/coverage) — v8/istanbul providers and thresholds.
+- [coverage.py](https://coverage.readthedocs.io/) — branch coverage, configuration, exclusions.
+- [Go: The cover story](https://go.dev/blog/cover) — Go coverage tooling.
+- [coverlet](https://github.com/coverlet-coverage/coverlet) — .NET coverage collection.
+- [ECC: test-coverage command, pr-test-analyzer agent, ai-regression-testing](https://github.com/affaan-m/ECC) (MIT) — gap analysis approach; paraphrased.
+
 ## compacto
 - [Claude Code: Manage costs effectively](https://code.claude.com/docs/en/costs) — `/clear` between tasks, `/compact` with focus instructions, `/context`, `/usage`, subagents for verbose work, cost of compacting a large context.
 - [Claude Code best practices](https://code.claude.com/docs/en/best-practices) — `/clear` after two failed corrections, `/compact` with a focus, one clean session per task.
@@ -133,6 +154,14 @@ Gerado a partir da seção `Sources` de cada `SKILL.md`. Cada linha é uma fonte
 - [Docker Compose: Use Compose in production](https://docs.docker.com/compose/how-tos/production/) — override file for production, removing code mounts, restart policy.
 - [Docker Compose: Environment variables best practices](https://docs.docker.com/compose/how-tos/environment-variables/best-practices/) — secrets over env vars, per-environment env files.
 - [Docker Desktop: WSL best practices](https://docs.docker.com/desktop/features/wsl/best-practices/) — keep bind-mounted code on the Linux filesystem; inotify events.
+
+## corrigir-build
+- [Maven Dependency Plugin: tree](https://maven.apache.org/plugins/maven-dependency-plugin/tree-mojo.html) and [Gradle: viewing and debugging dependencies](https://docs.gradle.org/current/userguide/viewing_debugging_dependencies.html) — conflict diagnosis.
+- [TypeScript: module resolution](https://www.typescriptlang.org/docs/handbook/modules/reference.html) — `NodeNext`, `exports`, ESM/CJS.
+- [Angular: build budgets](https://angular.dev/tools/cli/build#configuring-size-budgets) — budget errors.
+- [Go modules reference](https://go.dev/ref/mod) — `go mod tidy`.
+- [NuGet: Central Package Management](https://learn.microsoft.com/en-us/nuget/consume-packages/central-package-management) — versions in `Directory.Packages.props`.
+- [ECC: build-error-resolver and the per-language build resolvers](https://github.com/affaan-m/ECC) (MIT) — minimal-diff policy and per-stack error tables; paraphrased.
 
 ## criar-mcp
 - [mcp-builder skill (anthropics/skills, Apache-2.0)](https://github.com/anthropics/skills/tree/main/skills/mcp-builder) — four-phase process, tool naming, pagination, annotations, evaluation method (10 questions), TypeScript v2 vs v1 guidance, quality checklist.
@@ -213,6 +242,13 @@ Gerado a partir da seção `Sources` de cada `SKILL.md`. Cada linha é uma fonte
 - [git-bisect documentation](https://git-scm.com/docs/git-bisect) — `git bisect run` automation (standard Git feature; page not re-fetched in this session, open question: confirm flags against the page).
 - [PostgreSQL docs: EXPLAIN](https://www.postgresql.org/docs/current/sql-explain.html) — ANALYZE and BUFFERS for the perf branch; ANALYZE executes the statement.
 
+## diretor
+- `references/contract.md`, `references/profile.md`, `references/registry.md`, `references/dispatch.md` — forja's own contracts.
+- [Claude Code: Subagents](https://code.claude.com/docs/en/sub-agents) — dispatching departments and reviewers in separate contexts, model per agent.
+- [Claude Code: Hooks](https://code.claude.com/docs/en/hooks) — how the `forja-router` note reaches the conversation (`UserPromptSubmit` additional context).
+- [OpenSpec](https://github.com/Fission-AI/OpenSpec) (MIT) — the change workflow (see `CREDITS.md`).
+- [ECC](https://github.com/affaan-m/ECC) (MIT) — per-stack reviewer agents and "review by the files that changed" routing.
+
 ## documentar
 - [arc42 overview](https://arc42.org/overview) and [arc42 documentation](https://docs.arc42.org/home/) — the 12 section names and purposes; the material is licensed CC BY-SA 4.0, so only the structure is used and all text is own wording.
 - [Diataxis](https://diataxis.fr/) and [Diataxis: start here](https://diataxis.fr/start-here/) — the four types, their purposes, and the action/cognition and acquisition/application axes.
@@ -233,6 +269,14 @@ Gerado a partir da seção `Sources` de cada `SKILL.md`. Cada linha é uma fonte
 - [ANPD - International Data Transfer](https://www.gov.br/anpd/pt-br/assuntos/assuntos-internacionais/transferencia-internacional-de-dados/international-affairs) — standard contractual clauses (Res. CD/ANPD 19/2024).
 - [ANPD - Comunicação de Incidente de Segurança](https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis) — 3-business-day deadline used in DPA incident clause.
 - [Resolução CD/ANPD 18/2024 (copy hosted by TJBA)](https://www.tjba.jus.br/extrajudicial/wp-content/uploads/2024/08/RESOLUCAO-ANPD-No-18-Encarregado-de-Dados.pdf) — publication of the encarregado's identity and contact.
+
+## dotnet
+- [ASP.NET Core documentation](https://learn.microsoft.com/en-us/aspnet/core/) — minimal APIs, ProblemDetails, options validation, authorization policies, health checks.
+- [EF Core documentation](https://learn.microsoft.com/en-us/ef/core/) — tracking vs no-tracking, split queries, concurrency tokens, migrations, raw SQL.
+- [Integration tests in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests) — `WebApplicationFactory`.
+- [Build resilient HTTP apps](https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience) — standard resilience handler.
+- [TimeProvider](https://learn.microsoft.com/en-us/dotnet/standard/datetime/timeprovider-overview) — testable time.
+- [ECC: dotnet-patterns, csharp-testing, rules/csharp](https://github.com/affaan-m/ECC) (MIT) — checklists; paraphrased.
 
 ## emails
 - [React Email skill and docs (resend/react-email, MIT)](https://github.com/resend/react-email) — components, `pixelBasedPreset`, styling rules, required classes, rendering to HTML and plain text, sending, i18n, 102 KB clipping, accessibility; read from `skills/react-email/SKILL.md` and its references in the local clone; rewritten in my own words.
@@ -320,6 +364,15 @@ Gerado a partir da seção `Sources` de cada `SKILL.md`. Cada linha é uma fonte
 - [GitHub docs: customizing code scanning (CodeQL)](https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/customizing-your-advanced-setup-for-code-scanning) — language identifiers (`javascript-typescript`, `actions`) and weekly schedule.
 - Real workflows read for patterns (MIT, paraphrased, not copied): morluto/rea (release-please config, PR template, actionlint config), better-auth/better-auth (zizmor and PR-title workflows; it uses changesets for releases), github/spec-kit (issue forms, `config.yml`, CodeQL, Dependabot). Also adapted: `git-workflow-and-versioning` and `ci-cd-and-automation` (addyosmani/agent-skills), `github-ops` and `git-workflow` (affaan-m/ECC), `triage` and `to-issues` (mattpocock/skills). Better-auth skills were not used (no licence); trailofbits skills not used.
 
+## go-backend
+- [Effective Go](https://go.dev/doc/effective_go) and [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) — idioms, naming, errors, interfaces.
+- [net/http package](https://pkg.go.dev/net/http) — routing patterns (Go 1.22), server timeouts, `MaxBytesReader`.
+- [errgroup](https://pkg.go.dev/golang.org/x/sync/errgroup) — bounded concurrency with cancellation.
+- [log/slog](https://pkg.go.dev/log/slog) — structured logging.
+- [Go: Data race detector](https://go.dev/doc/articles/race_detector), [fuzzing](https://go.dev/doc/security/fuzz/) and [govulncheck](https://go.dev/doc/security/vuln/) — testing and security tooling.
+- [sqlc documentation](https://docs.sqlc.dev/) — type-safe SQL.
+- [ECC: golang-patterns, golang-testing, rules/golang](https://github.com/affaan-m/ECC) (MIT) — checklists; paraphrased.
+
 ## homologacao
 - [Wikipedia: Acceptance testing](https://en.wikipedia.org/wiki/Acceptance_testing) — acceptance criteria, business-language cases, pass thresholds, sign-off, alpha/beta, contract and regulation acceptance.
 - [ISTQB glossary (PDF)](https://api.glossary.istqb.org/storage/help/R0uz58NqLzUz48LVUuyGSF76NFj4LHQazSs0GlNS.pdf) — definitions of acceptance testing, UAT and regression testing.
@@ -387,6 +440,16 @@ Gerado a partir da seção `Sources` de cada `SKILL.md`. Cada linha é uma fonte
 - [obra/superpowers: brainstorming](https://github.com/obra/superpowers) (MIT) — look before you ask, echo the request back, ask only what changes what gets built.
 - [addyosmani/agent-skills: interview-me and idea-refine](https://github.com/addyosmani/agent-skills) (MIT) — one question at a time until confident about the underlying intent.
 - [Claude Code best practices: let Claude interview you](https://code.claude.com/docs/en/best-practices) — interview, then write the spec, then build in a fresh session.
+
+## java-spring
+- [Spring Boot reference documentation](https://docs.spring.io/spring-boot/reference/) — configuration properties, testing slices, Actuator, virtual threads, `@ServiceConnection`.
+- [Spring Data JPA reference](https://docs.spring.io/spring-data/jpa/reference/) — projections, entity graphs, pagination, modifying queries.
+- [Spring Security reference](https://docs.spring.io/spring-security/reference/) — `SecurityFilterChain`, method security, resource server, password encoding.
+- [Spring Framework: Problem Details (ProblemDetail)](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html) and [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) — error responses.
+- [Testcontainers for Java](https://java.testcontainers.org/) — real databases in tests.
+- [Quarkus guides](https://quarkus.io/guides/) — CDI scopes, Panache, Dev Services, reactive and blocking.
+- [Hibernate ORM user guide](https://docs.jboss.org/hibernate/orm/current/userguide/html_single/Hibernate_User_Guide.html) — fetching strategies and N+1.
+- [ECC: springboot-patterns, springboot-security, springboot-tdd, springboot-verification, jpa-patterns, java-coding-standards, mybatis-patterns, quarkus-*](https://github.com/affaan-m/ECC) (MIT) — checklists and review priorities; paraphrased and merged.
 
 ## jobs-filas
 - [BullMQ: Retrying failing jobs](https://docs.bullmq.io/guide/retrying-failing-jobs) — `attempts`, fixed and exponential backoff formula, jitter option, custom backoff strategies.
@@ -505,6 +568,18 @@ Gerado a partir da seção `Sources` de cada `SKILL.md`. Cada linha é uma fonte
 - [Meilisearch docs: Tenant tokens](https://www.meilisearch.com/docs/learn/security/multitenancy_tenant_tokens) and [Typesense docs: Scoped search keys](https://typesense.org/docs/29.0/api/api-keys.html) — server-signed tenant scoping for search.
 - [Lei 13.787/2018](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13787.htm) — 20-year minimum retention from last entry for patient records.
 - [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) — deletion and permitted retention (art. 16), data-subject rights (art. 18).
+
+## node-typescript
+- [TypeScript handbook and tsconfig reference](https://www.typescriptlang.org/tsconfig/) — `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`.
+- [Node.js documentation](https://nodejs.org/docs/latest/api/) — `fetch`, `AbortSignal.timeout`, `AsyncLocalStorage`, process signals.
+- [NestJS documentation](https://docs.nestjs.com/) — modules, pipes and validation, guards, exception filters, configuration.
+- [Express 5 migration guide](https://expressjs.com/en/guide/migrating-5.html) — async error handling.
+- [Fastify documentation](https://fastify.dev/docs/latest/) — validation and serialization, encapsulation.
+- [Prisma documentation](https://www.prisma.io/docs) — select/include, transactions, migrate deploy, raw queries.
+- [Zod documentation](https://zod.dev/) — schema parsing and inferred types.
+- [Vitest guide](https://vitest.dev/guide/) and [MSW docs](https://mswjs.io/docs/) — tests, coverage, network mocking.
+- [Node.js Best Practices (goldbergyoni)](https://github.com/goldbergyoni/nodebestpractices) — read for checklist ideas only (CC BY-SA 4.0; nothing copied).
+- [ECC: typescript-patterns, backend-patterns, nestjs-patterns, rules/typescript](https://github.com/affaan-m/ECC) (MIT) — review priorities; paraphrased.
 
 ## nota-fiscal
 - [Portal NFS-e (gov.br/nfse)](https://www.gov.br/nfse/pt-br) — official hub for the national standard.
@@ -653,6 +728,15 @@ Gerado a partir da seção `Sources` de cada `SKILL.md`. Cada linha é uma fonte
 - [OpenSpec spec-driven schema](https://github.com/Fission-AI/OpenSpec/blob/main/schemas/spec-driven/schema.yaml) — artifact order and instructions (MIT, Fission AI)
 - Local: /home/claude/novos/Fission-AI_OpenSpec/skills/openspec-propose/SKILL.md, docs/opsx.md
 
+## python-backend
+- [FastAPI documentation](https://fastapi.tiangolo.com/) — dependencies, response models, async vs sync path operations, testing.
+- [Django documentation](https://docs.djangoproject.com/en/stable/) — querysets (`select_related`), transactions, deployment checklist.
+- [SQLAlchemy 2.0 documentation](https://docs.sqlalchemy.org/en/20/) — 2.0 style, loader strategies, sessions.
+- [pytest documentation](https://docs.pytest.org/) — fixtures, parametrize.
+- [Ruff documentation](https://docs.astral.sh/ruff/) — lint and format rules.
+- [Pydantic documentation](https://docs.pydantic.dev/latest/) — models and settings.
+- [ECC: python-patterns, python-testing, fastapi-patterns, django-*, rules/python](https://github.com/affaan-m/ECC) (MIT) — checklists; paraphrased.
+
 ## react-boas-praticas
 - [Next.js docs: Fetching data](https://nextjs.org/docs/app/getting-started/fetching-data) — parallel and sequential fetching, streaming with Suspense and `loading.js`, `React.cache`, preloading, `use()` with promises.
 - [Next.js docs: Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components) — `"use client"` boundary and bundle impact, passing minimal props, children slots, providers, `server-only`.
@@ -662,6 +746,11 @@ Gerado a partir da seção `Sources` de cada `SKILL.md`. Cada linha é uma fonte
 - [Next.js docs: optimizePackageImports](https://nextjs.org/docs/app/api-reference/config/next-config-js/optimizePackageImports) — option marked experimental, default optimized package list.
 - [React docs: React Compiler introduction](https://react.dev/learn/react-compiler/introduction) — automatic memoization, stable status, manual memoization guidance, Next.js 15.3.1 or later.
 - [vercel-labs/agent-skills react-best-practices and composition-patterns](https://github.com/vercel-labs/agent-skills) — idea only, no licence file in the local clone (`/home/claude/novos/vercel-labs_agent-skills`); category list and rule topics used as a checklist of ideas, all text written in own wording and facts taken from the Next.js and React docs above.
+
+## regras
+- [Claude Code: How Claude remembers your project — `.claude/rules/` and path-specific rules](https://code.claude.com/docs/en/memory) — rules directory, `paths` front matter, user-level rules, symlink behaviour.
+- [Claude Code: Plugins reference](https://code.claude.com/docs/en/plugins-reference) — plugin components (rules are not one of them; hence the installer).
+- [ECC: rules/ layered structure and installer](https://github.com/affaan-m/ECC) (MIT) — common + language layering and "specific overrides general"; forja added detection, hashes and preservation of edits.
 
 ## resolver-feedback-pr
 - [gh pr view manual](https://cli.github.com/manual/gh_pr_view) — `--comments`, `--json` fields (reviews, comments, reviewDecision, latestReviews).
@@ -780,6 +869,16 @@ Gerado a partir da seção `Sources` de cada `SKILL.md`. Cada linha é uma fonte
 - [Locust, Running without the web UI](https://docs.locust.io/en/stable/running-without-web-ui.html) — headless flags, exit codes, failing on stats, CI example.
 - [Brendan Gregg, The USE Method](https://www.brendangregg.com/usemethod.html) — finding resource bottlenecks.
 - [Google SRE Book, Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/) — latency, saturation and percentile thinking.
+
+## testes-integracao
+- [Testcontainers](https://testcontainers.com/) and [Testcontainers for Java](https://java.testcontainers.org/) — containers per language, reuse, modules.
+- [Spring Boot: Testcontainers support](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html) — `@ServiceConnection`.
+- [WireMock documentation](https://wiremock.org/docs/) — stubbing, fault simulation, request verification.
+- [Mock Service Worker](https://mswjs.io/docs/) — network-level mocking in Node.
+- [Pact documentation](https://docs.pact.io/) — consumer-driven contracts, provider verification, can-i-deploy.
+- [ASP.NET Core integration tests](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests) — `WebApplicationFactory`.
+- [Martin Fowler: The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html) — integration and contract layers.
+- [ECC: springboot-tdd, python-testing, golang-testing, csharp-testing, contract-first](https://github.com/affaan-m/ECC) (MIT) — per-stack practices; paraphrased.
 
 ## trilha-auditoria
 - [Lei 13.787/2018](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/L13787.htm) — art. 2 integrity/authenticity/confidentiality, art. 4 protection against unauthorised access and alteration, art. 6 retention of at least 20 years and recording of final disposal.

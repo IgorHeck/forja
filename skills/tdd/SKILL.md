@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: qualidade
   argument-hint: "[review|plan] <behaviour to build, or path to the tests>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Test-Driven Development
@@ -34,7 +34,7 @@ This department owns how behaviour gets proven by automated tests. The outcome i
 6. Agree what matters before writing: effort goes to critical paths and complex logic, not every edge.
 
 ## Workflow (build)
-1. Read the Project Profile and find the project's test runner and command (`package.json` scripts: for example `vitest`, `jest`, `node --test`). Do not add a second runner. Run the suite once to know the baseline.
+1. Read the Project Profile and find the project's test runner and command (`package.json` scripts: for example `vitest`, `jest`, `node --test`; Maven/Gradle with JUnit 5; pytest; `go test`; `dotnet test`). Do not add a second runner. Run the suite once to know the baseline. For the exact one-test and related-suite commands per stack, read `references/stacks.md`.
 2. Name the behaviours in plain sentences ("a patient cannot book two overlapping appointments"). Propose them to the user as a short list ordered by importance and get agreement; mark what is deliberately not tested.
 3. Choose the seams: the public interface where behaviour is observable (a service function, an HTTP route, a component's rendered output). Write each seam with one line on what it catches and what it misses; confirm with the user. No test at an unconfirmed seam.
 4. **Red.** Write one test for the first behaviour, with a name that reads as a specification. Run it. Confirm it fails (not errors out), with the expected message, because the feature is missing and not because of a typo.
@@ -145,6 +145,8 @@ Decisions the user usually has to make: which runner (recommend Vitest for new V
 - To `dados-teste`: fixtures and seed data.
 - To `desembaracar`: characterisation tests for untested legacy code.
 - To `revisar`: the test diff is reviewed with the code.
+- To `testes-integracao`: database, broker, partner and contract tests; to `cobertura-testes`: measuring what the suite protects.
+- Agents: `testador` writes the failing tests; `analista-testes` checks a PR's tests; stack skills (`java-spring`, `angular`, `node-typescript`, `python-backend`, `go-backend`, `dotnet`) hold framework specifics.
 
 ## Sources
 - [mattpocock/skills: tdd](https://github.com/mattpocock/skills) (MIT; local clone novos/mattpocock_skills, including tests.md and mocking.md) — seams, vertical slices, tautological and implementation-coupled tests, boundary mocking, injection; paraphrased.

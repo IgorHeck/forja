@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: infra-operacao
   argument-hint: "[review|plan] <cloud account, bill, service or feature to analyse>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Cloud cost

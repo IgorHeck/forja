@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/IgorHeck/forja/schemas/hooks-metadata.schema.json",
+  "title": "forja hooks sidecar (hooks/hooks.metadata.json)",
+  "type": "object",
+  "required": ["hooks"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "note": { "type": "string" },
+    "hooks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "script", "event", "profile", "effect", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+          "script": { "type": "string", "pattern": "^hooks/[a-z-]+[.]mjs$" },
+          "event": { "type": "string", "enum": ["SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "PreCompact", "Stop", "SessionEnd", "SubagentStop", "Notification"] },
+          "profile": { "type": "string", "enum": ["minimal", "standard", "strict"] },
+          "effect": { "type": "string" },
+          "description": { "type": "string", "minLength": 20 }
+        }
+      }
+    }
+  }
+}

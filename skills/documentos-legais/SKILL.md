@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: seguranca-conformidade
   argument-hint: "[review|plan] <product, repository path or document name>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Legal documents: drafts, versions and proof of acceptance

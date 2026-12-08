@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: processo
   argument-hint: "[review|plan] <milestone, sprint or incident>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Retrospectiva

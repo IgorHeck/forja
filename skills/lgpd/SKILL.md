@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: seguranca-conformidade
   argument-hint: "[review|plan] <system, repository path or feature>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # LGPD: privacy and data protection engineering

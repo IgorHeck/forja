@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: qualidade
   argument-hint: "[review|plan] <url, route or flow to test>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Web App Testing (Playwright)

@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: infra-operacao
   argument-hint: "[configurar|issue|branch|pr|release|ci <tipo>|limpar|auditar] [review|plan]"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # GitHub Standard

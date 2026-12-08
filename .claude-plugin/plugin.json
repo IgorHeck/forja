@@ -1,13 +1,14 @@
 {
   "name": "forja",
   "displayName": "Forja",
-  "version": "0.1.0",
-  "description": "Igor's unified plugin: departments of skills for building systems end to end, coordinated by the diretor skill (review a whole system or plan a new one), plus mentor (Opus) and explorador (Haiku) agents.",
+  "version": "0.2.0",
+  "description": "Igor's plugin for building systems end to end: 97 skills organised as departments and coordinated by the diretor (change workflow, stacks Java/Spring, Angular, Node/TypeScript, Python, Go, .NET, testing, security, Brazil), 26 agents (per-stack reviewers, verifier, test writers, build fixer), safety and quality hooks with profiles, path-scoped coding rules for 13 stacks installed by a script, and zero-dependency scripts (verification loop, rules installer, doctor).",
   "author": {
     "name": "Igor Henrique Heck",
     "url": "https://github.com/IgorHeck"
   },
+  "homepage": "https://github.com/IgorHeck/forja#readme",
   "repository": "https://github.com/IgorHeck/forja",
   "license": "MIT",
-  "keywords": ["skills", "orchestration", "saas", "lgpd", "brasil", "architecture", "devops"]
+  "keywords": ["skills", "agents", "hooks", "rules", "orchestration", "java", "spring", "angular", "typescript", "testing", "saas", "lgpd", "brasil"]
 }

@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: infra-operacao
   argument-hint: "[review|plan] <repo, service or leaked secret to handle>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Configuration and secrets

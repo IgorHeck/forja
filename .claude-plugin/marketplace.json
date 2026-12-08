@@ -1,7 +1,16 @@
 {
   "name": "forja",
-  "owner": { "name": "Igor Henrique Heck" },
+  "owner": {
+    "name": "Igor Henrique Heck"
+  },
+  "metadata": {
+    "description": "Marketplace do plugin forja: skills como setores coordenados pelo diretor, agentes por stack, hooks, regras de código e scripts de verificação."
+  },
   "plugins": [
-    { "name": "forja", "source": "./", "description": "Departamentos de skills coordenados pelo diretor para revisar e planejar sistemas." }
+    {
+      "name": "forja",
+      "source": "./",
+      "description": "Skills como setores coordenados pelo diretor, agentes revisores por stack, hooks de segurança e qualidade, regras de código por linguagem e scripts de verificação."
+    }
   ]
 }

@@ -6,7 +6,7 @@ metadata:
   department: processo
   role: tool
   argument-hint: "[change-name | so-sync [change-name] | bulk]"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Archive a change (arquivar)

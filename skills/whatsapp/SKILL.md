@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: brasil
   argument-hint: "[review|plan] <use case, e.g. clinic reminders, or repo path>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # WhatsApp (official Business Platform)

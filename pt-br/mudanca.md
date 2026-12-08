@@ -129,6 +129,7 @@ Próximo passo: add-lista-espera -> `planejar` (design exigido: toca o modelo de
 - `aplicar`: implementar; planos revisados voltam para ele. `arquivar`: concluir uma mudança e sincronizar specs e docs.
 - `verificar`: checagem de coerência de uma mudança após uma grande atualização. `documentar`: dono de `docs/`. `diretor`: triagem e proposta de rigor.
 - `github`: renomear ou apagar a branch `mudanca/<name>`, sempre após confirmação.
+- `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-status.mjs"` calcula a tabela de `status` a partir dos arquivos (o mesmo leitor do hook `session-start`); `schemas/forja-config.schema.json` valida o `forja/config.yaml` nos editores.
 
 ## Fontes
 - [OpenSpec concepts](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md) — modelo de pastas, specs vs changes, ideia de delta (MIT, Fission AI)

@@ -6,7 +6,7 @@ metadata:
   role: tool
   department: qualidade
   argument-hint: "[change-name] (no argument: verifies the current working tree; a change name or \"mudança\" switches to change mode)"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Verification Before Completion
@@ -32,7 +32,7 @@ The last gate before any claim of success. The outcome: a report that says exact
 5. The verifier trusts nothing it did not see: agent reports are checked against the actual diff.
 
 ## Workflow
-1. Detect the commands from the project: `package.json` scripts, `Makefile`, CI workflow (`.github/workflows`). Use the project's own names; do not invent scripts. Write down the list.
+1. Detect the commands from the project: `package.json` scripts, `Makefile`, CI workflow (`.github/workflows`), Maven/Gradle wrappers, `pyproject.toml`, `go.mod`, `*.csproj`. Use the project's own names; do not invent scripts. Shortcut: `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-check.mjs" --simular` lists what forja would run per module (monorepos included); without `--simular` it runs build, types, lint, tests, secret scan, debug-leftover scan and diff, and prints the report table below (`--cobertura` adds coverage, `--continuar` does not stop at the first red, `--json` for machines). Compare its plan with CI and add what CI runs that it missed.
 2. Run the phases in this order, each fully and fresh, stopping to report at the first red when later phases depend on it: install state, build, type check, lint, unit tests, integration or e2e tests (if present and runnable), secret scan, diff review.
 3. Read the whole output and the exit code, count failures, do not trust a summary line alone.
 4. Check the claim itself: for a bug fix, run the original symptom; for a feature, walk the acceptance criteria line by line against the spec or plan.
@@ -112,6 +112,8 @@ Change report format, in the config language:
 - To `git-seguro`: committing and pushing after a green report.
 - To `arquivar`: after change mode with no CRITICAL; to `aplicar` and `mudanca atualizar`: CRITICAL tasks and artifact defects.
 - From `tdd`, `aplicar`, `desembaracar`: each step ends here.
+- To `corrigir-build` (agent `resolvedor-build`): a red build or typecheck; to `cobertura-testes`: coverage below the agreed gate.
+- The `verificador` agent runs this skill in a fresh context; `scripts/forja-check.mjs` is its deterministic engine and shares secret and debug patterns with the `bash-guard`, `edit-guard` and `stop-check` hooks (`scripts/lib/patterns.mjs`).
 
 ## Sources
 - [Superpowers: verification-before-completion](https://github.com/obra/superpowers) (MIT; local clone novos/obra_superpowers) — iron law, gate function, common-failures table; paraphrased.

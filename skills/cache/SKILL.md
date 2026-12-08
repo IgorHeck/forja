@@ -5,7 +5,7 @@ license: MIT
 metadata:
   department: arquitetura-dados
   argument-hint: "[review|plan] <slow endpoint, data to cache, or repo path>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Caching

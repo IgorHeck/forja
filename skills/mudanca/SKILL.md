@@ -6,7 +6,7 @@ metadata:
   department: processo
   role: tool
   argument-hint: "iniciar | status | atualizar <name> [request] | renomear <old> <new> | abandonar <name>"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Change hub (mudanca)
@@ -136,6 +136,7 @@ Próximo passo: add-lista-espera -> `planejar` (design exigido: toca o modelo de
 - `aplicar`: implement; revised plans go back to it. `arquivar`: finish a change and sync specs and docs.
 - `verificar`: coherence check of a change after a large update. `documentar`: owner of `docs/`. `diretor`: triage and rigor proposal.
 - `github`: branch `mudanca/<name>` renames or deletions, always after confirmation.
+- `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-status.mjs"` computes the `status` table from the file system (same reader as the `session-start` hook); `schemas/forja-config.schema.json` validates `forja/config.yaml` in editors.
 
 ## Sources
 - [OpenSpec concepts](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md) — folder model, specs vs changes, delta idea (MIT, Fission AI)

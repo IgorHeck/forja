@@ -6,7 +6,7 @@ metadata:
   department: processo
   role: tool
   argument-hint: "[lite|full|ultra|off]"
-  forja-version: "0.1.0"
+  forja-version: "0.2.0"
 ---
 
 # Lean change mode (enxuto)

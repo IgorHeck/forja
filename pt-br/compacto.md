@@ -63,6 +63,7 @@ Corta as palavras das respostas do Claude, não o conteúdo, e vigia a janela de
 - `especificar`, `planejar` — o fim das fases deles é o momento usual de compactar; os arquivos em `specs/<número>-<nome>/` carregam o estado através de um `/compact` ou `/clear`.
 - `sessao` — para salvar e retomar o estado da sessão quando vem uma pausa longa.
 - `documentar` — quando o usuário quer a versão escrita completa de algo que o modo curto encurtaria.
+- Hooks: `suggest-compact` conta as chamadas de ferramenta e lembra o Claude de propor `/compact` na próxima fronteira (limites `FORJA_COMPACT_AT`, `FORJA_COMPACT_EVERY`); `pre-compact` salva `.forja/compactacao.md` e passa ao resumidor a lista do que precisa sobreviver.
 
 ## Fontes
 - [Claude Code: gerenciar custos](https://code.claude.com/docs/en/costs) — `/clear` entre tarefas, `/compact` com instruções de foco, `/context`, `/usage`, subagentes para trabalho verboso, custo de compactar um contexto grande.
