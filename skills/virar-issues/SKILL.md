@@ -1,12 +1,12 @@
 ---
 name: virar-issues
-description: "Turns the tasks.md of a change in forja/changes/<name>/ (or an approved plan or PRD) into GitHub issues, one per task group anyone can pick up alone, each with the checklist of its tasks, acceptance criteria from the spec scenarios, a link back to the change folder, dependencies and labels, using the issue forms of the github skill; falls back to Markdown files when the project does not use GitHub. Shows the full list first and creates issues only after explicit user confirmation, never in bulk silently. Argument: change name (or a plan path). Triggers: virar issues, issues da mudança, criar issues, transformar plano em issues, issues no GitHub, tickets, backlog no GitHub, tarefas para issues, create issues from plan, plan to issues, tasks to issues, break into tickets. Not for: writing the plan (planejar), triaging existing issues or PR workflow (github)."
+description: "Turns a plan or tasks into GitHub issues with acceptance criteria (after confirmation). Triggers: virar issues, criar issues, quebrar em issues."
 license: MIT
 metadata:
   department: processo
   role: tool
   argument-hint: "[change-name or plan path]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Plan to issues (virar-issues)
@@ -98,8 +98,4 @@ Requirement: Reagendar consulta; scenarios: Horário livre, Horário ocupado (fo
 - `git-seguro` — protects the local repository operations around the work.
 
 ## Sources
-- [OpenSpec: opsx.md and concepts.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/opsx.md) (MIT, Fission AI; read) — tasks.md as the tracked work list of a change; the group-to-issue step is forja's own.
-- [mattpocock/skills: to-tickets, triage](https://github.com/mattpocock/skills) (MIT) — tracer-bullet slices with blocking edges, quiz the user on granularity before publishing, dependency-order creation, local-files fallback.
-- [github/spec-kit](https://github.com/github/spec-kit) (MIT) — the taskstoissues idea (tasks to issues on GitHub); the command text itself was not read, only the idea is used.
-- [GitHub CLI manual: gh issue create](https://cli.github.com/manual/gh_issue_create) — flags `--title`, `--body-file`, `--label`, `--milestone`, `--template`, `--parent`, `--blocked-by`, `--blocking` (fetched and read).
-- [GitHub Docs: adding sub-issues](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/adding-sub-issues) — up to 100 sub-issues per parent and 8 levels of nesting.
+Listed in `references/fontes.md` (for maintainers).

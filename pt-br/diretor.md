@@ -30,6 +30,25 @@ pedido ─▶ hook forja-router ─▶ diretor (triagem) ─▶ skills (setores 
 - **Skills** dizem como fazer o trabalho; **regras** (instaladas pela ferramenta `regras`) são os padrões que o Claude segue enquanto faz; **agentes** fazem trabalho focado num contexto separado; **hooks** protegem e informam automaticamente; **scripts** são as partes determinísticas (loop de verificação, instalador de regras, status).
 - Trabalho de stack passa pela tabela de stacks em `references/registry.md`: o departamento da stack (`java-spring`, `angular`, `node-typescript`, `python-backend`, `go-backend`, `dotnet`, `react-boas-praticas`) e o seu agente revisor.
 
+## Nível de gasto (leia primeiro)
+
+Os hooks `session-start` e `forja-router` informam o nível em vigor: `baixo`, `medio` (padrão) ou `alto` (skill `nivel`; precedência tarefa > sessão > pessoal > projeto > `FORJA_NIVEL` > medio). Dimensione toda execução por ele:
+
+| | baixo | medio | alto |
+| --- | --- | --- | --- |
+| Rigor na dúvida / tipo M | leve / leve | leve / padrao | padrao / padrao |
+| Setores no `impacto` | 0–1 | ≤ 3 (sinais mais fortes) | ≤ 6 |
+| Subagentes por execução (sem perguntar) | ≤ 1 | ≤ 3 | ≤ 6 |
+| Revisão | só o `revisor` | 1 revisor da stack; distribuir só acima de ~200 linhas ou em área sensível | revisores por stack + `analista-testes` em paralelo |
+| Opus (`mentor`, `arquiteto`, `auditor-seguranca`) | perguntar antes | só no rigor `completo` | quando a decisão é cara |
+| Respostas | telegráficas | diretas | completas |
+
+- **Piso de segurança (qualquer nível):** autenticação, dinheiro, dados pessoais/de saúde, isolamento de tenant ou migração de produção sempre passam por revisão de segurança. No `baixo`, diga o que seria pulado e pergunte se sobe o nível naquela tarefa.
+- **Modelos:** comece pelo mais barato que resolve — Haiku para explorar, ler, documentar e rodar scripts; Sonnet para código e revisões; Opus só para arquitetura, segurança ou consolidação, ou quando uma tentativa em Sonnet já falhou.
+- **Antes de mais subagentes do que o nível permite**, mostre quantos e quais rodam em Opus e espere um "sim".
+- **Skills só por comando** (`disable-model-invocation`, marcadas "Command-only" na descrição) não podem ser chamadas pela ferramenta Skill; quando uma rota precisar delas, leia `${CLAUDE_PLUGIN_ROOT}/skills/<nome>/SKILL.md` direto.
+- Os fluxos `revisar`, `montar`, `continuar` e `encaminhar` e os modelos de relatório ficam em `references/fluxos.md` na skill em inglês, lidos só quando aquele subcomando roda.
+
 ## Subcomandos
 
 | Subcomando | Use quando | Resultado |
@@ -95,7 +114,7 @@ Depois rode. Regras da execução:
 1. **Ainda sem pasta.** Se o tipo é S, M ou L e `forja/` não existe, acrescente à linha de triagem "criar a pasta forja/ (config.yaml)?" e espere um sim; se for "não", rode as skills sem pasta de mudança (a saída de `especificar`/`planejar` vai na resposta).
 2. **Skills certas, na ordem certa.** As skills responsáveis vêm da tabela de roteamento em `references/registry.md`; a ordem segue as dependências (modelo de dados antes da API antes da tela; migração antes do código que precisa dela; segurança e `lgpd` antes de qualquer coisa que guarde dados pessoais).
 3. **Skill errada ou insuficiente escolhida pelo usuário** (`rota`): rode a skill pedida, a menos que claramente não dê conta; acrescente as companheiras que a tabela de roteamento lista em "Often also", e quando o pedido é M ou L sem mudança em andamento, diga que `propor` deveria vir primeiro e pergunte uma vez. Nunca troque em silêncio a skill do usuário por outra: diga o que mudou e por quê, em uma linha.
-4. **Controle de custo.** Um S roda no máximo 3 skills e nenhum subagente. Um M convoca no máximo 6 departamentos no passo de impacto. Um L no máximo 15, em lotes de 5. Mostre o número de subagentes e quais rodam no Opus antes de despachar mais de 3, e espere um sim.
+4. **Controle de custo.** Siga a tabela de nível de gasto acima: um S nunca usa subagentes; um M e um L ficam nos limites do nível; mostre o número de subagentes e quais rodam no Opus antes de passar do limite, e espere um sim. A linha de triagem mostra o nível e o custo esperado (ex.: "nível medio · ~2 agentes Sonnet").
 5. **Pontos de parada.** O fluxo de planejamento sempre para depois de mostrar o plano (limite do planejamento). Aplicar exige um novo pedido ("aplica"), a não ser que o usuário já tenha dito "faz tudo" neste pedido, e mesmo assim as tarefas `⚠ confirmar` e tudo que toque produção, dinheiro, documentos legais, dados pessoais ou exclusão perguntam antes.
 6. **Os ajustes do usuário vencem.** "sem forja", "só faz", "rigor completo", "leve", "não precisa de documentação" mudam o plano; siga e mencione uma vez o que foi pulado.
 7. **Fechar o ciclo.** Quando terminar, diga quais skills foram usadas e o próximo passo em uma ou duas linhas.
@@ -433,9 +452,9 @@ O diretor lê este arquivo para decidir quais skills convocar. Cada linha é uma
 
 | Skill | Papel | Quando se aplica | Onde olhar (revisão) | Modelo | Status |
 | --- | --- | --- | --- | --- | --- |
-| modelar-banco | department | o sistema persiste dados | arquivos de schema (prisma/schema.prisma, migrations/, models/) | opus | ready |
+| modelar-banco | department | o sistema persiste dados | arquivos de schema (prisma/schema.prisma, migrations/, models/) | sonnet+ | ready |
 | migracoes-banco | department | existe ou está planejado um banco de dados | migrations/, workflows de CI, scripts do package | sonnet | ready |
-| multi-tenant | department | a tenancy é SaaS / vários clientes, ou existem entidades tenant/org/clínica no schema | schema, middleware de autenticação, queries, chaves de cache, chaves de storage | opus | ready |
+| multi-tenant | department | a tenancy é SaaS / vários clientes, ou existem entidades tenant/org/clínica no schema | schema, middleware de autenticação, queries, chaves de cache, chaves de storage | sonnet+ | ready |
 | busca | department | usuários buscam ou filtram listas de registros | endpoints de busca, queries LIKE/ILIKE, índices | sonnet | ready |
 | cache | department | há uma camada de cache, uma CDN ou reclamações de desempenho | uso de Redis, cabeçalhos HTTP, configuração de CDN | haiku | ready |
 
@@ -447,7 +466,7 @@ O diretor lê este arquivo para decidir quais skills convocar. Cada linha é uma
 | jobs-filas | department | há tarefas em segundo plano, agendadas ou de longa duração (e-mails, lembretes, importações) | configuração de filas, cron, workers | sonnet | ready |
 | upload-arquivos | department | usuários enviam ou baixam arquivos | rotas de upload, uso do SDK de storage, configuração de bucket | sonnet | ready |
 | integracoes-webhooks | department | o sistema chama APIs externas ou recebe webhooks | clientes HTTP, rotas de webhook, segredos | sonnet | ready |
-| auth | department | o sistema tem contas de usuário | configuração de autenticação, gestão de sessão, middleware | opus | ready |
+| auth | department | o sistema tem contas de usuário | configuração de autenticação, gestão de sessão, middleware | sonnet+ | ready |
 | emails | department | o sistema envia e-mail | templates de e-mail, SDK do provedor | haiku | ready |
 | notificacoes | department | o sistema envia notificações para a equipe ou para clientes | código de notificação, configuração do Apprise | haiku | ready |
 
@@ -483,7 +502,7 @@ Cada departamento de stack revisa e planeja o código da sua stack; o seu conjun
 | cobertura-testes | department | existe uma suíte de testes (sempre em projetos de código no modo revisão) | config de cobertura, relatórios, gates do CI | haiku | ready |
 | testar-webapp | department | o sistema tem interface web com fluxos críticos | pastas e2e, configuração do Playwright | sonnet | ready |
 | dados-teste | department | existem testes ou ambientes de demonstração/staging | factories, fixtures, scripts de seed | haiku | ready |
-| homologacao | department | há um cliente que aceita as versões, ou um ambiente de staging | documentos do processo de release, configuração de staging | sonnet | ready |
+| homologacao | department | há um cliente que aceita as versões, ou um ambiente de staging | documentos do processo de release, configuração de staging | haiku | ready |
 | testes-carga | department | a carga esperada passa de algumas dezenas de usuários simultâneos, ou o desempenho importa contratualmente | pasta de testes de carga, orçamentos de desempenho | sonnet | ready |
 | atualizar-dependencias | department | sempre para projetos de código | lockfiles, configuração do Dependabot/Renovate, versões de runtime | haiku | ready |
 | performance | department | há reclamações de latência ou páginas/queries pesadas | endpoints lentos, bundle, queries | sonnet | ready |
@@ -494,8 +513,8 @@ Cada departamento de stack revisa e planeja o código da sua stack; o seu conjun
 | Skill | Papel | Quando se aplica | Onde olhar (revisão) | Modelo | Status |
 | --- | --- | --- | --- | --- | --- |
 | seguranca | department | sempre para sistemas expostos a usuários ou redes | autenticação, tratamento de entradas, dependências, segredos | opus | ready |
-| lgpd | department | o sistema trata dados pessoais de pessoas no Brasil | schema, formulários, documentos de privacidade, jobs de retenção | opus | ready |
-| trilha-auditoria | department | existem registros sensíveis ou regulados (saúde, finanças, setor público) | tabelas de auditoria, log de leituras/gravações | opus | ready |
+| lgpd | department | o sistema trata dados pessoais de pessoas no Brasil | schema, formulários, documentos de privacidade, jobs de retenção | sonnet+ | ready |
+| trilha-auditoria | department | existem registros sensíveis ou regulados (saúde, finanças, setor público) | tabelas de auditoria, log de leituras/gravações | sonnet+ | ready |
 | documentos-legais | department | o produto é oferecido a usuários ou clientes externos | termos, política de privacidade, registros de aceite | sonnet | ready |
 
 ## Infraestrutura e operação (infra-operacao)
@@ -506,7 +525,7 @@ Cada departamento de stack revisa e planeja o código da sua stack; o seu conjun
 | infra-como-codigo | department | o sistema roda em recursos de nuvem além de um único app em PaaS | terraform/, pulumi/, configuração de nuvem | sonnet | ready |
 | segredos-config | department | sempre para sistemas em produção/implantados | .env.example, carregamento de configuração, segredos do CI, histórico do git | sonnet | ready |
 | observabilidade | department | o sistema está (ou estará) em produção | configuração de logs, métricas, rastreamento de erros, alertas | sonnet | ready |
-| backup-recuperacao | department | o sistema guarda dados que não podem ser recriados | configuração de backup, runbooks de restauração | opus | ready |
+| backup-recuperacao | department | o sistema guarda dados que não podem ser recriados | configuração de backup, runbooks de restauração | sonnet+ | ready |
 | incidentes | department | o sistema está em produção com usuários reais | runbooks, página de status, documentos de plantão | sonnet | ready |
 | custos-cloud | department | o sistema roda em nuvem paga ou APIs pagas | faturas da nuvem, tags, uso de APIs pagas | haiku | ready |
 | lancar | department | o sistema está sendo implantado | configuração de deploy, checklist de release | sonnet | ready |
@@ -516,7 +535,7 @@ Cada departamento de stack revisa e planeja o código da sua stack; o seu conjun
 
 | Skill | Papel | Quando se aplica | Onde olhar (revisão) | Modelo | Status |
 | --- | --- | --- | --- | --- | --- |
-| pagamentos-brasil | department | o sistema cobra clientes no Brasil | código de pagamento, webhooks, SDK do provedor | opus | ready |
+| pagamentos-brasil | department | o sistema cobra clientes no Brasil | código de pagamento, webhooks, SDK do provedor | sonnet+ | ready |
 | nota-fiscal | department | o negócio precisa emitir notas fiscais de serviço pelo que cobra | código de notas, SDK do provedor, tratamento de certificado | sonnet | ready |
 | whatsapp | department | clientes ou pacientes são contatados por WhatsApp | código de integração com WhatsApp, templates | sonnet | ready |
 | migracao-dados | department | os clientes vêm de um sistema legado cujos dados precisam ser importados | scripts de importação, documentos de mapeamento | sonnet | ready |
@@ -526,7 +545,7 @@ Cada departamento de stack revisa e planeja o código da sua stack; o seu conjun
 
 | Skill | Papel | Quando se aplica | Onde olhar (revisão) | Modelo | Status |
 | --- | --- | --- | --- | --- | --- |
-| analytics-produto | department | o produto é (ou será) usado por clientes e as decisões dependem do uso | código de rastreamento, configuração de analytics | sonnet | ready |
+| analytics-produto | department | o produto é (ou será) usado por clientes e as decisões dependem do uso | código de rastreamento, configuração de analytics | haiku | ready |
 | feature-flags | department | as versões vão para muitos clientes, ou funcionalidades arriscadas precisam de liberação gradual | configuração de flags, condicionais sobre flags | haiku | ready |
 | feedback-clientes | department | há clientes dando feedback | canais de suporte, tags de feedback | haiku | ready |
 | notas-cliente | department | as versões são comunicadas aos usuários | changelog, novidades dentro do app | haiku | ready |
@@ -540,35 +559,37 @@ Cada departamento de stack revisa e planeja o código da sua stack; o seu conjun
 | retrospectiva | tool | depois de um marco ou incidente | — | — | ready |
 | aprender | tool | depois de resolver um problema não trivial | docs/solucoes/ | — | ready |
 | resolver-feedback-pr | tool | um PR tem comentários de revisão | — | — | ready |
-| ia-no-produto | department | o produto usa ou planeja funcionalidades de IA | chamadas a LLM, prompts, conjuntos de avaliação | opus | ready |
+| ia-no-produto | department | o produto usa ou planeja funcionalidades de IA | chamadas a LLM, prompts, conjuntos de avaliação | sonnet+ | ready |
 
 ## Ferramentas (nunca convocadas como departamentos)
 
-`enxuto`, `compacto`, `pesquisar-antes`, `interrogar`, `mudanca`, `explorar`, `propor`, `impacto`, `planejar`, `aplicar`, `arquivar`, `decidir`, `virar-issues`, `diagnosticar`, `revisar`, `verificar`, `desembaracar`, `git-seguro`, `logo`, `video-lancamento`, `engenharia-reversa`, `sessao`, `escrever-skill`, `criar-mcp`, `modelos`, `ajuda`, `saas-boilerplate`, `regras`, `corrigir-build`. O diretor usa `interrogar` para preencher o perfil, `decidir` (por meio do agente `mentor`) para resolver conflitos entre departamentos e `aplicar` / `verificar` ao executar um plano aprovado.
+`enxuto`, `compacto`, `pesquisar-antes`, `interrogar`, `mudanca`, `explorar`, `propor`, `impacto`, `planejar`, `aplicar`, `arquivar`, `decidir`, `virar-issues`, `diagnosticar`, `revisar`, `verificar`, `desembaracar`, `git-seguro`, `logo`, `video-lancamento`, `engenharia-reversa`, `sessao`, `escrever-skill`, `criar-mcp`, `modelos`, `ajuda`, `saas-boilerplate`, `regras`, `corrigir-build`, `nivel`. Ferramentas marcadas como "Command-only" na descrição são lidas de `${CLAUDE_PLUGIN_ROOT}/skills/<nome>/SKILL.md` quando uma rota precisa delas. O diretor usa `interrogar` para preencher o perfil, `decidir` (por meio do agente `mentor`) para resolver conflitos entre departamentos e `aplicar` / `verificar` ao executar um plano aprovado.
 
 ## Agentes (subagentes que as skills e o diretor enviam)
 
 | Agente | Modelo | Enviado quando | Escreve código? |
 | --- | --- | --- | --- |
-| `mentor` | opus | consolidar relatórios dos departamentos, resolver conflitos | não |
-| `arquiteto` | opus | decisões estruturais, `design.md`, rascunhos de ADR | só documentos de design |
-| `auditor-seguranca` | opus | mudança sensível de segurança ou auditoria | não |
-| `planejador` | sonnet | rascunhar `design.md`/`tasks.md` de uma mudança | só a pasta da mudança |
-| `revisor` | sonnet | revisão geral de um diff | não |
-| `revisor-java` · `revisor-typescript` · `revisor-angular` · `revisor-react` · `revisor-vue` · `revisor-python` · `revisor-go` · `revisor-csharp` | sonnet | revisão de um diff naquela stack (escolha pelos arquivos alterados; rode em paralelo com `revisor-banco` e `auditor-seguranca` quando couber) | não |
-| `revisor-banco` | sonnet | schema, migração ou consulta pesada no diff | não |
-| `analista-testes` | sonnet | os testes do PR provam a mudança? | não |
-| `cacador-falhas-silenciosas` | sonnet | erros engolidos, integrações, jobs, "falha sem erro" | não |
-| `verificador` | sonnet | antes de dizer pronto (roda `scripts/forja-check.mjs`) | não |
-| `testador` | sonnet | escrever testes que falham primeiro, cobrir lacunas | só testes |
+| `mentor` | opus · medium | consolidar relatórios no rigor `completo` (nível `medio`/`alto`) | não |
+| `arquiteto` | opus · high | decisões estruturais caras e difíceis de reverter | só documentos de design |
+| `auditor-seguranca` | opus · high | o piso de segurança: autenticação, dinheiro, dados pessoais/de saúde, tenants, migrações de produção | não |
+| `planejador` | sonnet · medium | rascunhar `design.md`/`tasks.md` de uma mudança | só a pasta da mudança |
+| `revisor` | sonnet · medium | revisão geral de um diff | não |
+| `revisor-java` · `revisor-typescript` · `revisor-angular` · `revisor-react` · `revisor-vue` · `revisor-python` · `revisor-go` · `revisor-csharp` | sonnet · medium | revisão de um diff naquela stack (escolha pelos arquivos alterados; rode em paralelo com `revisor-banco` e `auditor-seguranca` quando couber) | não |
+| `revisor-banco` | sonnet · medium | schema, migração ou consulta pesada no diff | não |
+| `analista-testes` | sonnet · medium | os testes do PR provam a mudança? | não |
+| `cacador-falhas-silenciosas` | sonnet · medium | erros engolidos, integrações, jobs, "falha sem erro" | não |
+| `verificador` | haiku · low | antes de dizer pronto (roda `scripts/forja-check.mjs`) | não |
+| `testador` | sonnet · medium | escrever testes que falham primeiro, cobrir lacunas | só testes |
 | `executor-e2e` | sonnet | rodar ou escrever jornadas no navegador | só testes e2e |
-| `resolvedor-build` | sonnet | build/checagem de tipos vermelhos | correções mínimas |
-| `simplificador` | sonnet | limpeza que preserva comportamento depois do verde | refatorações |
-| `otimizador-performance` | sonnet | algo está lento; medir primeiro | não |
-| `cacador-falhas` | sonnet | um bug resiste à primeira correção | não |
-| `explorador` | haiku | ler um repositório grande, rascunhar o perfil | não |
-| `documentador` | haiku | atualizar documentação | só docs |
-| `pesquisador-docs` | haiku | fatos de bibliotecas e APIs da versão em uso | não |
+| `resolvedor-build` | sonnet · medium | build/checagem de tipos vermelhos | correções mínimas |
+| `simplificador` | sonnet · medium | limpeza que preserva comportamento depois do verde | refatorações |
+| `otimizador-performance` | sonnet · medium | algo está lento; medir primeiro | não |
+| `cacador-falhas` | sonnet · medium | um bug resiste à primeira correção | não |
+| `explorador` | haiku · low | ler um repositório grande, rascunhar o perfil | não |
+| `documentador` | haiku · low | atualizar documentação | só docs |
+| `pesquisador-docs` | haiku · low | fatos de bibliotecas e APIs da versão em uso | não |
+
+Todo agente tem `effort` e `maxTurns` no front matter. Suba de modelo só quando a tentativa mais barata falhou ou quando o piso de segurança se aplica. Na coluna Modelo dos setores: `sonnet+` = Sonnet, Opus só no nível `alto`; no nível `baixo` os setores rodam um a um na conversa principal, sem subagentes.
 
 ## Roteamento por stack (qual departamento e qual revisor)
 
@@ -598,6 +619,7 @@ Quando o usuário pede uma coisa só, o diretor escolhe o responsável sem execu
 | C#, .NET, ASP.NET Core, EF Core | dotnet | api-design |
 | build quebrado, não compila, erros de tipo | corrigir-build | diagnosticar |
 | padrões de código, instalar regras, `.claude/rules` | regras | — |
+| gastar menos/mais tokens, nível de gasto, modo econômico | nivel | modelos |
 | testes de integração, Testcontainers, WireMock, testes de contrato | testes-integracao | dados-teste |
 | cobertura, teste de mutação, testes fracos | cobertura-testes | tdd |
 | tabelas, schema, relacionamentos, índices | modelar-banco | migracoes-banco |

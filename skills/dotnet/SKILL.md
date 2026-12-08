@@ -1,11 +1,11 @@
 ---
 name: dotnet
-description: "C# and .NET backends with ASP.NET Core (controllers or minimal APIs), EF Core, background services and workers: nullable reference types, records, options pattern with validation, DI lifetimes, ProblemDetails errors, authorization policies per resource and tenant, IHttpClientFactory with resilience, EF Core without N+1 and with migrations, TimeProvider, logging templates, health checks, and tests with xUnit, WebApplicationFactory, Testcontainers, FakeTimeProvider and coverlet. Builds, reviews and plans .NET services. Triggers: c#, csharp, .net, dotnet, asp.net core, minimal api, entity framework, ef core, xunit, nunit, blazor backend, nuget, dotnet test. Not for: schema design (modelar-banco), API contract style (api-design), desktop/WPF apps."
+description: "C#/.NET backends with ASP.NET Core and EF Core: nullable, async, DI lifetimes, ProblemDetails, resilience, xUnit + WebApplicationFactory. Triggers: c#, .net, dotnet, asp.net core, ef core, xunit."
 license: MIT
 metadata:
   department: stacks
   argument-hint: "[review|plan] <what to build, or path to review>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # .NET and ASP.NET Core
@@ -48,26 +48,8 @@ This department owns C#/.NET services. The outcome it guarantees: nullable-safe,
 10. Logging with templates and `LoggerMessage` source generators for hot paths; health checks (`AddHealthChecks`) for liveness/readiness; OpenTelemetry when the project uses it.
 11. Tests: xUnit, `WebApplicationFactory` with `ConfigureTestServices`, Testcontainers for SQL Server/PostgreSQL, Respawn to reset, `FakeTimeProvider`; coverage with coverlet; Stryker.NET for critical code.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | No `FromSqlRaw` with concatenation | grep | critical |
-| 2 | Fallback auth policy + resource checks | `Program.cs`, services | critical |
-| 3 | No secrets in `appsettings*.json` | read | critical |
-| 4 | No `.Result`/`.Wait()`/`async void` | grep | high |
-| 5 | Scoped services not captured by singletons | DI registrations | high |
-| 6 | `IHttpClientFactory` + resilience | client registrations | high |
-| 7 | Reads `AsNoTracking` + projections; pagination | queries | high |
-| 8 | ProblemDetails + exception handler in prod | `Program.cs` | medium |
-| 9 | Options validated on start | registrations | medium |
-| 10 | Integration tests with `WebApplicationFactory` | test projects | medium |
-| 11 | `dotnet list package --vulnerable` in CI | CI | medium |
-
-## Plan: what this department delivers
-- **Foundation:** TFM, solution layout (Api, Application/Domain if needed, Infrastructure, Tests), auth, ProblemDetails, EF Core + migrations, test projects with Testcontainers, CI, Dockerfile.
-- **MVP:** first endpoints with tests; background services for slow work. **Growth:** caching (HybridCache/Redis), OpenTelemetry, performance profiling.
-- **Decisions for the user:** controllers vs minimal APIs, EF Core vs Dapper for heavy reads, layering depth (avoid ceremony for small apps).
-- **Depends on:** `api-design`, `modelar-banco`, `auth`, `observabilidade`.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Repository wrappers over `DbContext` that only forward calls — use `DbContext` directly unless a boundary is needed.
@@ -78,9 +60,4 @@ This department owns C#/.NET services. The outcome it guarantees: nullable-safe,
 - `tdd`, `testes-integracao`, `cobertura-testes`; agent `revisor-csharp`; `corrigir-build`; `verificar`.
 
 ## Sources
-- [ASP.NET Core documentation](https://learn.microsoft.com/en-us/aspnet/core/) — minimal APIs, ProblemDetails, options validation, authorization policies, health checks.
-- [EF Core documentation](https://learn.microsoft.com/en-us/ef/core/) — tracking vs no-tracking, split queries, concurrency tokens, migrations, raw SQL.
-- [Integration tests in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests) — `WebApplicationFactory`.
-- [Build resilient HTTP apps](https://learn.microsoft.com/en-us/dotnet/core/resilience/http-resilience) — standard resilience handler.
-- [TimeProvider](https://learn.microsoft.com/en-us/dotnet/standard/datetime/timeprovider-overview) — testable time.
-- [ECC: dotnet-patterns, csharp-testing, rules/csharp](https://github.com/affaan-m/ECC) (MIT) — checklists; paraphrased.
+Listed in `references/fontes.md` (for maintainers).

@@ -1,11 +1,11 @@
 ---
 name: auth
-description: "Authentication and authorization department: login, sessions, passwords, OAuth, 2FA, passkeys, organizations and roles. Uses better-auth (TypeScript, Prisma/Drizzle adapters, Next.js) by default and gives library-independent rules: Argon2id password hashing, NIST 800-63B password policy, session cookie flags and lifetimes, rate limiting, password reset and email verification, account linking, RBAC for clinic roles (owner, admin, professional, reception, patient), tenant-scoped membership, login audit trail. Triggers: auth, autenticação, login, cadastro, senha, hash de senha, argon2, sessão, cookie de sessão, 2FA, MFA, TOTP, passkey, OAuth, login social, better-auth, papéis, permissões, RBAC, controle de acesso, recuperar senha, verificar e-mail, organização, convite, authentication, sign in, session, role, permission. Not for: general app security review (seguranca), tenant data isolation (multi-tenant), sending the emails (emails), audit log storage (trilha-auditoria)."
+description: "Authentication and authorization: login, sessions, password hashing, OAuth, 2FA, passkeys, roles and permissions per tenant. Triggers: login, autenticação, senha, sessão, 2FA, RBAC, permissões, auth."
 license: MIT
 metadata:
   department: backend-integracoes
   argument-hint: "[review|plan] <what to build, or path to auth code>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Authentication and Authorization
@@ -103,39 +103,8 @@ This department owns who a user is (authentication), how long that stays true (s
 43. Alert on bursts of failures per account or IP, sign-ins from a new country or device for privileged roles, and any role escalation. Tell the user by e-mail about new-device sign-ins, password changes and 2FA changes (see `emails`).
 44. Keep auth logs for the retention the clinic needs (decision with `lgpd` and `trilha-auditoria`); they contain personal data (IP, e-mail) and fall under the LGPD.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Passwords hashed with Argon2id (or scrypt/bcrypt at documented cost), never reversible or fast hashes | Read hash config or `emailAndPassword.password`; inspect a stored hash prefix | critical |
-| 2 | Password policy: length at least 15 (or 8 with MFA), max at least 64, no composition rules, breach check | Read policy config and plugin list | medium |
-| 3 | Secret is 32+ chars, only in env, not in repo or client bundle; rotation path exists | grep repo and build output; read env setup | critical |
-| 4 | Session cookie flags HttpOnly, Secure, SameSite; no wide `Domain` | Inspect `Set-Cookie` locally and in production | high |
-| 5 | Session validated on the server in every handler; client-only or cookie-exists checks do not guard data | Read middleware and data-access functions; request without session | critical |
-| 6 | Sessions revoked on logout, password change and reset; "sign out everywhere" exists | Read config (`revokeSessionsOnPasswordReset`) and test two sessions | high |
-| 7 | Session idle and absolute lifetimes set deliberately for health data; sensitive actions need a fresh session | Read `session` config and guards on sensitive routes | medium |
-| 8 | Rate limiting on sign-in, sign-up, reset, OTP and 2FA; shared store; correct client-IP header | Read limiter config; make repeated requests locally | high |
-| 9 | Login, reset and sign-up responses do not reveal whether an e-mail exists | Compare responses and timing for known and unknown e-mails | medium |
-| 10 | E-mail verification required before access; links single use and expiring | Read config; reuse a link in a test | high |
-| 11 | Password reset tokens are random, single use, expire, invalidate other sessions | Read reset flow; test reuse and expiry | high |
-| 12 | Account linking only on verified e-mails; trusted providers limited | Read `accountLinking` config | high |
-| 13 | OAuth redirect URIs exact; PKCE and state on; secrets in env | Read provider config and provider console list | high |
-| 14 | 2FA required for staff roles; enforced on every sign-in method used; backup codes single use | Sign in by each method in a test and observe the 2FA step | high |
-| 15 | Passkey `rpID` and origins exact | Read passkey config | medium |
-| 16 | Permissions checked on the server by permission name per request, per clinic and per resource | Read the authorization helper and ten sample routes | critical |
-| 17 | No role stored on the user for tenant-scoped access; membership table scoped by clinic | Read schema | high |
-| 18 | A user of clinic A gets 403/404 on clinic B data (two-tenant test) | Run or read the isolation test | critical |
-| 19 | Invitation flow: single use, expiring, bound to e-mail, cannot grant higher role than inviter | Read invitation code and test | high |
-| 20 | Last owner cannot be removed or downgraded; role change revokes sessions | Test in a local database | medium |
-| 21 | Auth events logged without secrets; alerts on bursts and role changes | Read audit writer and sample log lines | medium |
-| 22 | Library pinned, up to date, no known high vulnerability; CSRF and origin checks not disabled | `npm audit`; grep `disableCSRFCheck`, `disableOriginCheck` | high |
-| 23 | Admin or impersonation features restricted, logged and time limited | Read admin plugin config if used | high |
-
-## Plan: what this department delivers
-- **Foundation:** library and adapter choice; identity model (user, account, session, verification, membership); secrets setup; e-mail and password with verification and reset; session and cookie policy; Argon2id or scrypt cost chosen; rate limits with correct IP source; tenant-scoped membership and the server-side permission helper; auth event writer.
-- **MVP:** roles and permissions table for the clinic roles; invitations; Google login (optional, staff); 2FA (TOTP and backup codes) mandatory for staff roles; sign-out everywhere and active-session list; new-device e-mail notices; two-tenant isolation tests; account deletion and data export hooks (with `lgpd`).
-- **Growth:** passkeys as the preferred staff sign-in; patient portal sign-in (magic link or e-mail OTP, with its own policy); SSO for larger clinics (SAML or OIDC plugin); admin impersonation with audit; risk-based challenges; periodic access review report of who has which role; session and role dashboards.
-- **Decisions the user must make:** library (recommendation: better-auth); whether 2FA is mandatory for staff (recommended yes); idle and absolute session limits (recommended 30 minutes and 8-12 hours for staff); whether patients log in at all in the MVP; which social providers; whether break-glass access is needed. Open question: whether to offer gov.br login for patients; not verified here, check the official gov.br integration terms before planning it.
-- **Dependencies:** `multi-tenant` (tenant model), `emails` (verification, reset, notices), `trilha-auditoria` (events), `seguranca` (review), `lgpd` (retention and patient data), `modelar-banco` and `migracoes-banco` (schema).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Storing the role on the user and trusting a `role` field sent by the client; derive it from the membership on the server.
@@ -160,8 +129,4 @@ This department owns who a user is (authentication), how long that stays true (s
 - `pagamentos-polar`: billing owner role and who may change the plan.
 
 ## Sources
-- [Better Auth documentation (repository docs, MIT)](https://github.com/better-auth/better-auth) — installation, e-mail and password, sessions, cookies, rate limit, 2FA, passkey, organization and access control, account linking, security page; read from the local clone of `docs/content/docs`. Written in my own words; the separate better-auth/skills repository has no licence and was not used.
-- [NIST SP 800-63B-4](https://pages.nist.gov/800-63-4/sp800-63b.html) — password length (15 single factor, 8 with MFA), 64-character minimum for maximum, no composition rules or forced rotation, blocklist, failed-attempt limit of at most 100.
-- [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) — Argon2id minimum parameters, scrypt and bcrypt settings, pepper.
-- [OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) — cookie attributes, `__Host-`, timeouts, renewal after privilege change.
-- [OWASP Top 10:2025, A07 Authentication Failures](https://top10.owasp.org/2025/) — category used to frame the review checklist.
+Listed in `references/fontes.md` (for maintainers).

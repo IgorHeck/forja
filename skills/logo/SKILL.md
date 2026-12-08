@@ -1,12 +1,13 @@
 ---
 name: logo
-description: "Designs logos and brand marks from brief to production files: discovery brief, concepts, mark type choice (wordmark, monogram, pictorial, abstract, emblem, combination), clean geometric SVG, optical refinement, colour, 16 px and one-colour tests, presentation board, favicon/app-icon export and short brand guidelines, using bundled Python scripts. Adapted from the MIT-licensed logo-design-skill by kaankiziltug. Argument: what to do, e.g. 'new logo for <name>', 'critique <file.svg>', 'favicon from <file.svg>'. Triggers: logo, logotipo, marca, identidade visual, favicon, ícone do app, criar logo, refazer logo, brand mark, wordmark, monogram, brand guidelines. Not for: UI screens and design systems (design-ui), launch videos (video-lancamento)."
+description: "Logo design with scripts, references and a library. Command-only. Triggers: /forja:logo, criar logo, marca, logotipo."
 license: MIT
+disable-model-invocation: true
 metadata:
   department: opcionais
   role: tool
   argument-hint: "<new logo for NAME | critique FILE.svg | export FILE.svg>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Logo and Brand-Mark Design
@@ -97,8 +98,4 @@ Afterwards `search_library.py --technique negative-space --exemplary` and `--sum
 - From `definir-mvp` or the product brief: name, audience and tone for the brief.
 
 ## Sources
-- [logo-design-skill (kaankiziltug), MIT](https://github.com/kaankiziltug/logo-design-skill) — workflow, references, scripts and templates, read from the local clone `/home/claude/repos/kaankiziltug_logo-design-skill` (SKILL.md, references/, scripts/, LICENSE, TRADEMARKS.md).
-- [Upstream LICENSE (MIT)](https://github.com/kaankiziltug/logo-design-skill/blob/main/LICENSE) — copied unmodified into `references/LICENSE-logo-design-skill.txt`.
-- [Upstream TRADEMARKS notice](https://github.com/kaankiziltug/logo-design-skill/blob/main/TRADEMARKS.md) — why the logo library is fetched by the user and not redistributed.
-- [Next.js docs: favicon, icon and apple-icon metadata files](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/app-icons) — supported file names, types and locations for `favicon`, `icon`, `apple-icon` (fetched).
-- [INPI](https://www.gov.br/inpi/pt-br) — Brazilian trademark office, for the clearance search suggestion (page not fetched; the suggestion is general advice, not a legal claim).
+Listed in `references/fontes.md` (for maintainers).

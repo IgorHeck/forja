@@ -1,11 +1,11 @@
 ---
 name: design-ui
-description: "Designs, reviews and refines user interfaces with one consistent rule set: surface mode (persuade, operate, read, experience), a hard quality floor (tokens, visible focus, reduced motion, no invented proof, no generic-AI look), WCAG 2.2 AA accessibility, a DESIGN.md design-system record, sub-commands (shape, document, extract, system, critique, audit, polish, bolder, quieter, distill, harden, onboard, animate, colorize, typeset, layout, delight, clarify, adapt, optimize) and healthcare-clinic UI considerations. Argument: an optional sub-command then a target (file, route or description). Triggers: design, UI, tela, layout, landing page, dashboard, design system, DESIGN.md, acessibilidade, WCAG, critique, polish, melhorar a interface, redesenhar, tipografia, cores, interface de clínica, make it look better, review the UI. Not for: React performance (react-boas-praticas), shadcn CLI usage (shadcn), logos (logo), backend."
+description: "Interface design: visual direction, tokens, layout, components, accessibility (WCAG 2.2) and UI review. Triggers: design, interface, tela, layout, UI, UX, acessibilidade, design system."
 license: MIT
 metadata:
   department: frontend-design
   argument-hint: "[shape|document|extract|system|critique|audit|polish|bolder|quieter|distill|harden|onboard|animate|colorize|typeset|layout|delight|clarify|adapt|optimize|review|plan] [target]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # UI Design and Front-End Quality
@@ -102,36 +102,8 @@ Other references: `references/floor.md` (the quality floor), `references/modes.m
 23. Clinic UI: apply `references/clinic-ui.md` (patient identification, privacy masking, destructive confirmations, print layouts, no fabricated credentials).
 24. Do not touch Betha/BFC code or interfaces; the `betha` plugin owns them.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | All colours and fonts come from tokens; no literals in components | Grep for hex, `rgb(`, `font-family` outside the token file | medium |
-| 2 | Text contrast meets 4.5:1 (3:1 large) and UI component contrast 3:1 | Compute token pairs; axe or Lighthouse on key screens | high |
-| 3 | Visible `:focus-visible` on every interactive element; not hidden by sticky UI | Tab through each screen; grep `outline: none` | high |
-| 4 | Everything works by keyboard with a logical order and no traps | Keyboard-only walkthrough | high |
-| 5 | `prefers-reduced-motion` handled; no `transition: all`; no layout-property animation | Grep CSS and TSX; toggle OS setting | medium |
-| 6 | Touch and pointer targets at least 24 px (44 px on touch); no drag-only actions | Inspect computed sizes; read interaction code | medium |
-| 7 | Forms: labels, field-level errors, summary, preserved input, `autocomplete`, `lang="pt-BR"` | Read form components; submit invalid data | high |
-| 8 | No invented proof, credentials, statistics or fake logos | Read copy and data on public pages | critical for a clinic claiming credentials, otherwise high |
-| 9 | All states exist: loading, empty, error, success, disabled | Run the screen in each state | medium |
-| 10 | No horizontal scroll at 320 px; layout reflows; text zoom 200 percent works | Resize and zoom in a browser | high |
-| 11 | Hierarchy: one primary action, clear reading order, passes squint test | Screenshot, blur | medium |
-| 12 | No generic-AI tells (gradient text, nested cards, glyph icons, eyebrows everywhere, identical card grids) | Compare against `references/floor.md` section B | low |
-| 13 | `DESIGN.md` exists, matches the code, lists known gaps | Compare file with tokens | medium |
-| 14 | Dark mode (if offered) has its own verified palette | Toggle and check contrast | medium |
-| 15 | Copy: actions named, errors actionable, terms consistent, pt-BR | Read all strings in one flow | medium |
-| 16 | Sensitive data masked by default in lists; no patient data in URLs or titles | Inspect list views and routes | critical |
-| 17 | Destructive actions name the object and consequence, or offer undo | Trigger each destructive action | high |
-| 18 | Print and PDF views defined for documents that get printed | Print preview | low |
-| 19 | Images have dimensions, alt text and sensible loading; fonts self-hosted | Inspect markup and network | low |
-| 20 | Components reuse the shared library (shadcn) instead of one-off markup | Grep custom modals, empty states, badges | low |
-
-## Plan: what this department delivers
-- **foundation:** `PRODUCT.md` (users and jobs), surface modes per area, `DESIGN.md` with tokens (colour roles with verified contrast, type scale, spacing, radii), component vocabulary mapped to shadcn primitives, accessibility target (WCAG 2.2 AA) and a keyboard and focus convention, layouts for the shell (navigation, agenda, patient header), loading, empty and error patterns.
-- **mvp:** designed key flows (booking, check-in, patient record, billing), responsive and print layouts, form patterns, onboarding and empty states, an accessibility audit of each key flow, a pt-BR copy glossary.
-- **growth:** design review in the PR process, visual regression screenshots, dark mode or density options, patient-portal polish, usability tests with real reception and clinician users, WCAG conformance statement backed by evidence.
-
-Decisions the user usually has to make: visual identity (pairs with `logo`); density default for the clinic app (recommend a comfortable default with a compact option); dark mode now or later (recommend later, tokens ready); whether to use the optional style bank; accessibility target (recommend WCAG 2.2 AA). Depends on `shadcn`, `react-boas-praticas`, `logo`, `jornadas-usuario`, `lgpd` (what may be shown), `trilha-auditoria`.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Starting from a style name instead of the user and the job; start with `shape`.
@@ -157,15 +129,4 @@ Decisions the user usually has to make: visual identity (pairs with `logo`); den
 - To `lancar`: publishing design changes.
 
 ## Sources
-- [Impeccable (pbakaus), Apache-2.0](https://github.com/pbakaus/impeccable) — modes, sub-command playbooks, craft floor, DESIGN.md format; read from the local clone `/home/claude/repos/pbakaus_impeccable` (skill/SKILL.src.md, skill/reference/*.md, LICENSE).
-- [Hallmark (Nutlope), MIT](https://github.com/Nutlope/hallmark) — the sixteen-item floor and gate tiers; local clone `/home/claude/repos/Nutlope_hallmark`.
-- [ui-ux-pro-max-skill (nextlevelbuilder), MIT](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) — priority categories, searchable style bank idea; local clone `/home/claude/novos/nextlevelbuilder_ui-ux-pro-max-skill`.
-- [anthropics/skills frontend-design, Apache-2.0](https://github.com/anthropics/skills) — subject-grounded design, two-pass plan and review, copy guidance; local clone `/home/claude/novos/anthropics_skills/skills/frontend-design`.
-- [WCAG 2.2 "What's new"](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/) — new criteria and levels; fetched.
-- [Understanding SC 2.5.8 Target Size (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) — 24 by 24 CSS px and exceptions; fetched.
-- [Understanding SC 2.4.11 Focus Not Obscured (Minimum)](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html) — sticky headers and banners; fetched.
-- [WCAG 2.2 Recommendation](https://www.w3.org/TR/WCAG22/) — contrast thresholds 1.4.3 and 1.4.11, 4.1.1 removed; fetched (first part).
-- [Nielsen Norman Group: 10 usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/) — critique scoring list; fetched.
-- [Lei 13.146/2015, art. 63](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm) — website accessibility duty in Brazil; fetched.
-- [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) — health data as sensitive personal data (art. 5, II; art. 11); not re-fetched here, see `lgpd`.
-- Open questions: eMAG current version and WCAG 2.2 mapping; medical-device and electronic-record certification (ANVISA, CFM, SBIS); IEC 62366-1 applicability. Not confirmed.
+Listed in `references/fontes.md` (for maintainers).

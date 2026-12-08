@@ -1,11 +1,11 @@
 ---
 name: api-design
-description: "Designs and audits consistent HTTP APIs - resource naming, methods and status codes, RFC 9457 problem-details errors, cursor vs offset pagination, filtering and sorting, Idempotency-Key for POST, versioning, validation at the boundary, per-route authentication and authorization, rate limiting, OpenAPI as the contract, deprecation with Sunset/Deprecation headers, ISO 8601 UTC dates and money. Use when creating or reviewing REST/JSON endpoints, an OpenAPI file, error formats or API versioning. Triggers: desenhar API, endpoints REST, padrão de erro, paginação, idempotência, versionamento de API, OpenAPI, rate limit, deprecar endpoint, design an API, REST conventions, error format, pagination, api versioning. Not for - webhooks and third-party calls (integracoes-webhooks), file uploads (upload-arquivos), background jobs (jobs-filas)."
+description: "HTTP API contract: resources, status codes, RFC 9457 errors, pagination, idempotency, versioning, OpenAPI. Triggers: API, endpoint, REST, contrato, OpenAPI, status code, API design."
 license: MIT
 metadata:
   department: backend-integracoes
   argument-hint: "[review|plan] <API, route or OpenAPI file>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # API Design
@@ -108,45 +108,8 @@ If no mode is given: existing code plus "check/audit" means review; a descriptio
 43. Lint the spec in CI, and validate real responses against it in contract tests. Generate client SDKs and docs from it instead of writing them by hand.
 44. Add `ETag` and `If-Match` for resources that can be edited concurrently; return `412` or `409` rather than silently overwriting.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | An OpenAPI document exists and is current | Find `openapi.*`; diff routes in code against paths in the spec | high |
-| 2 | Spec is linted and contract-tested in CI | Read CI config for Spectral/oasdiff/contract tests | medium |
-| 3 | Every route authenticates by default | Inspect global guard/middleware; list routes lacking it | critical |
-| 4 | Object-level authorization on routes with an id | Read handlers: is ownership/tenant checked against the principal? | critical |
-| 5 | Tenant comes from the token, not the request | grep for `tenantId` read from body, query or path | critical |
-| 6 | Request bodies validated by schema, unknown fields rejected | Read validators; send a body with extra fields | high |
-| 7 | Server-owned fields cannot be written (mass assignment) | Check DTOs vs ORM models; try writing `role`/`id` | high |
-| 8 | Errors use RFC 9457 problem details, one shape | Trigger 400/401/404/500; compare bodies and content type | medium |
-| 9 | No stack traces or SQL in error responses | Force a 500; read the body | high |
-| 10 | Status codes are correct (no 200 with error, 201 + Location) | grep handlers; run requests | medium |
-| 11 | Lists are paginated with a default and a maximum limit | Call a list with no params and `limit=100000` | high |
-| 12 | Cursor pagination on growing collections, stable sort | Read query: keyset with tie-breaker vs deep offset | medium |
-| 13 | Sort and filter fields use an allowlist | Read query builder for raw field names from the client | high |
-| 14 | Payment-like POSTs accept Idempotency-Key and replay | Send the same request twice; send the same key with another body | high |
-| 15 | Idempotency record is written in the same transaction | Read the handler/middleware | medium |
-| 16 | Rate limiting exists, stricter on auth and export routes | Read middleware/gateway config; hit a route in a loop | high |
-| 17 | 429 includes Retry-After; limits are documented | Trigger a limit; read docs | low |
-| 18 | CORS is an explicit allowlist | Read CORS config | high |
-| 19 | Dates are RFC 3339 UTC; money is integer minor units | grep serializers and sample responses | medium |
-| 20 | One versioning scheme; breaking changes are detected | Read routes and CI for oasdiff or equivalent | medium |
-| 21 | Deprecated routes send Deprecation/Sunset and have a date | Request a deprecated route; read headers | low |
-| 22 | Response DTOs hide internal fields (hashes, internal ids) | Read serializers; read a sample response | high |
-| 23 | Naming is consistent: plural nouns, one casing, no verbs | List all routes | low |
-| 24 | Max request body size is set | Read server/proxy config | medium |
-| 25 | Request id is returned and logged | Read a response; read logger config | low |
-
-Findings follow the contract severity scale: critical, high, medium, low. Every finding needs evidence (file and line, config or a request/response pair).
-
-## Plan: what this department delivers
-- **foundation:** API conventions document (naming, casing, status codes, error types, pagination, dates, money); problem-details error module and type catalogue; auth guard with deny-by-default; boundary validation approach; OpenAPI skeleton with CI lint; request id; versioning decision; CORS and body-size limits.
-- **mvp:** OpenAPI for every shipped route; contract tests; cursor pagination helper; Idempotency-Key middleware on money-moving or create-with-side-effect routes; rate limits on auth and expensive routes; role and object-level authorization tests.
-- **growth:** breaking-change detection (`oasdiff`) gate; deprecation policy and headers; generated SDKs and a public docs portal; per-client API keys and quotas; usage analytics per route.
-
-Decisions the user usually must make: versioning scheme (recommend a `/v1` path prefix); error shape (recommend RFC 9457); cursor vs offset (recommend cursor); JSON casing; whether partners or third parties will consume the API (changes deprecation windows and rate limits); sync vs `202` for slow operations.
-
-Depends on: `modelar-banco` (ids, tenant columns), security departments (authentication scheme, tenant isolation), `jobs-filas` (202 operations, async work), `integracoes-webhooks` (outbound events), observability (request ids, route metrics).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Returning `200 {"success": false}` — use the proper status code and a problem-details body.
@@ -168,13 +131,4 @@ Depends on: `modelar-banco` (ids, tenant columns), security departments (authent
 - Security departments: receive the route-by-route auth matrix; provide the authentication scheme and scopes.
 
 ## Sources
-- [RFC 9457 - Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html) — error media type, members, extension members, security note on internals.
-- [Microsoft Azure Architecture: RESTful web API design](https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design) — noun resources, method semantics, status codes per method, limit/offset caps, versioning options, 202 async pattern.
-- [Microsoft Azure REST API Guidelines](https://github.com/microsoft/api-guidelines/blob/vNext/azure/Guidelines.md) — RFC 3339 dates, error structure, paging with nextLink, repeatable requests with a 5 minute minimum window.
-- [Google AIP-158 Pagination](https://google.aip.dev/158) — page size defaults and clamping, opaque tokens, end-of-collection signal, token expiry guidance.
-- [Stripe API: Idempotent requests](https://docs.stripe.com/api/idempotent_requests) — key generation, 255 characters, 24 hour pruning, parameter comparison, saved responses.
-- [IETF draft: The Idempotency-Key HTTP Header Field](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) — 400/409/422 behaviours; still an Internet-Draft, not an RFC.
-- [RFC 9745 - The Deprecation HTTP Response Header Field](https://www.rfc-editor.org/rfc/rfc9745.html) — date format, deprecation link relation, relation to Sunset.
-- [RFC 8594 - The Sunset HTTP Header Field](https://www.rfc-editor.org/rfc/rfc8594.html) — HTTP-date format, sunset link relation, hint semantics.
-- [RFC 6585 - Additional HTTP Status Codes](https://www.rfc-editor.org/rfc/rfc6585.html) — 429 and Retry-After.
-- [OWASP API Security Top 10 (2023)](https://api-security.owasp.org/editions/2023/en/0x11-t10/) — BOLA, broken authentication, property-level authorization, unrestricted resource consumption.
+Listed in `references/fontes.md` (for maintainers).

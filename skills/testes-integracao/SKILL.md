@@ -1,11 +1,11 @@
 ---
 name: testes-integracao
-description: "Integration and contract tests that prove the pieces work together: real databases and brokers with Testcontainers (Java, Node, Python, Go, .NET), HTTP partners faked with WireMock, MSW, nock, respx or httptest, API tests through the framework (MockMvc, Supertest, TestClient, WebApplicationFactory), message and job tests, consumer-driven contract tests with Pact, data isolation per test, and running them fast in CI. Builds, reviews and plans the integration layer of the test pyramid. Triggers: teste de integração, testcontainers, banco real nos testes, wiremock, msw, nock, teste de contrato, pact, testar API, testar repositório, testar fila, integration test, contract test, H2 vs postgres. Not for: unit test-first loop (tdd), browser journeys (testar-webapp), load (testes-carga), seed data design (dados-teste)."
+description: "Integration and contract tests: real databases with Testcontainers, partner fakes (WireMock, MSW), API tests, Pact. Triggers: teste de integração, testcontainers, wiremock, msw, teste de contrato, integration test."
 license: MIT
 metadata:
   department: qualidade
   argument-hint: "[review|plan] <module, endpoint or integration to test>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Integration and contract tests
@@ -75,26 +75,8 @@ This department owns the middle of the test pyramid: tests that run your code ag
 12. Integration tests run on every PR; target under ~5 minutes total; split with tags/shards when larger. Cache container images in CI when possible.
 13. A flaky integration test is a bug: find the shared state or race; do not add sleeps or blind retries.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | DB-specific SQL tested on the real engine | test config (H2/SQLite vs container) | high |
-| 2 | Migrations applied in tests | harness setup | medium |
-| 3 | Tests isolated (rollback/truncate/tenant) | fixtures | high |
-| 4 | Tenant isolation proven by a test | search tests for cross-tenant cases | critical (multi-tenant) |
-| 5 | Partner failure modes tested | stubs for timeout/4xx/5xx | high |
-| 6 | No real partner calls in the default suite | network config, stubs | high |
-| 7 | API tests cover 401/403/validation | endpoint tests | medium |
-| 8 | Integration tests run in CI | workflow | high |
-| 9 | Suite time acceptable (< ~5 min) | CI timings | low |
-| 10 | Contracts verified when teams are separate | Pact/OpenAPI checks | medium |
-
-## Plan: what this department delivers
-- **Foundation:** harness per stack (containers, migrations, reset), partner fake library, CI job with Docker.
-- **MVP:** integration tests for every repository with custom SQL, every endpoint's auth and validation paths, each partner's failure modes.
-- **Growth:** contract tests between teams, broker tests, sandbox drift checks, sharding.
-- **Decisions for the user:** Testcontainers vs shared test database; Pact vs schema-only contracts.
-- **Depends on:** `dados-teste` (factories), `api-design` (schemas), `containers-ambientes` (Docker in CI), `integracoes-webhooks` (partner behaviour).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - H2 in "PostgreSQL mode" proving PostgreSQL queries — it lies about locking, JSON, functions and constraints.
@@ -109,11 +91,4 @@ This department owns the middle of the test pyramid: tests that run your code ag
 - Agents `testador` (writes the tests), `analista-testes` (finds gaps), `verificador`.
 
 ## Sources
-- [Testcontainers](https://testcontainers.com/) and [Testcontainers for Java](https://java.testcontainers.org/) — containers per language, reuse, modules.
-- [Spring Boot: Testcontainers support](https://docs.spring.io/spring-boot/reference/testing/testcontainers.html) — `@ServiceConnection`.
-- [WireMock documentation](https://wiremock.org/docs/) — stubbing, fault simulation, request verification.
-- [Mock Service Worker](https://mswjs.io/docs/) — network-level mocking in Node.
-- [Pact documentation](https://docs.pact.io/) — consumer-driven contracts, provider verification, can-i-deploy.
-- [ASP.NET Core integration tests](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests) — `WebApplicationFactory`.
-- [Martin Fowler: The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html) — integration and contract layers.
-- [ECC: springboot-tdd, python-testing, golang-testing, csharp-testing, contract-first](https://github.com/affaan-m/ECC) (MIT) — per-stack practices; paraphrased.
+Listed in `references/fontes.md` (for maintainers).

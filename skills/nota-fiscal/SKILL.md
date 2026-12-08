@@ -1,11 +1,11 @@
 ---
 name: nota-fiscal
-description: "Issue Brazilian service invoices (NFS-e) from a SaaS after payment. Covers the national NFS-e standard (Padrão Nacional, ADN, Sefin Nacional API) vs municipal systems and the transition, API providers (Focus NFe, NFE.io, PlugNotas, eNotas) vs direct integration, A1 digital certificate handling, required data to confirm with the accountant (CNPJ, municipal registration, LC 116 item, ISS), issuing on payment confirmation, cancellation and substitution, XML/PDF storage, retries and polling. Tax rules must be validated by an accountant. Triggers: nota fiscal, NFS-e, emitir nota, nota de serviço, ISS, código de serviço, certificado digital A1, prefeitura, cancelar nota, nota fiscal SaaS, Padrão Nacional; issue invoice Brazil, service invoice, fiscal document. Not for: payments (see pagamentos-brasil), product invoices NF-e/NFC-e."
+description: "Service invoices (NFS-e) and fiscal issuing through providers, certificates and municipal rules. Triggers: nota fiscal, NFS-e, emitir nota, invoice."
 license: MIT
 metadata:
   department: brasil
   argument-hint: "[review|plan] <city, tax regime, provider or repo path>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Nota Fiscal (NFS-e)
@@ -103,36 +103,8 @@ This department owns the automatic issuing of electronic service invoices (NFS-e
 39. Monthly reconciliation: payments that require an invoice vs authorized invoices; list payments without invoice and invoices without payment for the accountant.
 40. Personal data in invoices (CPF, address) falls under LGPD: restrict access and include it in the retention policy (see `seguranca-conformidade`).
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Fiscal parameters approved by an accountant and recorded | Look for the fiscal-config document with date and approver | critical |
-| 2 | Municipality route (national vs municipal) documented with date and link | Read docs and config | high |
-| 3 | Certificate and password not in git, images or logs | Grep repo history, Dockerfiles, logs for `.pfx`, `.p12`, password | critical |
-| 4 | Certificate in secret manager with limited access | Check infra config | high |
-| 5 | Certificate expiry alert exists | Look for scheduler/monitor | high |
-| 6 | Homologation and production separated | Check env and provider accounts | high |
-| 7 | Issuing triggered by payment event, not by browser | Read the trigger code | critical |
-| 8 | Idempotency: one invoice per business event | Unique index and replay test | critical |
-| 9 | Missing fiscal data blocks issuing | Test with incomplete config | high |
-| 10 | Retries only on transient errors, with backoff | Read retry policy | medium |
-| 11 | Terminal states and alert for stuck invoices | Query for `pending` older than 24 h and alerts | high |
-| 12 | Webhook authenticated, polling fallback present | Read handler and job | medium |
-| 13 | Cancellation and substitution require approval and reason | Read flow and audit rows | high |
-| 14 | XML stored unmodified with hash, PDF stored | Inspect storage and table | high |
-| 15 | Reconciliation payments vs invoices exists | Find job/report | medium |
-| 16 | Customer CPF/CNPJ validated before sending | Read validation code | medium |
-| 17 | Layout/API version pinned and reviewed | Check dependency/config | medium |
-| 18 | ISS rate and codes come from config, not constants | Grep for rates and codes | high |
-| 19 | Provider behind an interface | Count provider imports | low |
-| 20 | Retention and LGPD access rules for invoices | Read policy, bucket permissions | medium |
-
-## Plan: what this department delivers
-- **foundation:** accountant meeting and signed `fiscal-config`; municipality status check; provider decision; certificate procurement and secret storage; tables.
-- **mvp:** automatic issuing on paid charge in homologation, then production; XML/PDF storage; customer e-mail; stuck-invoice alert; certificate expiry alert.
-- **growth:** cancellation/substitution workflow with approval; monthly reconciliation; multi-municipality support; reform (IBS/CBS) field updates; migration to the national standard when the city changes.
-
-Decisions the user must make: API provider vs direct (recommend provider), who approves cancellations, when the fiscal event happens (payment vs competence month; accountant decides), whether to issue for individuals (CPF) too. Dependencies: `pagamentos-brasil` (paid event), `seguranca-conformidade` (secrets, LGPD), infra-operacao (alerts, storage).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Hardcoding the ISS rate or service code. Use accountant-approved configuration.
@@ -150,16 +122,7 @@ Decisions the user must make: API provider vs direct (recommend provider), who a
 - `modelar-banco`: invoice tables and constraints.
 
 ## Sources
-- [Portal NFS-e (gov.br/nfse)](https://www.gov.br/nfse/pt-br) — official hub for the national standard.
-- [NFS-e FAQ v1.4 (gov.br)](https://www.gov.br/nfse/pt-br/perguntas-frequentes/perguntas-frequentes-nfs-e-v1-4-20261118.pdf) — MEI rule, municipal adherence, ADN sharing from 1 Jan 2026, cancellation parameters (730 days), substitution codes and rules.
-- [Implementação da NFS-e (ADN)](https://www.gov.br/nfse/pt-br/municipios/como-implementar-a-nfs-e-1/implementacao-da-nfs-e-adn) — municipal adhesion to ADN.
-- [Documentação técnica NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica) — documentation sections, drafts note, layouts replaced 28/09/2025.
-- [Manual de contribuintes, API do emissor público](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/manual-contribuintes-emissor-publico-api-sistema-nacional-nfs-e-v1-2-out2025.pdf/@@download/file) — POST /nfse, GET endpoints, events.
-- [Contábeis: NFS-e nacional obrigatória em 2026](https://www.contabeis.com.br/noticias/71679/nfs-e-nacional-sera-obrigatoria-para-municipios-a-partir-de-2026/) — LC 214/2025 as legal basis (secondary source).
-- [LC 116/2003](https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp116.htm) — service list, ISS limits, place of taxation.
-- [Receita Federal: CNPJ alfanumérico](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf) — format and check digits.
-- [ITI glossário](https://www.gov.br/iti/pt-br/centrais-de-conteudo/glossario) — certificate types, maximum validity depends on type.
-- [Focus NFe docs](https://doc.focusnfe.com.br/reference/introducao), [NFE.io docs](https://nfe.io/docs/), [PlugNotas docs](https://docs.plugnotas.com.br/) — capabilities.
+Listed in `references/fontes.md` (for maintainers).
 
 ## Open questions
 - Whether your municipality is on the national emitter, its own system or both: check the portal and the city hall.

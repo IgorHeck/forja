@@ -1,11 +1,11 @@
 ---
 name: emails
-description: "E-mail department: transactional and marketing e-mail with React Email templates and Resend (or any SMTP/API provider). Covers template structure and client compatibility, plain-text versions, pt-BR content, async sending with idempotency and retries, bounce and complaint webhooks with suppression lists, domain setup (SPF, DKIM, DMARC, subdomains), Gmail/Yahoo bulk-sender rules, one-click unsubscribe, LGPD consent and opt-out, and keeping health data out of messages. Triggers: e-mail, email, template de e-mail, React Email, Resend, e-mail transacional, newsletter, SPF, DKIM, DMARC, entregabilidade, spam, bounce, descadastrar, unsubscribe, lembrete de consulta, e-mail de boas-vindas, redefinição de senha, deliverability, transactional email, send email. Not for: WhatsApp/SMS/push or multi-channel routing (notificacoes, whatsapp), login flows themselves (auth), background job mechanics (jobs-filas), legal text of consent (lgpd, documentos-legais)."
+description: "Transactional e-mail: templates, async sending, bounces, SPF/DKIM/DMARC, unsubscribe, LGPD. Triggers: e-mail, template de e-mail, entregabilidade, SPF, DKIM, send email."
 license: MIT
 metadata:
   department: backend-integracoes
   argument-hint: "[review|plan] <e-mail to build, or path to e-mail code>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # E-mail
@@ -102,37 +102,8 @@ This department owns every e-mail the product sends: how it is written (React Em
 45. Never put user-controlled text into `From`, `To`, `Subject` or custom headers without stripping CR and LF characters (header injection); validate recipient addresses with a library and normalize case.
 46. Never attach clinical documents. Send a link to the portal instead; if an attachment is unavoidable (for example a receipt), it contains only what the recipient needs.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Sending domain verified; SPF has one record; DKIM passes; DMARC published | `dig TXT <domain>`, `dig TXT _dmarc.<domain>`; provider dashboard; send a test to a Gmail account and view "Show original" | high |
-| 2 | DMARC policy progression is planned (none, quarantine, reject) and reports are read | Read DNS and the report mailbox owner | medium |
-| 3 | Transactional and marketing use different subdomains/streams | Read provider domain list and `from` addresses in code | medium |
-| 4 | API key only on the server, one per environment, not in the repo or client bundle | grep for `RESEND_API_KEY` and `re_`; inspect the client bundle | critical |
-| 5 | Sending happens in a worker/queue, not in a request or transaction | Read call sites of `sendEmail` | high |
-| 6 | Idempotency: key per business event, plus a unique database record | Read `sendEmail`; force a retry in a test | high |
-| 7 | Retries only for 429/5xx with backoff and jitter; 4xx logged | Read retry policy | medium |
-| 8 | Webhook verifies signature on the raw body | Read the endpoint; send an unsigned request locally | critical |
-| 9 | Hard bounces and complaints suppress the address and are checked before every send | Read suppression table and send path | high |
-| 10 | Every template has a plain-text version | Inspect sent message or render with `plainText: true` | medium |
-| 11 | Templates use components, `pixelBasedPreset`, no flexbox/grid/media queries, PNG/JPG images with alt | Read templates; open preview | low |
-| 12 | HTML size under about 102 KB | Render and check length | low |
-| 13 | Marketing mail has a visible unsubscribe link and one-click headers (List-Unsubscribe, List-Unsubscribe-Post) | Inspect headers of a sent marketing message | high |
-| 14 | Opt-out and consent are stored with timestamps and honored across all lists | Read the preferences table and sending filter | high |
-| 15 | No clinical data in subject or body; links need login | Read each template's props and copy | critical |
-| 16 | Tracking pixels and click tracking off for transactional messages | Read provider domain or message settings | medium |
-| 17 | No user input in headers without CR/LF stripping; recipients validated | Read the send function | medium |
-| 18 | Verification and reset links are signed, expiring and single use | Read the token generator (see `auth`) | high |
-| 19 | `email_log` exists; failures and bounce rate alert someone | Read logging and alert config | medium |
-| 20 | `Html` lang matches locale; dates and currency formatted for pt-BR | Read templates | low |
-| 21 | Local and staging environments cannot send to real patients | Read provider config per environment (use a catch-all inbox or a sandbox domain) | high |
-
-## Plan: what this department delivers
-- **Foundation:** provider account and verified sending subdomain; SPF, DKIM, DMARC at `p=none`; template folder with a shared layout (header, footer, brand colors); `sendEmail` with queue and idempotency; `email_log` and `suppressions` tables; webhook endpoint with signature check; staging safety (catch-all).
-- **MVP:** templates for verification, password reset, invitation, appointment confirmation, reminder and cancellation, receipt; plain text twins; preview and snapshot tests; bounce and complaint handling; alert on bounce rate; staff-facing notifications by e-mail where needed (see `notificacoes`).
-- **Growth:** marketing stream on its own subdomain with unsubscribe, preference center and consent records; DMARC moved to `p=quarantine` then `p=reject`; Postmaster Tools monitoring; A/B tests of subject lines; localization beyond pt-BR; optional visual editor (`@react-email/editor`) for clinic-authored newsletters; provider failover if volume justifies it.
-- **Decisions the user must make:** provider (recommendation: Resend, simple API and React Email support; alternatives with SMTP such as Amazon SES for cost at volume); sending subdomains and brand name; which reminders are on by default; whether any marketing e-mail exists at MVP (recommendation: no, transactional only); legal basis wording with a lawyer. Open question: Resend's current pricing, free-tier limits and API-key permission levels were not verified here; check the provider's pricing page before committing.
-- **Dependencies:** `auth` (verification and reset triggers), `jobs-filas` (queue), `lgpd` (basis, consent, retention), `documentos-legais` (privacy notice text), `segredos-config` (API keys), `observabilidade` (alerts), `notificacoes` (multi-channel).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Sending inside the HTTP request and failing the signup when the provider is slow; enqueue instead.
@@ -158,10 +129,4 @@ This department owns every e-mail the product sends: how it is written (React Em
 - `testar-webapp`: end-to-end tests that read the e-mail (local SMTP catcher or provider sandbox) to follow a verification link.
 
 ## Sources
-- [React Email skill and docs (resend/react-email, MIT)](https://github.com/resend/react-email) — components, `pixelBasedPreset`, styling rules, required classes, rendering to HTML and plain text, sending, i18n, 102 KB clipping, accessibility; read from `skills/react-email/SKILL.md` and its references in the local clone; rewritten in my own words.
-- [Resend: Send Email API](https://resend.com/docs/api-reference/emails/send-email) — 50 recipients, 40 MB attachments, tags, headers, Idempotency-Key (24 h, 256 characters).
-- [Resend: Domains](https://resend.com/docs/dashboard/domains/introduction) — subdomain recommendation, tracking per domain, DMARC and BIMI guidance.
-- [Resend: Webhook event types, verification and retries](https://resend.com/docs/webhooks/event-types.md) — event names, `resend.webhooks.verify`, svix headers, 8 retry attempts.
-- [Resend: Rate limit](https://resend.com/docs/api-reference/rate-limit) — 10 requests per second per team by default, 429 and Retry-After.
-- [Google: Email sender guidelines](https://support.google.com/a/answer/81126) — SPF, DKIM (1024 minimum, 2048 recommended), DMARC, TLS, spam rate under 0.30%, one-click unsubscribe headers.
-- [LGPD, Lei 13.709/2018](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm) — art. 8 par. 5 (consent revocable at any time), art. 18 item IX, art. 7 item IX.
+Listed in `references/fontes.md` (for maintainers).

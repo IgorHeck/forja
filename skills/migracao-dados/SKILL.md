@@ -1,11 +1,11 @@
 ---
 name: migracao-dados
-description: "Migrate data from a legacy system into a new one during a customer implementation, including public-sector deployments. Covers source inventory and profiling, field-by-field mapping document, transformation rules (Latin-1 to UTF-8, dates, CPF/CNPJ normalization including alphanumeric CNPJ, deduplication), staging tables, idempotent and re-runnable loads, validation reports (counts, sums, samples, referential integrity), dry runs, cutover plan with freeze window, rollback, customer sign-off, old-to-new ID map and LGPD during transfer. Triggers: migração de dados, sistema legado, de-para, mapeamento de campos, carga inicial, importação, cutover, congelamento, conciliação da migração, termo de aceite, ETL, deduplicação, charset Latin-1; legacy migration, data mapping, staging tables, cutover plan, go-live. Not for: schema design of the new system (see modelar-banco), ongoing integrations."
+description: "Importing data from legacy systems (onboarding): mapping, validation, dry runs, cutover, sign-off. Triggers: migração de dados, importar do sistema antigo, implantação, legado."
 license: MIT
 metadata:
   department: brasil
   argument-hint: "[review|plan] <source system, target system, or migration folder>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Migração de Dados
@@ -125,40 +125,8 @@ This department owns moving a customer's historical data from a legacy system in
 57. Sensitive data (health, biometrics, union membership and the like) get stricter access: list which entities contain them and limit the people and tools that can open them.
 58. For public-sector customers, check whether the data is subject to specific public records or retention rules (records management, audit courts) before deleting anything. Open question per customer.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Source is never written to by the migration | Check connection credentials/permissions | critical |
-| 2 | Inventory and profiling report exist | Look for the documents | medium |
-| 3 | Mapping covers every target field, approved by customer | Read mapping, count blanks | high |
-| 4 | Encoding detected and converted once, failures not silenced | Read extract script, search for `errors='ignore'`/`replace` | high |
-| 5 | Dates typed, sentinel dates handled | Query target for 1900/9999 dates | medium |
-| 6 | CPF/CNPJ normalized, validated, invalid ones reported not dropped | Read rules; check reject report | high |
-| 7 | CNPJ stored as text with letters allowed | Inspect column types and validator | medium |
-| 8 | Dedup uses exact keys; fuzzy only to a review list | Read dedup code | high |
-| 9 | Staging layers separate from target | Inspect schemas | medium |
-| 10 | Load idempotent: second run changes nothing | Run twice, compare counts and hashes | critical |
-| 11 | Unique index on legacy key backs the upsert | Inspect DDL | high |
-| 12 | `id_map` exists and is kept after go-live | Query table, read retention note | high |
-| 13 | Side effects disabled during load | Read runbook and config | high |
-| 14 | Sequences reset after explicit-id load | Insert a new row in a test copy | medium |
-| 15 | Reconciliation per entity with zero unexplained difference | Read report | critical |
-| 16 | Control sums and samples included | Read report | high |
-| 17 | Referential integrity checked in target | Run orphan queries | high |
-| 18 | At least two dry runs, last one timed | Read dry-run archive | high |
-| 19 | Cutover runbook with freeze window and go/no-go numbers | Read runbook | high |
-| 20 | Rollback tested, backup restore verified | Ask for evidence | critical |
-| 21 | Customer sign-off recorded | Look for signed document | high |
-| 22 | Real personal data not in unsafe locations | Inspect where extracts live | critical |
-| 23 | Working copies deletion planned and recorded | Read dossier | medium |
-| 24 | Incident contacts and operator/controller roles defined | Read contract and runbook | medium |
-
-## Plan: what this department delivers
-- **foundation:** migration brief; source inventory and access; mapping document skeleton; LGPD roles and data handling rules; staging schema; ID map.
-- **mvp:** approved mapping and rules; ETL scripts; first dry run and reconciliation; issue lists to the customer; second dry run; cutover runbook and rollback plan.
-- **growth:** final dry run under cutover conditions; production cutover; reconciliation sign-off; legacy read-only period and issue triage; archive and deletion of working copies; reusable migration kit for the next customer.
-
-Decisions the user must make: big bang vs phased (recommend big bang with a rehearsed rollback for small and medium customers; phased by unit for large public bodies), who in the customer owns data decisions, tolerance for rejects, how long the legacy stays read-only, what is archived instead of migrated. Dependencies: `modelar-banco` (target schema), the target system's import API owner, `seguranca-conformidade` (LGPD, storage), infra-operacao (backup and restore).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Fixing data by hand in the target after the load. Fix in rules or at the source and re-run.
@@ -178,13 +146,7 @@ Decisions the user must make: big bang vs phased (recommend big bang with a rehe
 - `whatsapp`: do not migrate contacts as consent unless consent evidence is migrated too.
 
 ## Sources
-- [PostgreSQL: COPY](https://www.postgresql.org/docs/current/sql-copy.html) — CSV format, ENCODING, HEADER, ON_ERROR, REJECT_LIMIT.
-- [PostgreSQL: INSERT (ON CONFLICT)](https://www.postgresql.org/docs/current/sql-insert.html) — upsert semantics, unique index inference.
-- [PostgreSQL: Character set support](https://www.postgresql.org/docs/current/multibyte.html) — LATIN1, WIN1252, UTF8 conversion and validation.
-- [Receita Federal: CNPJ alfanumérico (perguntas e respostas)](https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/cnpj/cnpj-alfanumerico.pdf) — format, July 2026 start, module 11 check digits.
-- [Serpro: incidentes de segurança com dados pessoais](https://www.serpro.gov.br/menu/noticias/noticias-2025/incidentes-seguranca-dados-pessoais) — three business days to notify ANPD, operator duty (Resolução CD/ANPD 15/2024).
-- [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/leis/l13709.htm) — principles of necessity and security, roles of controller and operator (text not opened in this research).
-- [ANPD: guia de segurança para agentes de pequeno porte](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/anonimizado___guia_orientat-_seg_da_inf_p_atpp.pdf) — referenced for security practice; contents not opened.
+Listed in `references/fontes.md` (for maintainers).
 
 ## Open questions
 - CPF check-digit algorithm and rules were applied from general knowledge; the Receita pamphlet was not opened. Validate against known test numbers.

@@ -1,11 +1,11 @@
 ---
 name: segredos-config
-description: Configuration and secrets management. Twelve-factor config via environment variables, a documented .env.example, schema validation of env at startup (zod or envalid), keeping secrets out of git (secret scanning, push protection, pre-commit with gitleaks), secret managers (cloud secret managers, Doppler, 1Password, Vault), separate secrets per environment, rotation schedule, least privilege, CI secrets with OIDC instead of long-lived keys, and the leaked-secret response (rotate first). Triggers - variáveis de ambiente, .env, segredo vazou, chave de API no git, rotacionar chave, secret manager, gitleaks, zod env, validar configuração, GitHub secrets, OIDC, vault, doppler, config por ambiente, API key exposed. Not for - login and user passwords (autenticacao), compliance policy (seguranca-conformidade), Dockerfile details (containers-ambientes).
+description: "Secrets and configuration: env vars, vaults, rotation, leaked keys, .env hygiene. Triggers: segredo, .env, chave vazou, variável de ambiente, secrets."
 license: MIT
 metadata:
   department: infra-operacao
   argument-hint: "[review|plan] <repo, service or leaked secret to handle>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Configuration and secrets
@@ -102,44 +102,8 @@ This department owns how every setting and credential reaches the running applic
 37. If personal data may have been accessed with the leaked credential, hand over to `seguranca-conformidade` immediately: under the LGPD, incidents that may cause relevant risk to data subjects require assessment and possibly notification to the ANPD and data subjects. Do not decide notification alone.
 38. Revoking a production credential can take services down; before acting, tell the user what will break and in which order to restart, but do not delay the revocation for convenience when exposure is confirmed.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | No secret committed in current tree | Run `gitleaks dir .` or equivalent; grep for `BEGIN PRIVATE KEY`, `AKIA`, `sk_live` | critical |
-| 2 | No secret in git history | `gitleaks git` full scan | critical |
-| 3 | `.env` and key files are ignored | Read `.gitignore`; `git ls-files` for `.env` | high |
-| 4 | `.env.example` exists, documents every variable, and has no real values | Read file | medium |
-| 5 | Keys in `.env.example` match the validation schema | Diff key sets (script or manual) | low |
-| 6 | Env is validated at startup and failure exits non-zero | Read config module; run with a missing variable | high |
-| 7 | Only one module reads `process.env` | `grep -rn "process.env" src` | low |
-| 8 | No config selected by environment-name branching | `grep -rn "NODE_ENV ===\|APP_ENV ==="` | low |
-| 9 | Secret scanning and push protection are enabled | Repo settings, security tab | high |
-| 10 | Pre-commit scanner configured and CI scan runs on PRs | Read `.pre-commit-config.yaml`, workflows | medium |
-| 11 | Production secrets live in a secret manager, not in files or CI variables only | Read deploy config | high |
-| 12 | Staging and production use different secret values and access roles | Compare paths and IAM; ask owner | critical |
-| 13 | Each workload can read only its own secrets | Read IAM policies for wildcard resources | high |
-| 14 | CI uses OIDC; no long-lived cloud keys in repo secrets | Read workflows; list secret names | high |
-| 15 | OIDC trust policy restricts `sub` (repo, environment) | Read cloud role trust policy | high |
-| 16 | Workflow `permissions` are minimal and actions pinned | Read workflows | medium |
-| 17 | Each secret has owner and rotation interval, and rotation was done within it | Read `docs/secrets.md`, secret metadata (last rotated date) | medium |
-| 18 | Leak runbook exists and names who rotates what | Read `docs/secrets.md` | medium |
-| 19 | No secrets in Docker `ARG`/`ENV`, image layers or frontend bundles | Read Dockerfile; inspect `NEXT_PUBLIC_*` and `VITE_*` names | critical |
-| 20 | Secret access is audit-logged | Secret manager audit settings | medium |
-| 21 | Startup and error logs never print secret values | Read logging of config and errors; run with debug on | high |
-| 22 | Fork PRs cannot access secrets | Read `on:` triggers, `pull_request_target` use | high |
-
-## Plan: what this department delivers
-**Foundation:** `.env.example`, validated typed config module, `.gitignore`, secret scanning with push protection, pre-commit hook, separate secret paths per environment, leak runbook, no secrets in images.
-**MVP:** secret manager wired to staging and production, OIDC from CI to cloud, GitHub environments with required reviewers for production, `docs/secrets.md` with owners and rotation dates, CI secret scan on PRs.
-**Growth:** automated rotation for databases and key third parties, dynamic or short-lived credentials where possible, access reviews every quarter, audit-log alerts, secrets inventory by script, a rotation drill once a year (rotate a production key on purpose).
-
-Decisions the user usually has to make:
-1. Which secret manager — recommend the hosting cloud's native manager for the MVP, because it needs no extra vendor and integrates with IAM.
-2. Env vars vs mounted files for secrets — recommend mounted files or SDK fetch for high-value secrets, env vars acceptable for the rest in the MVP.
-3. Zod vs envalid — recommend zod if the project already uses it for input validation (one schema library); envalid for the smallest setup.
-4. Who owns rotation and who is paged on a leak — recommend one named owner per secret.
-
-Dependencies: `infra-como-codigo` (creates the stores, roles and OIDC trust), `containers-ambientes` (injection into containers), `github` (workflow structure), `seguranca-conformidade` (incident handling, LGPD notification), `auth` (app signing keys, session secrets).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Committing `.env` "temporarily" — it is in history forever; use `.env.example` and a manager.
@@ -161,16 +125,4 @@ Dependencies: `infra-como-codigo` (creates the stores, roles and OIDC trust), `c
 - `auth`: receives requirements for session and signing keys and their rotation.
 
 ## Sources
-- [The Twelve-Factor App: Config](https://12factor.net/config) — config in environment variables, open-source test, no named env groups.
-- [OWASP Secrets Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) — centralization, rotation, least privilege, CI/CD, leak response, auditing.
-- [GitHub Docs: About secret scanning](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning) — history scanning, availability, rotate-first guidance.
-- [GitHub Docs: About push protection](https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection) — blocking pushes, bypass logging, availability.
-- [GitHub Docs: OpenID Connect](https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect) — short-lived tokens instead of stored credentials.
-- [GitHub Docs: OIDC in AWS](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws) — `id-token: write`, `sub`/`aud` conditions, role assumption action.
-- [GitHub Docs: Managing environments](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments) — environment secrets released after protection rules.
-- [Gitleaks README](https://github.com/gitleaks/gitleaks) — pre-commit hook, `git`/`dir`/`stdin` commands, deprecation of `detect`/`protect`.
-- [envalid README](https://github.com/af/envalid) — `cleanEnv`, validators, exit on invalid env.
-- [Zod](https://zod.dev/) — schema validation for TypeScript.
-- [HashiCorp Vault: Lease, renew, revoke](https://developer.hashicorp.com/vault/docs/concepts/lease) — dynamic secrets, TTL, revocation.
-- [AWS Well-Architected SEC02-BP05](https://docs.aws.amazon.com/wellarchitected/latest/framework/sec_identities_audit.html) — temporary credentials, 90-day rotation for unavoidable long-term keys.
-- [Docker Compose: environment variable best practices](https://docs.docker.com/compose/how-tos/environment-variables/best-practices/) — secrets feature over env vars.
+Listed in `references/fontes.md` (for maintainers).

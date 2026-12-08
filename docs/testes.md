@@ -87,9 +87,10 @@ npm test           # node --test tests/*.test.mjs
 
 | O quê | Onde | O que garante |
 | --- | --- | --- |
-| Validador | `scripts/ci/validate.mjs` | front matter de skills/agentes/regras contra `schemas/`, versão igual ao plugin, par `pt-br/`, referências existentes, registro ↔ pastas, catálogo pt/en cita tudo, docs com par em inglês, links relativos, hooks ligados ↔ metadados, sintaxe dos hooks |
+| Validador | `scripts/ci/validate.mjs` | orçamentos de tokens (descrições, regras common, tamanho das skills), front matter de skills/agentes/regras contra `schemas/`, versão igual ao plugin, par `pt-br/`, referências existentes, registro ↔ pastas, catálogo pt/en cita tudo, docs com par em inglês, links relativos, hooks ligados ↔ metadados, sintaxe dos hooks |
 | Testes dos hooks | `tests/hooks.test.mjs` | cada hook responde certo em cada perfil (nega segredo, pergunta antes de `rm -rf /`, avisa depuração, não entra em laço no Stop...) com repositórios git temporários |
 | Testes das bibliotecas | `tests/lib.test.mjs` | parser de front matter, validador de schema, padrões de segredo/depuração, detecção de stack (monorepo Java + Angular), leitura de mudanças |
+| Nível de gasto e economia | `tests/nivel.test.mjs` | precedência do nível (tarefa > sessão > pessoal > projeto > usuário), `forja-nivel`, anúncio no `session-start` e no roteador, `output-trim` por nível mantendo o código de saída, custo fixo abaixo do orçamento |
 | Testes dos scripts | `tests/scripts.test.mjs` | instalador de regras (instala, preserva edição, remove), `forja-check` (plano por módulo, NÃO VERIFICADO honesto), status e doctor |
 | CI | `.github/workflows/ci.yml` | validate + test em Ubuntu e Windows, Node 18/20/22 |
 

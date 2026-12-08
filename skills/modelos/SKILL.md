@@ -1,12 +1,13 @@
 ---
 name: modelos
-description: "Model routing guide for Claude Code: which Claude model (Haiku, Sonnet, Opus) fits which task and why, with a fallback; how /model, --model, ANTHROPIC_MODEL and the settings.json \"model\" field work; the recommended setup of Sonnet as the main model plus Opus as advisor (\"model\": \"sonnet\" and \"advisorModel\": \"opus\", experimental, set once in user settings); opusplan; per-agent models in subagent frontmatter (haiku for reading and docs, opus for hard decisions); related environment variables and limits. Never edits settings without showing the exact snippet and getting confirmation. Argument: [configurar|recomendar <tarefa>]. Triggers: \"qual modelo usar\", \"configurar o Opus como mentor\", \"trocar de modelo\", \"economizar tokens\", \"opusplan\", \"advisor\", \"which model should I use\", \"set up advisor\", \"switch model\". Not for: choosing an LLM for a product feature (ia-no-produto)."
+description: "Which Claude model and effort for each task and agent (Haiku, Sonnet, Opus). Command-only. Triggers: /forja:modelos, qual modelo usar, haiku ou opus."
 license: MIT
+disable-model-invocation: true
 metadata:
   role: tool
   department: processo
   argument-hint: "[configurar|recomendar <task>]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Models: which one, where it is set
@@ -56,7 +57,7 @@ Picking the model is a cost and quality decision made at four levels: the sessio
 
 ### Per-agent and per-skill models
 5. A subagent's model is the `model` field of its frontmatter: an alias (`sonnet`, `opus`, `haiku`), a full id, or `inherit`. Resolution order: the model Claude passes for that invocation, then the agent's `model` field, then `CLAUDE_CODE_SUBAGENT_MODEL`, then the main model. With `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` the environment variable overrides the agents' own `model` fields: do not set it if you want forja's agents to keep their models. `effort` in the agent frontmatter overrides the session effort.
-6. In this plugin: the ten agents are fixed by their frontmatter: Opus for `mentor` (hard decisions, consolidating department reports, conflicts, "three fixes failed") and `auditor-seguranca` (security audit); Sonnet for `planejador`, `revisor`, `verificador`, `testador` and `cacador-falhas`; Haiku for `explorador` (read-only mapping), `documentador` (documents) and `pesquisador-docs` (documentation lookup). The department models in `skills/diretor/references/registry.md` (opus where a wrong call is expensive, haiku for checklist audits, sonnet otherwise) are the source of truth for the director. Plugin agents ignore the `hooks`, `mcpServers` and `permissionMode` frontmatter fields. A skill's own `model` field applies only for the turn when the user types its slash command; it does not apply when Claude loads the skill by itself, so durable pinning belongs on agents.
+6. In this plugin: each of the 26 agents fixes `model`, `effort` and `maxTurns` in its frontmatter (table in `skills/diretor/references/registry.md`): Haiku/low for reading, docs and running scripts (`explorador`, `pesquisador-docs`, `documentador`, `verificador`); Sonnet/medium for code, tests and reviews (the `revisor-*` agents, `testador`, `resolvedor-build`, `executor-e2e`, `planejador`...); Opus only for `mentor` (consolidation at rigor completo), `arquiteto` and `auditor-seguranca` (the safety floor). Department models in the registry: `haiku` for checklists, `sonnet` by default, `sonnet+` = Opus only at spending level `alto`. The spending level (skill `nivel`) caps how many agents run. The built-in Explore agent runs on the session model (Opus on subscriptions): `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-doctor.mjs" --instalar-explore` installs a Haiku Explore in `~/.claude/agents/`. Plugin agents ignore the `hooks`, `mcpServers` and `permissionMode` frontmatter fields. A skill's own `model` field applies only for the turn when the user types its slash command, so durable pinning belongs on agents.
 7. Routing table:
 
 | Task | Model | Why | Fallback |
@@ -109,11 +110,4 @@ Picking the model is a cost and quality decision made at four levels: the sessio
 - `escrever-skill`: when to set `model` and `effort` in a skill or agent.
 
 ## Sources
-- [Model configuration (Claude Code docs)](https://code.claude.com/docs/en/model-config) — aliases, priority order for setting the model, environment variables, effort, `opusplan`, `availableModels`.
-- [Advisor tool (Claude Code docs)](https://code.claude.com/docs/en/advisor) — `/advisor`, `advisorModel`, `--advisor`, accepted pairings, requirements, cost, experimental status.
-- [Settings reference (Claude Code docs)](https://code.claude.com/docs/en/settings-reference) — `model`, `advisorModel` and `modelSettings` entries.
-- [Subagents (Claude Code docs)](https://code.claude.com/docs/en/sub-agents) — `model` and `effort` frontmatter, resolution order, `CLAUDE_CODE_SUBAGENT_MODEL(_FORCE)`, fields ignored for plugin agents.
-- [Skills (Claude Code docs)](https://code.claude.com/docs/en/skills) — the skill `model` field applies for one turn when invoked by command.
-- [model-route command (affaan-m/ECC, MIT)](https://github.com/affaan-m/ECC/blob/main/commands/model-route.md) — haiku/sonnet/opus heuristic and the required output (model, confidence, reason, fallback).
-- Plugin files: `agents/*.md` (10 agents), `skills/diretor/references/registry.md`.
-- Open question: on other surfaces of the Claude app, whether the advisor and agent models apply.
+Listed in `references/fontes.md` (for maintainers).

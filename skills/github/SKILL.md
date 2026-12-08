@@ -1,11 +1,11 @@
 ---
 name: github
-description: "One standard for everything that enters or happens on GitHub, plus repository setup that enforces it - Conventional Commits, squash merge, release-please releases and changelog, rulesets, auto-delete head branches, issue forms (bug, feature, task) with labels, PR template, milestones, Dependabot, actionlint and zizmor, CodeQL, SHA-pinned actions, minimal GITHUB_TOKEN permissions, CODEOWNERS, SECURITY.md, and a catalog of CI workflow templates. Change convention: branch mudanca/<name>, PR section linking forja/changes/<name>/. Subcommands: configurar, issue, branch, pr, release, ci [tipo], limpar, auditar. Nothing is published or changed on GitHub without showing it first. Triggers: github, configurar repositório, conventional commits, abrir PR, criar issue, release-please, changelog, workflow, github actions, ruleset, dependabot, codeowners, ci, repo setup. Not for: dangerous local git commands (git-seguro), deploy checklist (lancar)."
+description: "GitHub: Actions workflows, PRs, issues, releases, branch protection, repo files. Triggers: github actions, CI, pull request, issue, release, workflow."
 license: MIT
 metadata:
   department: infra-operacao
   argument-hint: "[configurar|issue|branch|pr|release|ci <tipo>|limpar|auditar] [review|plan]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # GitHub Standard
@@ -114,38 +114,8 @@ This department defines one standard for what enters and happens on GitHub (issu
 41. Release notes for customers start from the "Por quê / O que muda" of the proposals of the changes in the release (archived under `forja/changes/arquivo/`), written by `notas-cliente`; the technical CHANGELOG remains release-please's output.
 42. `forja/changes/` files are committed with the code (they are the reasons behind it), never with secrets or real patient data; review them in the PR like code.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | `main` is protected by a ruleset or branch protection: PR required, checks required, no force push | `gh api repos/{o}/{r}/rulesets` and `.../branches/main/protection` | critical |
-| 2 | Only squash merge is allowed; head branches auto-delete | `gh repo view --json squashMergeAllowed,mergeCommitAllowed,rebaseMergeAllowed,deleteBranchOnMerge` | medium |
-| 3 | PR titles are validated against Conventional Commits | Look for the `pr-title` workflow and its required check | high |
-| 4 | Releases come from release-please (or one documented alternative), with CHANGELOG and tags | Look for the workflow, config and manifest; compare tags with releases | medium |
-| 5 | Release PR can run required checks (App token or PAT) | Open release PR: do checks run? | medium |
-| 6 | Workflows set `permissions` at the top and per job | Grep `permissions:` in `.github/workflows/*.yml` | high |
-| 7 | Third-party actions are pinned to full SHAs | Grep `uses:` lines without a 40-hex ref | high |
-| 8 | No untrusted `${{ github.event.* }}` inside `run:` | Grep `run:` blocks for event expressions; run zizmor | critical |
-| 9 | No `pull_request_target` that checks out PR code | Grep triggers and checkout refs | critical |
-| 10 | `actionlint` and `zizmor` run on workflow changes | Look for `actions-security` workflow | medium |
-| 11 | Issue forms exist and blank issues are disabled | List `.github/ISSUE_TEMPLATE/` and `config.yml` | low |
-| 12 | PR template exists with the checklist and the "Mudança" section | Look for `pull_request_template.md` | low |
-| 13 | Labels with prefixes exist and match the forms | `gh label list` | low |
-| 14 | `dependabot.yml` covers npm, docker and github-actions | Read the file against the repo | medium |
-| 15 | CodeQL (or equivalent SAST) runs on PR, main and weekly | Look for `codeql.yml`; check plan support | medium |
-| 16 | Secret scanning with push protection is on, and a CI secret scan exists | Repo settings; secret-scan workflow | high |
-| 17 | `CODEOWNERS` and `SECURITY.md` exist and are current | Read the files | medium |
-| 18 | Every job has `timeout-minutes`; PR workflows use `concurrency` | Grep workflows | low |
-| 19 | Production deploy uses a protected environment | Read the deploy workflow and environment settings | high |
-| 20 | Stale merged branches are few | `git branch -r --merged origin/main` count | low |
-| 21 | The default `GITHUB_TOKEN` permission in settings is read-only | `gh api repos/{o}/{r}/actions/permissions/workflow` | medium |
-| 22 | PRs of a change use the branch `mudanca/<name>`, link `forja/changes/<name>/` and show verification evidence | Open the last change PR | low |
-
-## Plan: what this department delivers
-- **foundation:** `configurar` complete (settings, ruleset, labels, forms, PR template, CODEOWNERS, SECURITY.md, Dependabot); workflows `quality`, `unit`, `build`, `pr-title`, `actions-security`, `secret-scan`; the `ci-ok` aggregate as the required check.
-- **mvp:** `migration-check`, `e2e` on critical flows, `dependency-review`, `codeql`, `release` with release-please, `docker-scan` and protected-environment deploy (with `lancar`), `docs-links` (with `documentar`).
-- **growth:** `preview` environments, `scheduled` maintenance jobs, merge queue if PR volume needs it, workflow metrics (duration, flakiness), signed commits and releases, inactive-issue cleanup.
-
-Decisions the user usually has to make: repository visibility and plan (rulesets and several security features depend on it); GitHub App or PAT for release-please (recommend App, short-lived tokens); whether PR templates and forms are in Portuguese (recommend yes); whether to require signed commits (recommend later); who the code owners are. Depends on `git-seguro` (local safety), `virar-issues` (issue format), `lancar` (deploy and environments), `documentar` (docs workflow), `segredos-config` (secrets handling), `atualizar-dependencias` (Dependabot policy).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Merge commits and long-lived branches; squash and delete.
@@ -170,14 +140,4 @@ Decisions the user usually has to make: repository visibility and plan (rulesets
 - To `testar-webapp`, `tdd` and `migracoes-banco`: the test and migration commands the workflows run.
 
 ## Sources
-- [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) — message format, fix/feat/breaking mapping to SemVer.
-- [release-please](https://github.com/googleapis/release-please) and [release-please-action](https://github.com/googleapis/release-please-action) — release PR, releasable types, manifest files, permissions, the GITHUB_TOKEN caveat, squash merge recommendation.
-- [GitHub docs: about rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) and [available rules](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) — plan availability (free for public, Pro/Team/Enterprise for private) and the rule names.
-- [GitHub docs: automatic deletion of head branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-the-automatic-deletion-of-branches) — setting location, admin-only, fork behavior.
-- [OpenSpec: docs/opsx.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/opsx.md) (MIT, Fission AI; read) — one folder per change, apply then archive; the branch and PR convention is forja's own.
-- [GitHub docs: issue forms syntax](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms) — required keys, labels must exist, folder.
-- [GitHub docs: security hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions) — script injection, SHA pinning, least privilege, pull_request_target.
-- [Dependabot options reference](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference) — groups, cooldown, commit-message prefix, ecosystems.
-- [zizmor](https://github.com/zizmorcore/zizmor), [actionlint](https://github.com/rhysd/actionlint), [dependency-review-action](https://github.com/actions/dependency-review-action), [Trivy action](https://github.com/aquasecurity/trivy-action), [lychee-action](https://github.com/lycheeverse/lychee-action), [gitleaks-action](https://github.com/gitleaks/gitleaks-action) — what each tool checks and its plan or licence requirement.
-- [GitHub docs: customizing code scanning (CodeQL)](https://docs.github.com/en/code-security/code-scanning/creating-an-advanced-setup-for-code-scanning/customizing-your-advanced-setup-for-code-scanning) — language identifiers (`javascript-typescript`, `actions`) and weekly schedule.
-- Real workflows read for patterns (MIT, paraphrased, not copied): morluto/rea (release-please config, PR template, actionlint config), better-auth/better-auth (zizmor and PR-title workflows; it uses changesets for releases), github/spec-kit (issue forms, `config.yml`, CodeQL, Dependabot). Also adapted: `git-workflow-and-versioning` and `ci-cd-and-automation` (addyosmani/agent-skills), `github-ops` and `git-workflow` (affaan-m/ECC), `triage` and `to-issues` (mattpocock/skills). Better-auth skills were not used (no licence); trailofbits skills not used.
+Listed in `references/fontes.md` (for maintainers).

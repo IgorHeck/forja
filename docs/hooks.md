@@ -22,6 +22,7 @@ flowchart LR
 | `edit-guard` — segredo e `.env` | ✔ | ✔ | ✔ |
 | `edit-guard` — config de lint, lockfile, specs, regras | — | pergunta/avisa | pergunta |
 | `git-guard` | — | — | ✔ |
+| `output-trim` | — | ✔ (linhas pelo nível de gasto) | ✔ |
 | `post-edit` — depuração | — | avisa | avisa |
 | `post-edit` — formatador | — | com `FORJA_FORMAT=on` | ✔ |
 | `suggest-compact` | — | ✔ | ✔ |
@@ -33,12 +34,14 @@ Escolha com `FORJA_HOOK_PROFILE` no bloco `env` do `settings.json`. Desligue um 
 ## Cada hook
 
 ### `session-start` — SessionStart (`startup`, `resume`, `clear`, `compact`)
-Dentro de um projeto, acrescenta uma nota curta (até ~1500 caracteres): mudanças forja ativas com progresso (`3/7 tarefas`), se existe `.forja/sessao.md` para retomar, a stack detectada e quais conjuntos de regras faltam. Fica calado fora de projetos.
+Dentro de um projeto, acrescenta uma nota curta (até ~1000 caracteres): o **nível de gasto** em vigor e o que ele permite (sempre — é assim que o nível sobrevive a conversas novas), mudanças forja ativas com progresso (`3/7 tarefas`), se existe `.forja/sessao.md` para retomar e, só quando faltam, os conjuntos de regras da stack. Numa conversa nova (`startup`, `clear`) apaga o nível só-de-sessão (`.forja/nivel-sessao`). Fica calado fora de projetos.
 
 ### `router` (`forja-router.mjs`) — UserPromptSubmit
 - Mensagem começando com `forja` → manda rodar o `diretor` em modo triagem.
 - `/forja:<skill>` → "checagem de rota": a skill serve? faltam outras?
 - Qualquer outro pedido dentro de um projeto → nota de triagem automática (desligue com `FORJA_AUTO=off`).
+- Toda nota leva o nível de gasto. `forja alto: ...`, `forja baixo ...`, "capricha" ou "faz no barato" mudam o nível **só naquela tarefa**.
+- As notas são curtas (~25 palavras) porque este hook roda em todo pedido.
 
 ### `bash-guard` — PreToolUse (Bash, PowerShell)
 | Situação | Resposta |
@@ -63,6 +66,9 @@ Por que proteger configs de lint? Porque o jeito mais comum de "fazer o lint pas
 
 ### `git-guard` — PreToolUse (Bash, PowerShell)
 Pergunta antes de `push --force`, push direto na `main`, `reset --hard`, `clean -f`, `checkout .`, `branch -D`, `rebase`, `commit --amend`, `filter-repo`, `stash drop`, `--no-verify`, `reflog expire`. Desligado por padrão; ligue com `FORJA_GIT_GUARD=on` ou o perfil `strict`.
+
+### `output-trim` — PreToolUse (Bash)
+Comandos de teste, build, lint e checagem de tipos (`mvn`, `gradle`, `npm test/build/lint`, `ng test/build`, `npx vitest/jest/tsc`, `pytest`, `go test/build/vet`, `dotnet test/build`, `phpunit`...) imprimem milhares de linhas, e tudo entraria no contexto. Este hook reescreve o comando para devolver só as **últimas N linhas** — onde ficam as falhas e o resumo — mantendo o **código de saída real** (`set -o pipefail`). N segue o nível: `baixo` 40, `medio` 80, `alto` 200 (ou `FORJA_TRIM_LINES`). Não mexe em comandos que já têm `|` ou `>`, em modos watch/dev/serve nem em nada que não seja um executor de teste/build. Precisa do log inteiro? Peça para redirecionar a um arquivo e usar `grep`, ou `FORJA_DISABLED_HOOKS=output-trim`.
 
 ### `post-edit` — PostToolUse (Write, Edit, MultiEdit)
 - Procura restos de depuração **no texto que acabou de ser escrito** (não no arquivo inteiro): `console.log`, `debugger`, `System.out.println`, `printStackTrace()`, `breakpoint()`, `var_dump`... Ignora testes, `scripts/`, `bin/`, `cli/`.
@@ -92,6 +98,8 @@ Quando o Claude termina uma resposta, olha as linhas **adicionadas** no diff (`g
 | `FORJA_TYPECHECK` | `off` | `on` roda `tsc` em edições TypeScript |
 | `FORJA_COMPACT_AT` | `80` | primeira lembrança de compactar |
 | `FORJA_COMPACT_EVERY` | `40` | intervalo das lembranças seguintes |
+| `FORJA_NIVEL` | — | nível de gasto padrão do usuário (`baixo`, `medio`, `alto`); projeto, pessoal e sessão vencem ([custos.md](custos.md)) |
+| `FORJA_TRIM_LINES` | pelo nível | força o número de linhas do `output-trim` |
 
 ## Como os arquivos se organizam
 

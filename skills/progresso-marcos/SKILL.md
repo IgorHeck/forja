@@ -1,11 +1,11 @@
 ---
 name: progresso-marcos
-description: Tracks milestones and progress across Claude sessions in a single docs/progresso.md (or ROADMAP/STATE) with milestones, phases, status, blockers, next actions and decisions; updates it at the end of every session, measures progress by scope (burn-up or simple % done), detects slippage early and replans. Also reads forja/changes (active and arquivo) as a progress source (tasks done per change, archived changes). Use when starting or resuming work on a multi-session project, closing a session, asking "where are we", or when dates are slipping. Triggers - "onde paramos", "atualizar progresso", "marcos do projeto", "roadmap", "estado do projeto", "retomar sessão", "estamos atrasados?", "burn-up", "milestone tracking", "session handoff", "project status". Not for - retrospectives (retrospectiva), recording technical fixes (aprender), master plans for new products (diretor).
+description: "Milestones and status: docs/progresso.md with now, next, blockers and decisions. Triggers: progresso, marcos, onde estamos, status do projeto, milestones."
 license: MIT
 metadata:
   department: processo
   argument-hint: "[review|plan] <project or milestone>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Progresso e marcos
@@ -107,33 +107,8 @@ Next actions (max 3):
 5. Archived changes (`forja/changes/arquivo/<date>-<name>/`) are done work with evidence: their date is the completion date, useful for velocity and for the milestone's "done" count. A change with all tasks ticked but not archived is "applied, awaiting verificar/arquivar", not done.
 6. Reconcile on every session start: a change whose task count disagrees with the progress file, or an active change with no commit in 7 days, fires a slippage signal (Rule 4.1). Report it; changes are edited only by their own skills.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | A progress/roadmap/state file exists and is referenced in CLAUDE.md | `ls docs/progresso.md`; grep CLAUDE.md | medium |
-| 2 | `Last updated` is within 7 days of the latest commit | compare to `git log -1 --format=%cs` | medium |
-| 3 | Milestones have checkable exit criteria | read the table | medium |
-| 4 | Every `done` item links to a PR, issue or deploy | spot-check 5 items | medium |
-| 5 | Progress shows numerator and denominator | read the Now section | low |
-| 6 | Baseline and scope changes are tracked | look for the Scope changes section | medium |
-| 7 | At most 3 concrete next actions | count them | low |
-| 8 | Blockers have owner and age | read the table | medium |
-| 9 | Decisions are logged with reason | read the table | low |
-| 10 | The file agrees with git and tracker (no item done in file but unmerged) | compare with `gh pr list` | high |
-| 11 | Milestones past their date are marked `late` and have a replan | compare dates | high |
-| 12 | Items `doing` for more than 3 sessions | check history in git (`git log -p docs/progresso.md`) | medium |
-| 13 | A forecast exists for open milestones | look for velocity/forecast | low |
-| 14 | File under ~150 lines; closed milestones archived | `wc -l` | low |
-| 15 | Statuses use the fixed vocabulary | grep statuses | low |
-| 16 | Milestone close triggers a retrospective | check `docs/retros/` | low |
-| 17 | Where `forja/changes/` exists, active changes and archived ones are reflected in the file (counts match `tasks.md` and the archive) | compare with the folders | medium |
-
-## Plan: what this department delivers
-- **foundation:** `docs/progresso.md` from the template, baseline milestones with exit criteria, CLAUDE.md line "read docs/progresso.md at session start and update at end", slippage thresholds agreed.
-- **mvp:** burn-up table per milestone, link items to issues/PRs, session handoff habit, milestone close ritual with `retrospectiva`.
-- **growth:** velocity and forecast section, archive file, optional GitHub Project/milestone sync, release notes drawn from closed milestones.
-- **Decisions for the user:** file name (`docs/progresso.md` recommended, matches the catalogue), points vs plain counts (recommended: counts, add S/M/L weights only if sizes differ a lot), source of truth for dates (recommended: GitHub milestones).
-- **Dependencies:** `diretor` (the master plan feeds the milestones), `retrospectiva` (consumes planned vs delivered), `aprender` (decisions and lessons), `resolver-feedback-pr` (PR flow affects velocity).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Status kept only in chat; the next session starts blind. Write the file.
@@ -151,8 +126,4 @@ Next actions (max 3):
 - `mudanca`, `aplicar`, `arquivar`: the change folders are a progress source (task counts per change, archived changes as done work); this skill reads them and never edits them.
 
 ## Sources
-- [GSD Core (open-gsd/gsd-core)](https://github.com/open-gsd/gsd-core) — README says structured artifacts such as STATE.md and CONTEXT.md persist across sessions; phase loop discuss/plan/execute/verify/ship. File contents were not confirmed from the docs, so the layout here is this skill's own design.
-- [OpenSpec: concepts.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md) (MIT, Fission AI; read) — changes in flight versus archived changes; reading them as a progress source is forja's own use.
-- [BMad Method docs](https://docs.bmad-method.org/) — landing page shows epics/initiatives, the ticket tree and a "learn and adjust" loop after build and verify; sprint-status and course-correction pages were not read.
-- [GitHub CLI manual: gh pr view](https://cli.github.com/manual/gh_pr_view) — `--json` fields (milestone, state, mergedAt) used for reconciliation.
-- Burn-up vs burn-down, velocity forecast — general agile practice; no single source fetched in this pass.
+Listed in `references/fontes.md` (for maintainers).

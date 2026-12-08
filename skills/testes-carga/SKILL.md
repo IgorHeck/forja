@@ -1,11 +1,11 @@
 ---
 name: testes-carga
-description: "Plans, writes and audits load and performance tests, covering goals derived from expected traffic, test types (smoke, load, stress, spike, soak, breakpoint), tool choice (k6, Artillery, Locust), realistic scenarios and data, safe environments (never production without approval), pass/fail thresholds on p95/p99 latency and error rate, bottleneck hunting (database, N+1, connection pool), capacity planning and a smoke load test in CI. Use when asking whether the system will handle N users, before a launch or a campaign, or when the app is slow under load. Triggers: \"teste de carga\", \"teste de stress\", \"k6\", \"quantos usuários aguenta\", \"performance\", \"gargalo\", \"capacity planning\", \"load test\", \"p95\", \"lentidão\". Not for: monitoring in production (observabilidade), unit/e2e tests (qualidade), SQL tuning details (modelar-banco)."
+description: "Load tests with k6: scenarios, thresholds, how many users the system handles. Triggers: teste de carga, quantos usuários aguenta, stress, k6, load test."
 license: MIT
 metadata:
   department: infra-operacao
   argument-hint: "[review|plan] <system, repo path or product description>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Load and Performance Testing
@@ -102,40 +102,8 @@ If invoked without a mode: existing system + "check/audit" means review; a produ
 37. Keep longer load, stress and soak tests out of the per-commit pipeline; schedule them nightly or weekly against a dedicated environment, or run them before each release.
 38. Publish results (summary, trend, link to dashboards) as a CI artifact; keep history for baselines.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Written performance goals (RPS, p95/p99, error rate) exist | `docs/performance/` or ask | high |
-| 2 | Goals derive from expected traffic with headroom | Read the doc | medium |
-| 3 | Load test scripts exist in the repo | `perf/`, `k6/`, `artillery/`, `locustfile.py` | high before a launch, medium otherwise |
-| 4 | Scenarios mirror the real traffic mix and think time | Compare script with access-log distribution | medium |
-| 5 | Test data is varied, synthetic and resettable | Read seed scripts | medium |
-| 6 | No production personal data in the test environment | Inspect data source | critical |
-| 7 | The test environment is production-like and differences are documented | Compare configs | high |
-| 8 | Tests never target production without recorded approval | Script base URLs, CI config | critical |
-| 9 | Tests never call real third-party services | grep hostnames, stubs | high |
-| 10 | Pass/fail thresholds are in code (p95/p99, error rate) | Script options | high |
-| 11 | Open (arrival-rate) model is used when a rate is the goal | Executor config | medium |
-| 12 | Smoke, load, stress, spike and soak have each run at least once before launch | Results history | high |
-| 13 | A stop condition / kill switch is defined | Script options, runbook | medium |
-| 14 | A smoke load test runs in CI | CI workflow file | medium |
-| 15 | Heavier tests are scheduled and results are stored | Scheduler, artifacts | low |
-| 16 | The first bottleneck is identified and documented | Results report | high |
-| 17 | N+1 queries checked on list endpoints | Traces/ORM logs | high |
-| 18 | Pool size x instances is below database `max_connections` | App config, DB settings | high |
-| 19 | Heavy work (reports, PDFs, e-mails) runs in background jobs | Code review | medium |
-| 20 | Capacity statement exists with the next scale step | Docs | medium |
-| 21 | Tests are repeated after major changes | Results dates vs release history | low |
-| 22 | The generator is not saturated and runs from outside the target host | Generator metrics | medium |
-
-## Plan: what this department delivers
-- **foundation:** traffic estimate and goals; thresholds table; a k6 smoke script for the critical endpoints; test environment decision.
-- **mvp:** load and stress tests with realistic data; bottleneck report and fixes; smoke load test in CI; capacity statement.
-- **growth:** scheduled nightly/weekly load tests, soak test before big events, regression baselines, per-tenant noisy-neighbour tests, capacity forecast tied to business growth.
-
-Decisions the user usually has to make: target peak users and growth horizon; acceptable p95/p99 per endpoint; budget for a production-like environment (a scaled copy vs a smaller one with scale factor); tool (recommend k6); who approves production tests.
-
-Dependencies: `observabilidade` (SLO targets, dashboards, traces), `modelar-banco` (indexes, queries), `backend` skills (N+1, pagination, jobs), `devops`/CI (pipeline, environments), `seguranca-conformidade` (test data without personal data).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Testing production first "to be realistic": risk of a real outage. Use a production-like staging and get approval for any production test.
@@ -155,12 +123,4 @@ Dependencies: `observabilidade` (SLO targets, dashboards, traces), `modelar-banc
 - See `references/k6-starter.md` for a k6 script, CI job and result table.
 
 ## Sources
-- [Grafana k6, Test types](https://grafana.com/docs/k6/latest/testing-guides/test-types/) — smoke, average-load, stress, soak, spike, breakpoint; simple shapes.
-- [Grafana k6, Thresholds](https://grafana.com/docs/k6/latest/using-k6/thresholds/) — pass/fail syntax, `abortOnFail`, per-tag thresholds, exit code.
-- [Grafana k6, Open and closed models](https://grafana.com/docs/k6/latest/using-k6/scenarios/concepts/open-vs-closed/) — arrival-rate executors and coordinated omission.
-- [Grafana k6, Automated performance testing](https://grafana.com/docs/k6/latest/testing-guides/automated-performance-testing/) — smoke tests in CI, scheduling, avoiding flakiness, careful production testing.
-- [Grafana k6, Running large tests](https://grafana.com/docs/k6/latest/testing-guides/running-large-tests/) — generator sizing, OS limits, generator vs system errors.
-- [Artillery, ensure plugin](https://www.artillery.io/docs/reference/extensions/ensure) — p95/p99 thresholds, non-zero exit on failure.
-- [Locust, Running without the web UI](https://docs.locust.io/en/stable/running-without-web-ui.html) — headless flags, exit codes, failing on stats, CI example.
-- [Brendan Gregg, The USE Method](https://www.brendangregg.com/usemethod.html) — finding resource bottlenecks.
-- [Google SRE Book, Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/) — latency, saturation and percentile thinking.
+Listed in `references/fontes.md` (for maintainers).

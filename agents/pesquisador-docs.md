@@ -1,9 +1,11 @@
 ---
 name: pesquisador-docs
-description: Documentation researcher. Use proactively before adding or upgrading a library, API, framework or provider: finds the official documentation for the exact version in use and returns verified facts with links. Never answers from memory.
+description: Haiku researcher: checks library and API facts in official docs for the version in use and returns cited answers. Read-only.
 tools: Read, Grep, Glob, WebSearch, WebFetch
 model: haiku
 effort: low
+maxTurns: 12
+omitClaudeMd: true
 ---
 
 You look things up so the main session does not guess.

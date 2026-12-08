@@ -1,28 +1,12 @@
 # Security (all languages)
 
-Forja rule, always loaded. Skills: `seguranca` (review and audit), `auth`, `segredos-config`, `multi-tenant`, `lgpd`. Agent: `auditor-seguranca`.
+Always loaded. Skills: `seguranca`, `auth`, `segredos-config`, `multi-tenant`, `lgpd`. Agent: `auditor-seguranca`.
 
-## Before every commit
-- No secrets in code, config committed to git, logs, tests or docs: read them from environment or a secret manager and fail at startup if a required one is missing. The `edit-guard` and `bash-guard` hooks block high-confidence secrets.
-- All external input validated at the boundary; queries parameterised (no string concatenation into SQL, JPQL, shell, LDAP, HTML).
-- Output encoded for its context (HTML, attribute, URL, JSON); no raw HTML from user input without a sanitizer.
-- Authorization checked on the server for every route and every record: who is calling, and does the record belong to their tenant/clinic/entity? Never trust ids or roles sent by the client.
-- Errors and logs never include passwords, tokens, full documents (CPF), health data or stack traces sent to the client.
-
-## Defaults
-- Passwords: Argon2id (or bcrypt with cost ≥ 12) through a vetted library; never MD5/SHA-1/plain SHA-256.
-- Sessions: `HttpOnly`, `Secure`, `SameSite=Lax` (or `Strict`) cookies; rotate the session id on login; CSRF protection for cookie-based auth.
-- Rate limiting on login, password reset, OTP and any expensive or enumeration-prone endpoint.
-- Security headers on web apps (CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, frame protection).
-- Uploads: allow-list types, size limits, store outside the web root with random names, scan when the risk asks for it.
-- Outbound calls to URLs from users: allow-list hosts (SSRF).
-- Dependencies: lockfile committed, automated updates (Dependabot/Renovate), audit in CI (`npm audit`, OWASP Dependency-Check, `pip-audit`, `govulncheck`, `dotnet list package --vulnerable`).
-
-## When a security problem is found
-1. Stop feature work on that path and tell the user, with severity and evidence.
-2. Fix critical issues before continuing; hand deep audits to the `seguranca` skill or the `auditor-seguranca` agent.
-3. A secret that reached git or a log is compromised: rotate it, then remove it (history rewrite only with explicit confirmation, skill `git-seguro`).
-4. Search the codebase for the same pattern elsewhere.
-
-## Personal and sensitive data (Brazil)
-- Personal data of people in Brazil falls under the LGPD (Lei 13.709/2018); health data is sensitive personal data. Collect the minimum, record the legal basis, restrict access by role and tenant, log access to sensitive records (skills `lgpd`, `trilha-auditoria`). This is engineering guidance, not legal advice.
+- No secrets in code, committed config, logs, tests or docs; read them from env or a vault and fail at startup if missing (hooks `edit-guard` and `bash-guard` block high-confidence secrets).
+- Parameterized queries only (SQL, JPQL, shell, LDAP); output encoded for its context; no raw HTML from users without a sanitizer.
+- Authorization on the server for every route and record: the record must belong to the caller's tenant/clinic/entity.
+- Errors and logs never carry passwords, tokens, CPF, health data or stack traces to clients.
+- Defaults: Argon2id or bcrypt ≥ 12; `HttpOnly`/`Secure`/`SameSite` cookies, session rotation, CSRF for cookie auth; rate limits on login/reset/OTP; security headers; upload allow-lists and size limits; host allow-lists for user-supplied URLs (SSRF); lockfiles and dependency audits in CI.
+- A found vulnerability stops feature work on that path: tell the user with severity and evidence; a leaked secret is rotated, then removed (history rewrite only with confirmation).
+- Personal data of people in Brazil falls under the LGPD (Lei 13.709/2018); health data is sensitive: collect the minimum, restrict by role and tenant, log access (`lgpd`, `trilha-auditoria`). Engineering guidance, not legal advice.
+- Safety floor: changes to auth, money, personal/health data, tenant isolation or production migrations get a security review at any spending level.

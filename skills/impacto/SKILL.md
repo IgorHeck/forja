@@ -1,12 +1,12 @@
 ---
 name: impacto
-description: "Writes impact.md of a change: where it will touch, what is impacted, per-department contributions, data and migration, security and compliance, tests, affected documentation (the table that arquivar executes), rollout and open decisions. Sends the explorador agent to map touch points, picks the departments from the registry and config, dispatches them in plan mode scoped to the change (parallel batches of 5), has the mentor consolidate at completo rigor. Facts only with evidence. Argument: change name. Triggers: impacto, o que isso impacta, onde vai mexer, mapear impacto, quem é afetado, documentação afetada, análise de impacto, impact analysis, blast radius, what does this touch. Not for: the proposal and specs (especificar), design and tasks (planejar), auditing an existing system (diretor revisar)."
+description: "Writes impact.md of a forja change: where it touches, who is affected, notes from the relevant departments sized to the spending level. Triggers: impacto, o que essa mudança afeta, impact analysis."
 license: MIT
 metadata:
   department: processo
   role: tool
   argument-hint: "<change-name>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Impact map (impacto)
@@ -32,7 +32,7 @@ Writes `forja/changes/<name>/impact.md`: the place where the departments contrib
 2. **Rigor gate.** `leve`: stop and say no impact file is needed. `padrao`: max 6 departments. `completo`: max 15, plan mode, `mentor` consolidates.
 3. **Map touch points.** Send the `explorador` agent with the proposal and specs: callers, tests, config, migrations, jobs, docs, API routes, feature flags that relate to each capability. It returns facts with paths, under 120 lines. Without subagents, do it yourself with grep/glob and the same output shape.
 4. **Choose the departments.** From `skills/diretor/references/registry.md` take every row with Status `ready` and Role `department` whose "Applies when" matches a signal in the proposal, the specs or the touch map. Add `config.departments.always`, remove `config.departments.never`. Show the list with, per department, the signal that selected it, the model and the cost (one subagent per department; N departments = N reads of the change plus the code they touch); ask once: "Consulto estes N setores? (sim / tirar X / adicionar Y)". Over the cap: drop the weakest signals and say which.
-5. **Dispatch** in plan mode, scoped to the change, in parallel batches of 5, each with the "Change impact brief" in `skills/diretor/references/dispatch.md`. Each returns an Impact Note (format in `mudanca/references/formatos.md`, 40 lines max). Without subagents: run the departments one by one, reading each `SKILL.md` (and only the references it points to), writing the note yourself, 40 lines max each.
+5. **Dispatch** only as many departments as the spending level allows (`baixo` 0–1, run in this conversation; `medio` up to 3 with the strongest signals; `alto` up to 6 — see the `diretor` level table; list the others as "not consulted"), in plan mode, scoped to the change, in parallel, each with the "Change impact brief" in `skills/diretor/references/dispatch.md`. Each returns an Impact Note (format in `mudanca/references/formatos.md`, 40 lines max). Without subagents: run the departments one by one, reading each `SKILL.md` (and only the references it points to), writing the note yourself, 40 lines max each.
 6. **Consolidate.** At `completo`: the `mentor` agent merges the notes, removes duplicates, finds conflicts between departments and turns unsettled ones into numbered user decisions. At `padrao`: do it yourself in a short pass.
 7. **Assemble impact.md** in the exact format (`mudanca/references/formatos.md`): sections 1 to 9, header with rigor, departments consulted and date. Sections 1 and 2 come from the touch map and the notes; section 3 holds the condensed notes; sections 4 to 6 aggregate; section 8 names the order of deploy and rollback and hands to `lancar`.
 8. **Fill "Documentação afetada"** applying the docs sync map (Rules, 6) to every artifact of the change plus the notes' "Docs afetados".
@@ -115,7 +115,4 @@ Writes `forja/changes/<name>/impact.md`: the place where the departments contrib
 - `documentar`: owner of the docs sync targets. `lancar`: section 8 rollout. `arquivar`: executes section 7.
 
 ## Sources
-- [OpenSpec concepts](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md) — artifacts and dependency graph the impact step plugs into (MIT, Fission AI)
-- [OpenSpec spec-driven schema](https://github.com/Fission-AI/OpenSpec/blob/main/schemas/spec-driven/schema.yaml) — artifact instructions style (MIT, Fission AI)
-- [OpenSpec opsx workflow](https://github.com/Fission-AI/OpenSpec/blob/main/docs/opsx.md) — flow where impact is added (MIT, Fission AI)
-- Local: skills/diretor/references/registry.md, contract.md, dispatch.md (forja); impact.md itself is forja's own addition, not in OpenSpec
+Listed in `references/fontes.md` (for maintainers).

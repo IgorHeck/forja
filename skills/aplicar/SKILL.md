@@ -1,12 +1,12 @@
 ---
 name: aplicar
-description: "Implements a change from forja/changes/<name>/ task by task: reads proposal, specs, impact, design and tasks fresh from disk, loads the owner skill named in each task, applies tdd to behavior, makes the minimal edit, runs the task's verification and shows the output before ticking the box, commits per task group in Conventional Commits on branch mudanca/<name>, and pauses when a task is unclear, the plan is wrong, scope grows, a blocker appears or a task is marked confirmar. Replaces implementar-plano. Argument: change name (optional). Triggers: aplica, aplicar a mudança, implementar a mudança, continuar as tarefas, retomar a mudança, apply the change, implement the tasks, continue the change. Not for: planning (propor, planejar), a quick edit (enxuto), hunting a bug (diagnosticar), final checks (verificar)."
+description: "Implements the tasks of an approved forja change one by one, test-first, each under its owner skill, ticking only with evidence. Triggers: aplica, implementa as tarefas, faz o plano, apply the change."
 license: MIT
 metadata:
   department: processo
   role: tool
   argument-hint: "[change-name]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Apply a change (aplicar)
@@ -104,8 +104,4 @@ Grupo 2 concluído · commit: feat(agenda): reagendar consulta pela API (tarefas
 - `progresso-marcos` — progress record, when the project keeps one.
 
 ## Sources
-- [OpenSpec: openspec-apply-change](https://github.com/Fission-AI/OpenSpec/blob/main/skills/openspec-apply-change/SKILL.md) (MIT, Fission AI; read) — select change, read context files, loop with minimal edits, pause conditions, never narrow specified behavior, tick only when fully done; the CLI parts are replaced by file reads.
-- [OpenSpec: openspec-verify-change](https://github.com/Fission-AI/OpenSpec/blob/main/skills/openspec-verify-change/SKILL.md) (MIT, Fission AI; read) — what verify expects, so apply leaves evidence it can check.
-- [OpenSpec: docs/opsx.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/opsx.md) (MIT, Fission AI; read) — the fluid "actions on a change" model: apply may update artifacts.
-- [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) — commit message format used per task group.
-- Kept from the removed `implementar-plano` (own earlier skill, from github/spec-kit, obra/superpowers and addyosmani/agent-skills, MIT): proof before ticking, stop conditions, disjoint-file delegation with review, report of blockers as they happen.
+Listed in `references/fontes.md` (for maintainers).

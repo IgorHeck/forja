@@ -1,11 +1,11 @@
 ---
 name: go-backend
-description: "Go services and CLIs: project layout (cmd/, internal/), net/http routing (Go 1.22+ patterns) or chi/echo/gin, handlers-services-stores, context propagation, error wrapping, server and client timeouts, graceful shutdown, database/sql and pgx with sqlc, migrations, bounded concurrency with errgroup, slog logging, and testing with table tests, httptest, -race, fuzzing, benchmarks and Testcontainers. Builds, reviews and plans Go code. Triggers: go, golang, go mod, goroutine, channel, context, net/http, chi, gin, echo, sqlc, pgx, go test, race detector, golangci-lint, govulncheck. Not for: schema design (modelar-banco), API contract style (api-design), infrastructure as code (infra-como-codigo)."
+description: "Go services and CLIs: net/http, context, error wrapping, goroutines with owners, timeouts, sqlc, table tests with -race. Triggers: go, golang, goroutine, net/http, go test."
 license: MIT
 metadata:
   department: stacks
   argument-hint: "[review|plan] <what to build, or path to review>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Go backends
@@ -47,24 +47,8 @@ This department owns Go code. The outcome it guarantees: idiomatic, simple Go wh
 9. Config from env into a struct, validated at startup; `slog` JSON logs with request id; no secrets or personal data in attributes.
 10. Tests: table-driven, `t.Parallel()` where safe, fakes over mocks, `httptest.Server` for partners, fuzz tests for parsers, benchmarks before performance changes, `go test -coverprofile` for coverage.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | No SQL built with `Sprintf`; `html/template` for HTML | grep | critical |
-| 2 | Authorization and tenant checks in handlers/services | read | critical |
-| 3 | No ignored errors | `go vet`, grep `_ =` | high |
-| 4 | Server and client timeouts | server and client constructors | high |
-| 5 | Goroutines have exit paths; `-race` clean | read + `go test -race` | high |
-| 6 | Context propagated to I/O | signatures | medium |
-| 7 | Rows closed, `rows.Err()` checked, tx rollback deferred | store code | high |
-| 8 | `govulncheck` in CI | CI workflow | medium |
-| 9 | Structured logging without PII | logger setup | medium |
-
-## Plan: what this department delivers
-- **Foundation:** Go version, layout, router, config, logging, DB + migrations, test setup (race, integration tag), CI with vet/lint/vulncheck, Dockerfile (distroless or scratch).
-- **MVP:** first endpoints and workers with tests. **Growth:** profiling with pprof, caching, more workers.
-- **Decisions for the user:** stdlib router vs chi/echo/gin, sqlc vs an ORM, pgx vs database/sql.
-- **Depends on:** `api-design`, `modelar-banco`, `observabilidade`, `containers-ambientes`.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Interfaces declared next to the implementation "for mocking" — declare them where they are consumed.
@@ -76,10 +60,4 @@ This department owns Go code. The outcome it guarantees: idiomatic, simple Go wh
 - `tdd`, `testes-integracao`, `cobertura-testes`; agent `revisor-go`; `corrigir-build`; `verificar`.
 
 ## Sources
-- [Effective Go](https://go.dev/doc/effective_go) and [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) — idioms, naming, errors, interfaces.
-- [net/http package](https://pkg.go.dev/net/http) — routing patterns (Go 1.22), server timeouts, `MaxBytesReader`.
-- [errgroup](https://pkg.go.dev/golang.org/x/sync/errgroup) — bounded concurrency with cancellation.
-- [log/slog](https://pkg.go.dev/log/slog) — structured logging.
-- [Go: Data race detector](https://go.dev/doc/articles/race_detector), [fuzzing](https://go.dev/doc/security/fuzz/) and [govulncheck](https://go.dev/doc/security/vuln/) — testing and security tooling.
-- [sqlc documentation](https://docs.sqlc.dev/) — type-safe SQL.
-- [ECC: golang-patterns, golang-testing, rules/golang](https://github.com/affaan-m/ECC) (MIT) — checklists; paraphrased.
+Listed in `references/fontes.md` (for maintainers).

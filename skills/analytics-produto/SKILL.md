@@ -1,11 +1,11 @@
 ---
 name: analytics-produto
-description: "Product analytics for a SaaS - tracking plan (event names, properties, owners) written before instrumenting, server-side vs client-side events, user identity and tenant/account grouping, activation, retention and funnels, North Star and input metrics, privacy (LGPD consent for non-essential tracking, no personal or health data in events, self-hosted PostHog/Plausible), data quality checks and dashboards that answer decisions. Use to design, instrument, audit or plan analytics. Triggers: analytics de produto, plano de tracking, eventos, métricas de produto, ativação, retenção, funil, north star, PostHog, Plausible, Amplitude, Mixpanel, cookie de analytics, LGPD analytics, product analytics, tracking plan, event naming, funnel, activation. Not for - infrastructure monitoring/logs (observabilidade), A/B rollout mechanics (feature-flags), SEO traffic (seo)."
+description: "Product analytics: event taxonomy, funnels, metrics, privacy-friendly tracking. Triggers: analytics, eventos, funil, métricas de uso, tracking."
 license: MIT
 metadata:
   department: crescimento-producao
   argument-hint: "[review|plan] <product, repo path or metric question>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Product analytics
@@ -102,47 +102,8 @@ This department makes sure the team can answer product questions ("do new clinic
 38. Show segments that matter (plan, clinic size, acquisition channel); averages across all tenants hide the problem.
 39. Delete dashboards no one opened in 90 days.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | A tracking plan exists and is versioned in the repo | find `tracking-plan*` or schema file; check git history | medium |
-| 2 | Event names follow one convention, no dynamic names | list distinct event names from code/tool; regex check | medium |
-| 3 | All events go through one typed wrapper | grep direct SDK calls (`posthog.capture`, `analytics.track`) outside the wrapper | medium |
-| 4 | Every event has a named owner and a question | read the plan columns | low |
-| 5 | No personal data in event properties | grep wrapper calls for `email`, `cpf`, `name`, `phone`; sample 20 events in the tool | critical |
-| 6 | No health data or free text sent | review properties of clinical events; check autocapture/session replay masks | critical |
-| 7 | Distinct id is an opaque id, not e-mail/CPF | inspect identify call | high |
-| 8 | Tenant/account group on all events (client and server) | inspect group calls and server capture payloads | high |
-| 9 | Business-critical events are sent from the server after commit | trace booking/payment/signup code paths | high |
-| 10 | Server events are idempotent | look for event id or dedupe on retry | medium |
-| 11 | Identify/reset at login/logout | read auth flow code | medium |
-| 12 | Non-essential client tracking is consent-gated and reject works | load site in a clean browser, inspect cookies/requests before consent | high |
-| 13 | Consent records and withdrawal exist | check storage and settings screen | high |
-| 14 | Privacy policy lists analytics tools, purposes, retention | read policy text | medium |
-| 15 | Tool hosting and processor contract documented (EU/self-hosted, DPA) | read infra docs; check account region | medium |
-| 16 | Internal/test users excluded | check `is_internal` filter in dashboards | medium |
-| 17 | Activation, retention and North Star defined with formulas | read metrics doc | high |
-| 18 | Data quality monitoring (drop alert, plan validation) | check alerts or scheduled query | medium |
-| 19 | Dashboards map to decisions and have owners | list dashboards | low |
-| 20 | Retention period for raw events set | check tool settings | low |
-| 21 | Analytics SDK failure cannot break the app | check try/catch and non-blocking send | medium |
-
-## Plan: what this department delivers
-**Foundation (before the first real user)**
-- Product questions, North Star, activation definition, 15-30 core events in a tracking plan.
-- Typed `track()` wrapper, identity and tenant grouping, server-side events for signup, booking and payment.
-- Tool choice with hosting, legal basis, retention and consent gating; privacy policy entries.
-
-**MVP**
-- Activation funnel and weekly retention dashboard; data-quality alert; internal-user exclusion.
-- Onboarding and feature-adoption events for the 3 features in the release.
-
-**Growth**
-- Cohort retention by segment, account health score, input-metric reviews, event deprecation process, warehouse export, experiment readouts with `feature-flags`.
-
-**Decisions the user usually has to make:** tool (PostHog EU/self-hosted recommended for grouping plus flags in one tool); whether anonymous visitors are measured with cookies (recommend cookieless public-site analytics first); definition of activation; retention window for raw data.
-
-**Dependencies:** `lgpd` (legal basis, policy, consent text), `auth` (user ids at login), `observabilidade` (health vs product data split), `feature-flags` (exposure events), `priorizar` (metrics feed decisions), `seo` (public-site traffic).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Instrumenting everything with autocapture and "deciding later" - write the plan first, capture the few events that serve questions.
@@ -160,12 +121,4 @@ This department makes sure the team can answer product questions ("do new clinic
 - `observabilidade` owns technical telemetry; do not duplicate.
 
 ## Sources
-- [Amplitude - Plan your taxonomy](https://amplitude.com/docs/data/data-planning-playbook) - naming consistency, object-action events, properties with one meaning, fewer events with properties.
-- [Twilio Segment - Tracking plan best practices](https://www.twilio.com/docs/segment/protocols/tracking-plan/best-practices) - business goals first, static event names, fixed property keys, plan as single source of truth.
-- [PostHog - Group analytics, frontend vs backend](https://posthog.com/tutorials/frontend-vs-backend-group-analytics) - groups per event on the server, groupIdentify, reset on logout.
-- [PostHog - Privacy and GDPR compliance](https://posthog.com/docs/privacy/gdpr-compliance) - self-hosting responsibilities, EU cloud, cookieless mode, avoiding PII, opt-out.
-- [Plausible - Data policy](https://plausible.io/data-policy) - cookieless counting and daily-rotating hash, self-hosting option.
-- [Amplitude - North Star playbook](https://amplitude.com/books/north-star) - North Star Metric as a single unifying measure with input metrics.
-- [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) - principles of purpose and necessity (art. 6), legal bases (art. 7), consent requirements and revocation (art. 8).
-- [ANPD - Guia orientativo: Cookies e proteção de dados pessoais](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia-orientativo-cookies-e-protecao-de-dados-pessoais.pdf) - cookie categories, banner expectations; the PDF itself could not be opened, so details come from the summary below (see open question in rule 18).
-- [Lefosse - ANPD publica guia orientativo sobre cookies](https://lefosse.com/noticias/anpd-publica-guia-orientativo-sobre-o-uso-de-cookies) - law-firm summary: publication 18 Oct 2022, cookie criteria, legitimate interest for audience measurement, banner rules.
+Listed in `references/fontes.md` (for maintainers).

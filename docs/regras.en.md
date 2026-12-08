@@ -19,7 +19,7 @@ flowchart LR
 
 ## Layers and scope
 
-- `common/` has no front matter: it loads **in every session**. That is why it is short (7 files, ~16 KB).
+- `common/` has no front matter: it loads **in every session**. That is why it is short (7 files, ~8 KB).
 - Each language has `paths:` front matter and loads **only when Claude works on matching files** — working on a `.java` file brings the Java rules, not Python's.
 - Specific beats general: `golang/` may contradict `common/`; your rules in `.claude/rules/projeto/` beat forja's.
 

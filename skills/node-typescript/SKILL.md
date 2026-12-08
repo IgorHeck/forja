@@ -1,11 +1,11 @@
 ---
 name: node-typescript
-description: "TypeScript and JavaScript backends on Node.js (NestJS, Express, Fastify, Hono, Next.js route handlers) and shared TS libraries: strict TypeScript, schema validation at the edge (Zod, class-validator), layered feature folders, typed config, error hierarchy mapped to Problem Details, Prisma/Drizzle/TypeORM without N+1, transactions, timeouts and retries, queues, graceful shutdown, logging with pino, and tests with Vitest/Jest, Supertest, MSW and Testcontainers. Builds, reviews and plans Node services; also modernises plain JavaScript (JSDoc, ts-check, migration to TS). Triggers: node, nodejs, typescript backend, javascript, express, nestjs, fastify, prisma, drizzle, typeorm, api node, vitest, jest, supertest, zod, migrar para typescript. Not for: React UI (react-boas-praticas), Angular (angular), API contract style (api-design)."
+description: "Node.js/TypeScript backends (NestJS, Express, Fastify, Prisma): strict types, schemas at the edge, errors, data access, Vitest/Jest. Triggers: node, typescript backend, nestjs, express, fastify, prisma, javascript."
 license: MIT
 metadata:
   department: stacks
   argument-hint: "[review|plan] <what to build, or path to review>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Node.js and TypeScript backends
@@ -73,29 +73,8 @@ This department owns server-side TypeScript/JavaScript. The outcome it guarantee
 ### JavaScript projects
 20. Plain JS that will live long: add `// @ts-check` + JSDoc types file by file, or migrate to TS incrementally (`allowJs`, `checkJs`), one folder per change, tests green after each step.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Every route validates body/query/params with a schema | read routes/DTOs | critical |
-| 2 | Auth + tenant check on every protected route | guards/middleware + services | critical |
-| 3 | No string-concatenated SQL; no `exec` with templates | grep | critical |
-| 4 | No floating promises | lint rule `no-floating-promises`, grep `forEach(async` | high |
-| 5 | Outbound calls have timeouts | grep `fetch(`, axios config | high |
-| 6 | Central error mapping, no stack traces to clients | error middleware/filter | high |
-| 7 | Config validated at startup | `config.ts` | medium |
-| 8 | No N+1 / unbounded queries | repositories | high |
-| 9 | `strict` TS, no `any` creep | `tsconfig.json`, grep `: any` | medium |
-| 10 | Graceful shutdown | main/bootstrap file | medium |
-| 11 | Logs structured and redacted | logger setup | high |
-| 12 | Tests run in CI with coverage threshold | CI workflow | medium |
-| 13 | Lockfile committed; `npm audit` in CI | repo + CI | medium |
-
-## Plan: what this department delivers
-- **Foundation:** framework choice, TS config, folder conventions, config parsing, error model, logger, DB access + migrations, test runner, CI, Dockerfile.
-- **MVP:** first features with tests; auth integration; queues for slow work.
-- **Growth:** performance baselines, caching (`cache`), observability (`observabilidade`), splitting packages in a monorepo (pnpm/turborepo) only when needed.
-- **Decisions for the user:** NestJS vs Express/Fastify, Prisma vs Drizzle vs TypeORM, queue backend, monorepo or not.
-- **Depends on:** `api-design`, `modelar-banco`, `auth`, `jobs-filas`, `observabilidade`.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Types written by hand for request bodies that are never validated — parse with a schema.
@@ -110,13 +89,4 @@ This department owns server-side TypeScript/JavaScript. The outcome it guarantee
 - Agent `revisor-typescript` — diff review; `corrigir-build` — red builds; `verificar` — final gate.
 
 ## Sources
-- [TypeScript handbook and tsconfig reference](https://www.typescriptlang.org/tsconfig/) — `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`.
-- [Node.js documentation](https://nodejs.org/docs/latest/api/) — `fetch`, `AbortSignal.timeout`, `AsyncLocalStorage`, process signals.
-- [NestJS documentation](https://docs.nestjs.com/) — modules, pipes and validation, guards, exception filters, configuration.
-- [Express 5 migration guide](https://expressjs.com/en/guide/migrating-5.html) — async error handling.
-- [Fastify documentation](https://fastify.dev/docs/latest/) — validation and serialization, encapsulation.
-- [Prisma documentation](https://www.prisma.io/docs) — select/include, transactions, migrate deploy, raw queries.
-- [Zod documentation](https://zod.dev/) — schema parsing and inferred types.
-- [Vitest guide](https://vitest.dev/guide/) and [MSW docs](https://mswjs.io/docs/) — tests, coverage, network mocking.
-- [Node.js Best Practices (goldbergyoni)](https://github.com/goldbergyoni/nodebestpractices) — read for checklist ideas only (CC BY-SA 4.0; nothing copied).
-- [ECC: typescript-patterns, backend-patterns, nestjs-patterns, rules/typescript](https://github.com/affaan-m/ECC) (MIT) — review priorities; paraphrased.
+Listed in `references/fontes.md` (for maintainers).

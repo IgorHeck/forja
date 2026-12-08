@@ -1,11 +1,11 @@
 ---
 name: homologacao
-description: "Plans and runs user acceptance testing (UAT, \"homologação\") with the customer before a release: acceptance criteria traced to requirements, UAT scripts in business language, a staging environment that mirrors production, test accounts and data, evidence capture, defect triage (blocker vs can ship), regression scope, go/no-go meeting checklist and a formal sign-off record. Use when preparing a customer acceptance round, writing acceptance criteria or UAT scripts, deciding whether to release, or auditing how acceptance is done. Triggers: homologação, UAT, teste de aceite, aceite do cliente, termo de aceite, go/no-go, roteiro de teste, critérios de aceite, ambiente de homologação, sign-off, acceptance testing. Not for: automated test design (testing skills), test data generation (dados-teste), deployment and rollback mechanics (infra-operacao skills)."
+description: "Customer acceptance (UAT): scripts, sign-off, staging, evidence. Triggers: homologação, aceite do cliente, roteiro de testes, UAT, sign-off."
 license: MIT
 metadata:
   department: qualidade
   argument-hint: "[review|plan] <release | system | customer>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Customer Acceptance (Homologação)
@@ -109,36 +109,8 @@ This department owns the last gate before a release reaches the customer: provin
 4. Signing off does not remove warranty obligations: say in the record which defects remain under warranty or support, as defined by the contract.
 5. Never mark acceptance as granted, or send a sign-off for signature, without the user's explicit confirmation.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Every requirement has at least one acceptance criterion | open traceability matrix; count requirements without criteria | high |
-| 2 | Criteria are written in business language, observable and versioned | read 10 random criteria | medium |
-| 3 | UAT scripts exist for all must-have journeys, with data, steps, expected results | read script folder | high |
-| 4 | Entry and exit criteria are written and were checked before starting | find the checklist and its dates | high |
-| 5 | Staging mirrors production (version, config, DB engine, integrations) and differences are listed | compare environment checklist with prod config | high |
-| 6 | Staging holds no unprotected real personal data | inspect data source and refresh process | critical |
-| 7 | Outbound side effects (mail, SMS, payments, fiscal) are sandboxed | send a test action; check mail trap and integration settings | critical |
-| 8 | Environment shows a visible "homologação" marker | open the app | low |
-| 9 | Test accounts exist per role; throwaway credentials; removed after sign-off | list users in staging | medium |
-| 10 | Build was frozen during the round; fixes carry version tags | read deploy log | medium |
-| 11 | Severity definitions were agreed before the round | find the document | high |
-| 12 | Every defect has severity, owner, status and retest result | read defect tracker | medium |
-| 13 | Defects and change requests are separated | scan the tracker for enhancements marked as bugs | medium |
-| 14 | Evidence (screenshots/recordings) exists for executed scripts, named and stored | open evidence folder | medium |
-| 15 | Regression scope was defined and run on the final build | find regression report with build version | high |
-| 16 | A go/no-go meeting happened and its decision is recorded | find minutes | high |
-| 17 | A sign-off record exists, signed by a person with authority, listing accepted open defects | read the document | high |
-| 18 | Rollback and support plan were presented before go-live | read go/no-go material | high |
-| 19 | Testers are real business users, trained before the round | read attendance list | medium |
-| 20 | Evidence retention period is defined | read contract/plan; ask | low |
-
-## Plan: what this department delivers
-- **foundation:** agreed severity definitions; traceability matrix template; staging definition (mirror list, sandboxes, banner, resettable data); named roles for sponsor, business testers and signer.
-- **mvp:** acceptance criteria for every must-have requirement; UAT scripts; test accounts and dataset (with `dados-teste`); defect triage routine; go/no-go checklist; sign-off template; the first full UAT round and sign-off.
-- **growth:** automate the stable acceptance scripts as e2e regression; recurring UAT cadence per release; metrics (defects found in UAT vs production, round duration); lightweight UAT for hotfixes.
-- **Decisions the user usually makes:** length of the UAT window (recommend 5 working days per release, longer for first go-live); who signs; pass threshold; what the contract says about acceptance deemed after a number of days of silence (open question, ask the contract owner); whether training precedes UAT (recommend yes).
-- **Dependencies:** `dados-teste` (accounts and dataset), `containers-ambientes`, `backup-recuperacao` (staging, deployment, rollback), `lgpd`, `segredos-config` (data in staging, access), automated testing skills (regression suite), `diretor` (profile and master plan).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Developers run the UAT themselves: have business users execute, developers only support.
@@ -158,8 +130,4 @@ This department owns the last gate before a release reaches the customer: provin
 - `diretor`: receives the Review Report or Department Plan.
 
 ## Sources
-- [Wikipedia: Acceptance testing](https://en.wikipedia.org/wiki/Acceptance_testing) — acceptance criteria, business-language cases, pass thresholds, sign-off, alpha/beta, contract and regulation acceptance.
-- [ISTQB glossary (PDF)](https://api.glossary.istqb.org/storage/help/R0uz58NqLzUz48LVUuyGSF76NFj4LHQazSs0GlNS.pdf) — definitions of acceptance testing, UAT and regression testing.
-- [Australian DTA Digital Service Standard, criterion 10: Test the service](https://dta.gov.au/standard/10-test-the-service) — end-to-end tests in an environment mirroring live, documented environments, test plans and scenarios, roll-back option.
-- [GOV.UK Service Manual: How the beta phase works](https://www.gov.uk/service-manual/agile-delivery/how-the-beta-phase-works) — testing with a limited set of real users before wider release, keeping the legacy service until live.
-- [GOV.UK Service Manual: Quality assurance and testing your service regularly](https://www.gov.uk/service-manual/technology/quality-assurance-testing-your-service-regularly) — testing types, usability and accessibility, automated tests in CI to protect existing behaviour.
+Listed in `references/fontes.md` (for maintainers).

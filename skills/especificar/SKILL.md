@@ -1,11 +1,11 @@
 ---
 name: especificar
-description: "Spec-driven development inside a forja change: writes proposal.md (why, what changes, capabilities, out of scope, assumptions) and the delta specs forja/changes/<name>/specs/<capability>/spec.md (ADDED / MODIFIED / REMOVED / RENAMED requirements, each with SHALL/MUST text and WHEN/THEN scenarios, behavior only, never technology); runs a clarify pass only for material ambiguity; ships proposal, delta-spec, checklist and principles templates. Modes: build, review (audits forja/specs coverage of an existing system), plan. Argument: the change or feature description, or review / plan. Triggers: especificar, escrever a spec, especificação, requisitos, critérios de aceite, cenários, proposta, delta de spec, esclarecer requisitos, nova feature, PRD, acceptance criteria, clarify, spec-driven. Not for: design and tasks (planejar), a loose idea (interrogar, explorar), MVP scope of a whole product (definir-mvp)."
+description: "Writes proposal.md and delta specs (ADDED/MODIFIED/REMOVED/RENAMED requirements with scenarios) for a forja change. Triggers: especificar, spec, requisitos, critérios de aceite, cenários, write the spec."
 license: MIT
 metadata:
   department: processo
   argument-hint: "[review|plan] <change or feature description, or change name>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Specify (proposal and delta specs)
@@ -88,46 +88,8 @@ Request: "pacientes devem poder agendar online". Delta for the new capability `a
 - Good: `### Requirement: Horários livres` "O sistema SHALL oferecer apenas horários em que o profissional escolhido está livre", with `#### Scenario: Horário ocupado não aparece`, `- **WHEN** o paciente abre a agenda de uma profissional com consulta às 10h`, `- **THEN** o horário das 10h não é oferecido`.
 - Default written as assumption: janela de agendamento de 60 dias. Question kept: prazo de cancelamento (2 h, 24 h ou sem prazo), because it changes behavior.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | `forja/` exists with `config.yaml` and `specs/` | `ls forja forja/specs` | medium |
-| 2 | Every shipped capability (module, area) has a spec under `forja/specs/<capability>/spec.md` | Compare modules and routes in the code with the folders | high |
-| 3 | Specs are named by durable capability, not by work item | Read folder names | low |
-| 4 | Every requirement is one observable behavior with SHALL/MUST | Read each requirement; flag adjectives without a measure | high |
-| 5 | Every requirement has at least one scenario with WHEN/THEN | Search for requirements with no `#### Scenario:` | high |
-| 6 | Scenarios use exactly four `#` | `grep -n "^###\? Scenario" forja/specs -r` | high |
-| 7 | Requirements cover errors, permissions and edge cases, not only the happy path | Read scenarios against the feature | medium |
-| 8 | No technology names in requirements | Search for framework, library, table, class names | medium |
-| 9 | Specs match what the code does | Compare scenarios with tests and code paths; list behavior with no spec and specs with no behavior | high |
-| 10 | Every change in flight has a proposal and consistent capability list | Compare `proposal.md` capabilities with `specs/` folders | medium |
-| 11 | Delta specs use ADDED/MODIFIED/REMOVED correctly against `forja/specs/` | MODIFIED headers exist in the main spec; ADDED headers do not | high |
-| 12 | MODIFIED blocks are complete, REMOVED has reason and migration | Read the delta | medium |
-| 13 | Requirements for sensitive data state privacy in business terms, legal terms cited or open | Read specs touching patient or payment data | high |
-| 14 | Main specs have `## Purpose` and no leftover `TBD` or delta headers | `grep -rn "TBD\|## ADDED" forja/specs` | low |
-| 15 | At most 3 open questions in approved proposals | Read "Suposições" and open items | medium |
-| 16 | Project principles exist in `forja/config.yaml` and proposals respect them | Read `context` and `rules` | medium |
-| 17 | Requirement length is at most 500 characters before the first scenario | Read long requirements | low |
-| 18 | Archived changes still match `forja/specs/` (no drift) | Compare the last archived deltas with the main specs | medium |
-
-## Plan: what this department delivers
-**Applies:** yes for any project that will build features; `later` only for a pure spike with no users.
-
-**Foundation phase**
-- `forja/config.yaml` with `context` and the project principles in `rules` (privacy and tenancy, money handling, testing, security) agreed with the user, created through `mudanca iniciar` — acceptance: every proposal template reads them.
-- A capability map when the product has several independent modules (module, responsibility, depends on, build order) — acceptance: approved; it fixes the folder names under `forja/specs/`.
-
-**MVP phase**
-- One change per MVP feature with `proposal.md` and delta specs, clarified — acceptance: quality bar passed, at most 3 open questions.
-- Requirement checklists for risky areas (patient data, payments, accessibility) — acceptance: reviewed before `planejar`.
-- After archive, `forja/specs/` holds the current behavior of every shipped capability.
-
-**Growth phase**
-- Changes that modify shipped behavior through MODIFIED deltas; periodic review of spec drift against the code — acceptance: each change links the capability it extends.
-
-**Decisions the user usually has to make:** the project principles; how finely to split capabilities; which clarification answers to accept; whether legal rules for clinic data are confirmed (open until checked with official sources).
-
-**Dependencies:** needs the product brief and `definir-mvp` scope; feeds `impacto`, `planejar`, `estimar`, `priorizar`, `tdd` and `virar-issues`; privacy specifics go to `lgpd`; screens to `jornadas-usuario`.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Writing the architecture inside the spec: it ties the requirement to a guess and hides the real need. Move it to `design.md`.
@@ -153,9 +115,4 @@ Request: "pacientes devem poder agendar online". Delta for the new capability `a
 - `diretor` — summons this department in plan or review mode.
 
 ## Sources
-- OpenSpec (MIT, Fission AI): `schemas/spec-driven/schema.yaml` (proposal and specs instructions: sections, capabilities contract, delta operations, scenario format, 500-character limit, Purpose rule, MODIFIED workflow), `schemas/spec-driven/templates/`, `docs/writing-specs.md` and `docs/concepts.md`. Adapted in own words; forja uses no OpenSpec CLI. Local clone: `/home/claude/novos/Fission-AI_OpenSpec`.
-- [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec) (MIT) — the upstream project and its writing-specs guide.
-- [github/spec-kit](https://github.com/github/spec-kit) (MIT) — clarify taxonomy and question rules, requirement-quality checklists, constitution idea; shortened and adapted.
-- [spec-kit: spec-driven.md](https://github.com/github/spec-kit/blob/main/spec-driven.md) — specs as the source of truth.
-- [addyosmani/agent-skills: spec-driven-development](https://github.com/addyosmani/agent-skills) (MIT) — capability map for multi-capability requests, surfacing assumptions.
-- [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) — meaning of MUST, SHALL, SHOULD and MAY.
+Listed in `references/fontes.md` (for maintainers).

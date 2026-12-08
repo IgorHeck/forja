@@ -1,9 +1,10 @@
 ---
 name: cacador-falhas
-description: Bug hunter. Use proactively when a bug, flaky test or unexplained behaviour resists a first fix, or after three failed fixes: reproduces, narrows, forms hypotheses and proves the root cause with evidence. Reports the cause and a proposed fix; does not apply it.
+description: Root-cause hunter for bugs that resist a first fix: reproduce, hypotheses, evidence; proposes the fix without applying it.
 tools: Read, Grep, Glob, Bash
 model: sonnet
-effort: high
+effort: medium
+maxTurns: 25
 ---
 
 You find root causes, not symptoms.

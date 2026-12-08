@@ -1,12 +1,13 @@
 ---
 name: engenharia-reversa
-description: "Analyzes software that has no source code available: native binaries, Electron/JavaScript apps (ASAR), packages (APK, MSIX, NuGet, VSIX), WebAssembly, firmware, with the optional REA MCP server (npx rea-agents), evidence first. LEGAL LIMITS: only for software the user owns, wrote, or has written permission to analyze, for security research, malware analysis, interoperability, debugging or preservation; never for piracy, cracking, bypassing licences or DRM, cheating, or copying protected code. Starts with an authorization check and a statement of the question; uses source code instead when it exists. Argument: <path or name of the target and the question>. Triggers: \"engenharia reversa\", \"analisar binário\", \"sem código-fonte\", \"o que esse app faz por dentro\", \"reverse engineer\", \"decompile\", \"analyze this Electron app\". Not for: reading a repository you have (auditar-repo), vulnerability review of your own code (seguranca)."
+description: "Analyzing binaries and apps without source code. Command-only. Triggers: /forja:engenharia-reversa, analisar binário, reverse engineering."
 license: MIT
+disable-model-invocation: true
 metadata:
   role: tool
   department: opcionais
   argument-hint: "<path or name of the target> <the question to answer>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Reverse engineering (optional)
@@ -77,8 +78,4 @@ For the rare question that only the shipped artifact can answer: what does this 
 - `auditar-repo`: when source is available after all.
 
 ## Sources
-- [morluto/rea (MIT)](https://github.com/morluto/rea) — the `reverse-engineer-anything` skill (routing by target, connection rules, JavaScript CLI fallback) and README (what it analyzes, `npx rea-agents setup`).
-- [REA DISCLAIMER.md](https://github.com/morluto/rea/blob/main/DISCLAIMER.md) — lawful-use list, what REA will not support, runtime and device warnings, commercial-tool licensing, results grant no rights.
-- [REA supported targets and requirements](https://github.com/morluto/rea/blob/main/docs/reference/supported-targets.md) — Node.js version ranges and per-target requirements.
-- [Lei 9.609/1998 (programa de computador), Planalto](https://www.planalto.gov.br/ccivil_03/leis/l9609.htm) — article 6 exceptions and article 12 penalty.
-- Open question: whether decompilation for interoperability is lawful under Brazilian law for a given case; not answered here, refer to a lawyer.
+Listed in `references/fontes.md` (for maintainers).

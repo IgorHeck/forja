@@ -32,8 +32,9 @@ Só estas chaves, porque as skills também são usadas no app do Claude, que rej
 ```yaml
 ---
 name: <nome>
-description: "<o que faz + quando usar, em inglês, depois Triggers: com frases em português e inglês que o usuário diria. 80–1024 caracteres; entre aspas quando tiver dois-pontos.>"
+description: "<o que faz + quando, em inglês, depois Triggers: 4–6 frases em PT/EN; ≤ 300 caracteres; acrescente Command-only. quando disable-model-invocation for true>"
 license: MIT
+disable-model-invocation: true   # só para skills de uso raro: a descrição sai do contexto
 metadata:
   department: <um dos departamentos abaixo>
   role: tool            # só para ferramentas; departamentos omitem
@@ -44,7 +45,10 @@ metadata:
 
 Departamentos: `produto`, `arquitetura-dados`, `backend-integracoes`, `frontend-design`, `stacks`, `qualidade`, `seguranca-conformidade`, `infra-operacao`, `brasil`, `crescimento-producao`, `processo`, `opcionais`.
 
-A descrição decide quando o Claude carrega a skill. Seja específico: cite as situações, os artefatos e as palavras que as pessoas usam. Acrescente "Not for: ..." quando uma skill vizinha puder ser confundida.
+A descrição decide quando o Claude carrega a skill **e é paga em toda mensagem**. Mantenha ≤ 300 caracteres: o que faz, quando, 4–6 frases de gatilho e "Not for: ..." só quando uma vizinha for fácil de confundir. Skills usadas só a pedido recebem `disable-model-invocation: true` e "Command-only." na descrição (o diretor lê o SKILL.md delas direto quando uma rota precisa).
+
+### Orçamento de tokens
+O corpo de uma skill usada fica na sessão, então o SKILL.md guarda só o que o trabalho de build precisa. Ponha as seções **Review checklist** e **Plan** em `references/revisao-e-plano.md` e a lista de **Sources** em `references/fontes.md`, deixando um ponteiro de uma linha. O validador aplica os orçamentos de `docs/custos.md` (descrição ≤ 320, corpo ≤ 24.000 caracteres, descrições visíveis ≤ 18.000 no total).
 
 ### Estrutura do corpo (nesta ordem)
 
@@ -101,7 +105,8 @@ Ferramentas (`role: tool`) podem dispensar Modes, Review checklist e Plan, mas m
 
 ## Agentes (`agents/<nome>.md`)
 
-- Front matter (schema: `schemas/agent.schema.json`): `name`, `description` (quando usar, se é proativo, e se edita), `tools` (separadas por vírgula: `Read, Grep, Glob, Bash, Write, Edit`...), `model` (`haiku` para checklists e exploração, `sonnet` para código e revisões, `opus` para arquitetura, segurança e consolidação), `effort` opcional.
+- Front matter (schema: `schemas/agent.schema.json`): `name`, `description` (uma frase, ≤ 260 caracteres: quando usar e se edita), `tools`, `model` (`haiku` para ler, documentar e rodar scripts; `sonnet` para código e revisões; `opus` só para arquitetura, segurança e consolidação), `effort` (`low` no trabalho de Haiku, `medium` por padrão, `high` só no Opus) e `maxTurns` (teto de passos). `omitClaudeMd: true` opcional quando o CLAUDE.md do projeto não importa.
+- Acrescente o arquivo à lista `agents` do `.claude-plugin/plugin.json`.
 - Corpo: papel numa linha, o processo em passos numerados, o que nunca deve fazer e o formato da saída (em português para o usuário). Cite a skill que ele segue como "the `<skill>` skill" para o validador conferir.
 - Agentes só de leitura não recebem `Write`/`Edit`. Agentes que escrevem dizem exatamente quais arquivos podem tocar.
 - Acrescente à tabela de agentes do registro e aos dois catálogos.

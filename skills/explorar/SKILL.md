@@ -1,12 +1,12 @@
 ---
 name: explorar
-description: "Thinking partner before or during a change: a stance, not a workflow. Reads code, specs and docs read-only, draws ASCII diagrams, compares options, surfaces risks and unknowns, asks one focused question at a time with a recommendation, and never writes files. When the thinking is ready it offers to capture it into a change by naming the files and asking yes/no in a separate message. Argument: the topic, problem or idea (optional). Triggers: explorar, vamos pensar, quero entender antes de mudar, como isso funciona hoje, e se a gente, explorar opções, investigar, thinking partner, explore, let's think through, what are the options, investigate. Not for: interviewing a concrete idea until nothing is assumed (interrogar), choosing between technologies with a verdict (decidir), writing the change (propor)."
+description: "Read-only thinking partner before a change exists: clarifies the problem, options and trade-offs, no files written. Triggers: explorar, quero pensar, não sei ainda, comparar opções, think it through."
 license: MIT
 metadata:
   department: processo
   role: tool
   argument-hint: "[topic, problem or idea]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Explore (explorar)
@@ -94,7 +94,4 @@ Hand off to `interrogar` when the user brings a concrete idea whose gaps (who, w
 - `diagnosticar`: when the question is a bug to reproduce, not a design.
 
 ## Sources
-- [OpenSpec explore skill](https://github.com/Fission-AI/OpenSpec/blob/main/skills/openspec-explore/SKILL.md) — the stance, read-only rule, capture offer with separate yes/no, ASCII-only diagrams (MIT, Fission AI)
-- [OpenSpec explore guide](https://github.com/Fission-AI/OpenSpec/blob/main/docs/explore.md) — when to explore vs propose (MIT, Fission AI)
-- [OpenSpec opsx workflow](https://github.com/Fission-AI/OpenSpec/blob/main/docs/opsx.md) — place of explore in the flow (MIT, Fission AI)
-- Local: /home/claude/novos/Fission-AI_OpenSpec/skills/openspec-explore/SKILL.md, docs/explore.md
+Listed in `references/fontes.md` (for maintainers).

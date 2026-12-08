@@ -87,9 +87,10 @@ npm test           # node --test tests/*.test.mjs
 
 | What | Where | Guarantees |
 | --- | --- | --- |
-| Validator | `scripts/ci/validate.mjs` | skill/agent/rule front matter against `schemas/`, version equals the plugin's, `pt-br/` twin, existing references, registry ↔ folders, pt/en catalog names everything, docs have an English twin, relative links, wired hooks ↔ metadata, hook syntax |
+| Validator | `scripts/ci/validate.mjs` | token budgets (descriptions, common rules, skill size), skill/agent/rule front matter against `schemas/`, version equals the plugin's, `pt-br/` twin, existing references, registry ↔ folders, pt/en catalog names everything, docs have an English twin, relative links, wired hooks ↔ metadata, hook syntax |
 | Hook tests | `tests/hooks.test.mjs` | each hook answers correctly in each profile (denies secrets, asks before `rm -rf /`, flags debug code, never loops on Stop...) using temporary git repositories |
 | Library tests | `tests/lib.test.mjs` | front matter parser, schema validator, secret/debug patterns, stack detection (Java + Angular monorepo), change reading |
+| Spending level and savings | `tests/nivel.test.mjs` | level precedence (task > session > personal > project > user), `forja-nivel`, announcements by `session-start` and the router, `output-trim` by level keeping the exit code, fixed cost under budget |
 | Script tests | `tests/scripts.test.mjs` | rules installer (installs, preserves edits, removes), `forja-check` (per-module plan, honest NÃO VERIFICADO), status and doctor |
 | CI | `.github/workflows/ci.yml` | validate + test on Ubuntu and Windows, Node 18/20/22 |
 

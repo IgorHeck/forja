@@ -1,11 +1,11 @@
 ---
 name: mobile-pwa
-description: Mobile access for a web product. Decide between responsive web, PWA and React Native/Expo; build PWA basics (manifest, service worker, offline strategy, installability, iOS push limits); Expo/React Native basics (EAS Build, EAS Update OTA, EAS Submit to the stores); share code with the web; deep links; mobile security (secure storage, offline data); performance on low-end Android phones common in Brazil. Use when the user wants an app, installable site, offline use, push notifications or store publication. Triggers - "app mobile", "PWA", "instalar no celular", "funciona offline", "notificação push", "React Native", "Expo", "publicar na Play Store", "App Store", "deep link", "celular Android simples". Not for - desktop-only sites, backend APIs (backend-integracoes), design system (produto skills).
+description: "Phones: PWA (manifest, service worker, offline, install) or a mobile app decision. Triggers: PWA, app no celular, mobile, offline, instalar no celular."
 license: MIT
 metadata:
   department: opcionais
   argument-hint: "[review|plan] <app, platform or feature>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Mobile e PWA
@@ -131,38 +131,8 @@ This department gets the product into users' pockets with the lightest approach 
 5. Reduce data use: compress responses, paginate, send deltas, honour `Save-Data`; many users are on prepaid plans.
 6. Keep the APK/AAB small and track Android vitals in Play Console: Play flags apps above roughly 1.09% user-perceived crash rate or 0.47% ANR rate overall (8% per phone model) and may reduce visibility.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | The mobile approach is documented with reasons | read docs/README | medium |
-| 2 | Manifest has name, 192/512 icons, start_url, display, maskable icon | open `manifest.webmanifest`, Lighthouse | medium |
-| 3 | HTTPS everywhere, no mixed content | browser console, `curl -I` | high |
-| 4 | A service worker exists with a per-route strategy | read `sw.js` / Workbox config | medium |
-| 5 | Old caches are deleted on activate; update prompt exists | read the SW | medium |
-| 6 | No personal/health data in HTTP cache or unencrypted local storage | inspect Cache Storage, IndexedDB | critical |
-| 7 | Offline writes use an outbox with idempotency keys | read sync code | medium |
-| 8 | Push permission is asked after a user gesture, payloads carry no personal data | read the subscribe flow and sender | high |
-| 9 | iOS push/install limits are handled with fallbacks | test on iPhone, read docs | medium |
-| 10 | Tokens live in secure store (native) or HttpOnly cookies (web) | grep AsyncStorage/localStorage | critical |
-| 11 | `eas.json` has development, preview, production profiles | read the file | low |
-| 12 | Runtime version policy set; OTA only changes JS/assets | read `app.config` and update scripts | high |
-| 13 | Version code/build number increments automatically | check `autoIncrement` or CI | low |
-| 14 | Deep links use https universal/app links with verified association files | fetch `.well-known` files | medium |
-| 15 | Link parameters validated; login required for personal data | read link handlers | high |
-| 16 | Tested on a low-end Android and throttled network | ask for evidence/test notes | medium |
-| 17 | Performance budgets exist and are checked in CI | read CI, Lighthouse config | low |
-| 18 | Remote session revocation and short token life exist | read auth code | high |
-| 19 | Privacy policy link and store data-safety answers are accurate | read store listings | medium |
-| 20 | Crash reporting and Android vitals are monitored | check Sentry/Play Console | medium |
-| 21 | Web and mobile share validation and API types | inspect packages | low |
-| 22 | Secrets are not bundled in the client | grep bundle/config for keys | critical |
-
-## Plan: what this department delivers
-- **foundation:** approach decision record (web vs PWA vs Expo), responsive layouts, HTTPS, performance budget, device test matrix with one low-end Android.
-- **mvp:** manifest and icons, service worker with app-shell caching, install prompt UX, offline read of key screens, secure session handling, web push for Android/desktop with iOS fallback via email/WhatsApp.
-- **growth:** offline writes with sync and conflict rules, Expo app (EAS Build/Submit/Update) if a native need appears, deep links, staged rollouts, Android vitals tracking.
-- **Decisions for the user:** PWA only vs add Expo (recommended: PWA first), what works offline (recommended: read agenda and patient summary, queue simple notes), whether push is needed on iOS (recommended: do not depend on it; use WhatsApp/email for appointment reminders).
-- **Dependencies:** `backend-integracoes` (push sender, sync endpoints, idempotency), `seguranca-conformidade` (offline data, LGPD), `produto` skills (UX), `infra-operacao` (CDN, crash reports), `qualidade` (device tests, Lighthouse CI).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Building native first for a CRUD product; start with responsive web or a PWA.
@@ -181,15 +151,4 @@ This department gets the product into users' pockets with the lightest approach 
 - `ia-no-produto`: on-device or API AI features must follow its privacy rules.
 
 ## Sources
-- [web.dev: Learn PWA](https://web.dev/learn/pwa) — service workers, Cache Storage, Workbox, storage topics (index page).
-- [web.dev: Install criteria](https://web.dev/articles/install-criteria) — Chrome install conditions and manifest members.
-- [MDN: Making PWAs installable](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable) — per-browser installability, service worker not required, `beforeinstallprompt` not on iOS.
-- [MDN: Caching strategies for PWAs](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching) — cache first, stale-while-revalidate, network first, network only.
-- [web.dev: Storage for the web](https://web.dev/articles/storage-for-the-web) — quotas, eviction, 7-day Safari cap, avoid localStorage.
-- [WebKit: Web Push for Web Apps on iOS and iPadOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/) — iOS 16.4 Home Screen requirement and user-gesture permission (a beta-era announcement; verify current behaviour).
-- [heise: iOS 26 web app behaviour](https://heise.de/-10749652) — sites added to the Home Screen open as web apps by default in iOS 26; push impact not stated.
-- [Expo: EAS Build](https://docs.expo.dev/build/introduction/), [EAS Submit](https://docs.expo.dev/submit/introduction/), [EAS Update](https://docs.expo.dev/eas-update/introduction/), [Runtime versions](https://docs.expo.dev/eas-update/runtime-versions/) — build profiles, submission rules, OTA limits, runtime version policies.
-- [Expo: SecureStore](https://docs.expo.dev/versions/latest/sdk/securestore/) — Keystore/Keychain backing, size caveat, `requireAuthentication`.
-- [Expo: Deep linking](https://docs.expo.dev/guides/deep-linking/) — schemes, universal links and App Links recommendation.
-- [Android vitals thresholds](https://developer.android.com/topic/performance/vitals) — crash and ANR bad-behaviour thresholds.
-- [StatCounter: mobile OS share in Brazil](https://gs.statcounter.com/os-market-share/mobile/brazil) — Android about 88%, iOS about 11.5% (Nov 2026).
+Listed in `references/fontes.md` (for maintainers).

@@ -2,9 +2,9 @@
 
 > 🇧🇷 Português · [🇺🇸 English](catalogo.en.md) · [← README](../README.md)
 
-Tudo o que a forja tem, agrupado por área. ✨ = novo na 0.2.0. Chame qualquer skill com `/forja:<nome>` ou deixe o `diretor` escolher. A fonte da verdade sobre quando cada setor se aplica e qual modelo usa é `skills/diretor/references/registry.md`; o validador garante que este catálogo cita todas as peças.
+Tudo o que a forja tem, agrupado por área. ✨ = novo na 0.2.0. 🆕 = novo na 0.3.0. 🔒 = só por comando: a descrição não ocupa contexto; chame com `/forja:<nome>` (o diretor também as usa quando a rota pede). Chame qualquer skill com `/forja:<nome>` ou deixe o `diretor` escolher. A fonte da verdade sobre quando cada setor se aplica e qual modelo usa é `skills/diretor/references/registry.md`; o validador garante que este catálogo cita todas as peças.
 
-## Skills (97)
+## Skills (98)
 
 ### Coordenação
 | Skill | Faz |
@@ -28,10 +28,10 @@ Tudo o que a forja tem, agrupado por área. ✨ = novo na 0.2.0. Chame qualquer 
 ### Produto
 | Skill | Faz |
 | --- | --- |
-| `pesquisar-mercado` | concorrentes, preços, posicionamento |
+| `pesquisar-mercado` 🔒 | concorrentes, preços, posicionamento |
 | `definir-mvp` | escopo da primeira versão e o que fica de fora |
 | `priorizar` | ordem do backlog com critério explícito |
-| `estimar` | estimativas com faixas e premissas |
+| `estimar` 🔒 | estimativas com faixas e premissas |
 | `jornadas-usuario` | personas, jornadas e fluxos de tela |
 
 ### Arquitetura e dados
@@ -124,22 +124,22 @@ Tudo o que a forja tem, agrupado por área. ✨ = novo na 0.2.0. Chame qualquer 
 | `nota-fiscal` | NFS-e e emissão fiscal |
 | `whatsapp` | WhatsApp Business: templates, consentimento, lembretes |
 | `migracao-dados` | importar dados de sistemas legados (implantação) |
-| `pagamentos-polar` | vender para fora pela Polar (merchant of record) |
+| `pagamentos-polar` 🔒 | vender para fora pela Polar (merchant of record) |
 
 ### Crescimento
 | Skill | Faz |
 | --- | --- |
 | `analytics-produto` | eventos, funil, métricas de uso |
 | `feature-flags` | rollout gradual, kill switch |
-| `feedback-clientes` | coletar e organizar feedback |
-| `notas-cliente` | "o que há de novo" para usuários |
+| `feedback-clientes` 🔒 | coletar e organizar feedback |
+| `notas-cliente` 🔒 | "o que há de novo" para usuários |
 
 ### Processo e memória
 | Skill | Faz |
 | --- | --- |
 | `documentar` | manual do sistema: arc42, ADRs, API, runbooks, guias |
 | `progresso-marcos` | marcos, estado e próximos passos |
-| `retrospectiva` | o que funcionou e o que não |
+| `retrospectiva` 🔒 | o que funcionou e o que não |
 | `aprender` | registrar a solução de um problema para buscar depois |
 | `resolver-feedback-pr` | tratar comentários de revisão de PR |
 | `sessao` | salvar e retomar sessões, quando compactar |
@@ -149,21 +149,24 @@ Tudo o que a forja tem, agrupado por área. ✨ = novo na 0.2.0. Chame qualquer 
 | `interrogar` | afiar uma ideia vaga com perguntas |
 | `decidir` | decisões com opções, critérios e ADR |
 | `virar-issues` | transformar plano em issues |
-| `regras` ✨ | instalar, atualizar e remover as regras de código por linguagem |
-| `modelos` | qual modelo usar para cada tarefa |
-| `escrever-skill` | criar skills novas no padrão |
-| `criar-mcp` | construir servidores MCP |
+| `regras` ✨ 🔒 | instalar, atualizar e remover as regras de código por linguagem |
+| `nivel` 🆕 🔒 | mostra e define o nível de gasto de tokens (baixo, medio, alto) do projeto, pessoal ou da sessão |
+| `modelos` 🔒 | qual modelo usar para cada tarefa |
+| `escrever-skill` 🔒 | criar skills novas no padrão |
+| `criar-mcp` 🔒 | construir servidores MCP |
 
 ### Opcionais
 | Skill | Faz |
 | --- | --- |
 | `ia-no-produto` | funcionalidades com LLM: RAG, avaliação, custos, privacidade |
-| `logo` | design de logo com scripts e biblioteca |
-| `video-lancamento` | vídeo curto de lançamento a partir do código |
-| `engenharia-reversa` | analisar binários e apps sem código-fonte |
-| `saas-boilerplate` | estrutura e checklist de um SaaS inicial |
+| `logo` 🔒 | design de logo com scripts e biblioteca |
+| `video-lancamento` 🔒 | vídeo curto de lançamento a partir do código |
+| `engenharia-reversa` 🔒 | analisar binários e apps sem código-fonte |
+| `saas-boilerplate` 🔒 | estrutura e checklist de um SaaS inicial |
 
 ## Agentes (26)
+
+Todo agente fixa `model`, `effort` e `maxTurns` no front matter. Haiku para ler e rodar scripts, Sonnet para código e revisão, Opus só para decisões caras ([custos.md](custos.md)).
 
 | Agente | Modelo | Papel | Escreve? |
 | --- | --- | --- | --- |
@@ -184,7 +187,7 @@ Tudo o que a forja tem, agrupado por área. ✨ = novo na 0.2.0. Chame qualquer 
 | `analista-testes` ✨ | Sonnet | os testes do PR provam a mudança? | não |
 | `cacador-falhas-silenciosas` ✨ | Sonnet | erros engolidos, fallbacks que mentem | não |
 | `cacador-falhas` | Sonnet | causa raiz de bugs teimosos | não |
-| `verificador` | Sonnet | roda os comandos reais antes de "pronto" | não |
+| `verificador` | Haiku | roda os comandos reais antes de "pronto" | não |
 | `testador` | Sonnet | escreve testes que falham primeiro | só testes |
 | `executor-e2e` ✨ | Sonnet | roda e escreve jornadas Playwright/Cypress, classifica falhas | só e2e |
 | `resolvedor-build` ✨ | Sonnet | build vermelho → verde com diff mínimo | correções mínimas |
@@ -214,16 +217,17 @@ Instalados com `/forja:regras instalar`. Texto em português em `pt-br/regras/`.
 | `sql` | `*.sql`, migrações, schemas | coding-style, security |
 | `web` | HTML, CSS, componentes | coding-style, accessibility, performance |
 
-## Hooks (9)
+## Hooks (10)
 
 Detalhes em [hooks.md](hooks.md).
 
 | Hook | Evento | Perfil mínimo | Efeito |
 | --- | --- | --- | --- |
-| `session-start` ✨ | SessionStart | minimal | nota: mudanças ativas, sessão salva, stack, regras faltando |
+| `session-start` ✨ | SessionStart | minimal | nota: nível de gasto, mudanças ativas, sessão salva, regras faltando |
 | `router` | UserPromptSubmit | minimal | faz o diretor entrar sozinho |
 | `bash-guard` ✨ | PreToolUse (Bash) | minimal | comandos destrutivos perguntam; commit com segredo é negado; avisos de commit |
 | `edit-guard` ✨ | PreToolUse (Edit/Write) | minimal | nega segredos; pergunta antes de `.env` e de configs de lint |
+| `output-trim` 🆕 | PreToolUse (Bash) | standard | testes e builds devolvem só as últimas 40/80/200 linhas (conforme o nível), com o código de saída real |
 | `git-guard` | PreToolUse (Bash) | strict (ou `FORJA_GIT_GUARD=on`) | pergunta antes de reescrever histórico |
 | `post-edit` ✨ | PostToolUse (Edit/Write) | standard | avisa depuração; formatador e `tsc` opcionais |
 | `suggest-compact` ✨ | PostToolUse | standard | lembra de compactar na próxima fronteira |
@@ -237,8 +241,16 @@ Detalhes em [hooks.md](hooks.md).
 | `scripts/forja-check.mjs` | loop de verificação por módulo: build, tipos, lint, testes, segredos, depuração, diff | `verificar`, agente `verificador` |
 | `scripts/forja-regras.mjs` | detectar, listar, instalar, atualizar, remover e status das regras | `regras`, hook `session-start` |
 | `scripts/forja-status.mjs` | tabela de progresso das mudanças | `mudanca status` |
-| `scripts/forja-doctor.mjs` | diagnóstico da instalação e do projeto | `ajuda`, `regras` |
+| `scripts/forja-doctor.mjs` | diagnóstico da instalação e do projeto (nível, regras, Explore); `--instalar-explore` instala o Explore em Haiku | `ajuda`, `regras` |
+| `scripts/forja-nivel.mjs` 🆕 | mostra e grava o nível de gasto (projeto, pessoal, sessão) | `nivel`, hooks |
+| `scripts/forja-custo.mjs` 🆕 | estima o custo fixo de contexto da forja e as peças mais pesadas | `nivel`, você |
 | `scripts/ci/validate.mjs` | valida o repositório da forja | CI, `escrever-skill` |
+
+## Modelos (templates) 🆕
+
+| Arquivo | Para quê |
+| --- | --- |
+| `templates/agents/Explore.md` | agente Explore em Haiku, instalado em `~/.claude/agents/` pelo `forja-doctor --instalar-explore` |
 
 ## Schemas ✨
 

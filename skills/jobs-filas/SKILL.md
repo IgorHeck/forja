@@ -1,11 +1,11 @@
 ---
 name: jobs-filas
-description: "Designs and audits background and scheduled work - when a queue is warranted, choosing BullMQ (Redis), pg-boss or Graphile Worker (Postgres) or cloud queues, idempotent jobs, retries with exponential backoff and jitter, dead-letter queues, timeouts, concurrency limits, cron jobs that run once via locks, the transactional outbox pattern, queue observability and tenant context in jobs. Use when adding emails, reports, imports, reminders, integrations calls or any work that should not run inside a request. Triggers: fila, job em background, tarefa agendada, cron, retry, dead letter, outbox, worker, BullMQ, pg-boss, enviar e-mail assíncrono, background jobs, queue, scheduled task, retries, idempotent job. Not for - HTTP contract (api-design), webhook delivery rules (integracoes-webhooks), upload pipeline (upload-arquivos)."
+description: "Background jobs, queues and schedules: idempotency, retries with backoff, dead letters, locks across instances. Triggers: job, fila, cron, agendamento, tarefa em segundo plano, queue."
 license: MIT
 metadata:
   department: backend-integracoes
   argument-hint: "[review|plan] <queue, worker, cron or feature>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Background Jobs and Queues
@@ -107,45 +107,8 @@ If no mode is given: existing code plus "check/audit" means review; something to
 41. Log job id, name, attempt number, tenant, duration and outcome as structured fields; propagate the request id or trace id from the producer into the job.
 42. Retain completed and failed jobs for a bounded time (for example 7-14 days; pg-boss `retentionSeconds` defaults to 14 days for waiting jobs) so the table or Redis does not grow forever.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Important background work is not in a web-process timer or in-memory | grep `setTimeout`, `setInterval`, `node-cron` in server code | high |
-| 2 | Jobs are enqueued atomically with the data change | Read the producer: same transaction, or outbox? Test with rollback | high |
-| 3 | Handlers are idempotent | Read handler; run the same job twice in a test | high |
-| 4 | Jobs have idempotency or dedupe keys | Read enqueue options (`jobId`, `singletonKey`, `job_key`) | medium |
-| 5 | Retry policy is explicit: attempts, exponential backoff, jitter, cap | Read queue/job options and defaults | high |
-| 6 | Permanent errors are not retried | Read error classification in handlers | medium |
-| 7 | A dead-letter path exists and has an alert | Read queue config; read alert rules | high |
-| 8 | A DLQ replay procedure is documented | Search runbooks/docs | medium |
-| 9 | Per-job timeout is set | Read job options and handler timeouts | medium |
-| 10 | Concurrency is explicit and fits the DB pool and provider limits | Read worker options; compare with pool size | high |
-| 11 | Different work classes use different queues | List queues and their jobs | low |
-| 12 | One tenant cannot starve the rest | Read rate/concurrency grouping | medium |
-| 13 | Cron jobs run once across replicas | Read scheduler setup; check lock or queue scheduler | high |
-| 14 | Schedules catch up after downtime | Read the handler's window logic | medium |
-| 15 | Missed scheduled runs are alerted | Read monitoring config | medium |
-| 16 | Redis persistence and noeviction are configured (BullMQ) | Read Redis config and `maxmemory-policy` | critical |
-| 17 | Payloads contain ids, not entities, secrets or health data | Read producers and a sample payload | high |
-| 18 | Tenant id travels in the job and is set on start | Read worker bootstrap | high |
-| 19 | Outbox rows are written in the business transaction | Read the write path and the schema | high |
-| 20 | Outbox relay uses SKIP LOCKED; consumers dedupe by event id | Read relay and consumers | medium |
-| 21 | Workers shut down gracefully on SIGTERM | Read shutdown handlers | medium |
-| 22 | Queue metrics and oldest-job age are exposed | Read metrics/dashboards | medium |
-| 23 | Finished jobs are pruned | Read retention options | low |
-| 24 | Queue dashboard and Redis are not publicly reachable | Read routes, network and auth config | critical |
-| 25 | Retries are not stacked across layers | Compare job attempts with client retry config | medium |
-
-Findings follow the contract severity scale: critical, high, medium, low, each with evidence.
-
-## Plan: what this department delivers
-- **foundation:** decision on queue tool and its record; job catalogue (name, payload, key, timeout, attempts); one shared worker bootstrap (tenant context, logging, graceful shutdown); retry and DLQ defaults; metrics and alert rules; outbox table or transactional enqueue.
-- **mvp:** first jobs (transactional email/SMS, reminders, report export) with idempotency tests; schedules with run-once protection; DLQ runbook; separate queues for critical vs bulk work.
-- **growth:** per-tenant fairness, priorities, rate-limited provider queues, flows for multi-step work, CDC-based outbox if volume demands, capacity planning from queue metrics.
-
-Decisions the user usually must make: tool (recommend pg-boss or Graphile Worker if the stack is Node + Postgres and volume is modest; BullMQ if Redis is already present or volume is high); which jobs are customer-visible (need status endpoints); retention of job history; local-time vs UTC schedules.
-
-Depends on: `modelar-banco` (outbox and schedule tables, advisory locks, row-level security), `api-design` (202 status resources), `integracoes-webhooks` (retry policy for provider calls), `upload-arquivos` (post-upload scan and image jobs), observability and infra departments (Redis/Postgres operations, alerting).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Calling `queue.add` after `commit` with no outbox — enqueue in the transaction or use the outbox.
@@ -167,11 +130,4 @@ Depends on: `modelar-banco` (outbox and schedule tables, advisory locks, row-lev
 - Observability and infra: provide metrics, alerting and Redis/Postgres operation.
 
 ## Sources
-- [BullMQ: Retrying failing jobs](https://docs.bullmq.io/guide/retrying-failing-jobs) — `attempts`, fixed and exponential backoff formula, jitter option, custom backoff strategies.
-- [BullMQ: Job Schedulers (repeatable jobs page)](https://docs.bullmq.io/guide/jobs/repeatable) — schedulers replace repeatable jobs (removed in v6), `upsertJobScheduler`.
-- [BullMQ: Concurrency](https://docs.bullmq.io/guide/workers/concurrency) — worker concurrency, multiple workers, sandboxed processors for CPU-bound work.
-- [pg-boss](https://pgboss.io/) — Postgres queue using SKIP LOCKED, dead-letter queues, cron scheduling, queue policies, transactional job insertion.
-- [pg-boss queue options (docs source)](https://raw.githubusercontent.com/timgit/pg-boss/master/docs/api/queues.md) — `retryLimit`, `retryDelay`, `retryBackoff`, `retryDelayMax`, `expireInSeconds`, `retentionSeconds`, `deadLetter`, policies.
-- [Graphile Worker](https://worker.graphile.org/docs) — Postgres queue, exponential backoff, 25 default attempts, crontab, `job_key` dedupe.
-- [microservices.io: Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) — outbox table, message relay, polling vs log tailing, idempotent consumers.
-- [Amazon Builders' Library: Timeouts, retries and backoff with jitter](https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter) — timeouts, capped exponential backoff, jitter, retry amplification, idempotency, per-host offsets for periodic jobs.
+Listed in `references/fontes.md` (for maintainers).

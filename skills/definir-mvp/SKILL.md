@@ -1,11 +1,11 @@
 ---
 name: definir-mvp
-description: "Defines what goes into the first version of a product and what waits: problem statement, target user, riskiest assumptions, MVP scope with an explicit out-of-scope list, appetite, success metrics, milestones and phases (foundation / mvp / growth). Produces a product brief. Use when starting a product or feature, cutting scope, writing a brief or PRD outline, or auditing whether an existing product's scope matches its goals. Triggers: definir MVP, escopo do MVP, o que entra na primeira versão, product brief, briefing de produto, problema, hipóteses, métricas de sucesso, marcos, fases, cortar escopo, lean startup, appetite. Not for: market research (pesquisar-mercado), ordering a backlog (priorizar), sizing work (estimar), screens (design-ui)."
+description: "Defines the first-version scope: must-haves, cuts, success metric and a phased roadmap. Triggers: MVP, primeira versão, escopo inicial, o que entra no lançamento, define the MVP."
 license: MIT
 metadata:
   department: produto
   argument-hint: "[review|plan] <product idea, feature or existing product>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Define the MVP
@@ -105,31 +105,8 @@ This department decides what the first version contains, what it deliberately le
 4. Share the brief with design, engineering and, when relevant, support before approval; record objections.
 5. Keep requirements detail out of the brief; when the bet is approved, move it into a PRD or specs under `docs/`.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | A product brief or equivalent exists and is current | look in `docs/`, README, issues; check dates | high |
-| 2 | Problem is stated without a solution and has evidence | read the problem section | medium |
-| 3 | A single primary user is named; buyer distinguished | read the user section | high |
-| 4 | Assumptions are listed and ranked; riskiest has a test | read assumptions table | medium |
-| 5 | Out-of-scope list exists with reasons | search brief and roadmap for it | high |
-| 6 | Code contains features not in the brief | compare modules, routes and tables with in-scope list | medium |
-| 7 | In-scope capabilities missing in code or issues | map each capability to code or an issue | high |
-| 8 | Success metrics have definition, baseline, target and window | read metrics section | medium |
-| 9 | Metrics are measurable: events or tables exist | grep for analytics events and queries | high |
-| 10 | Stop/continue rule defined | read brief | low |
-| 11 | Phases foundation / mvp / growth exist and have dated milestones | read roadmap | medium |
-| 12 | Mandatory compliance is in the MVP, not deferred | check against sector rules (LGPD, health-record, fiscal) | critical if personal health data is handled without a legal basis; high otherwise |
-| 13 | Scope changes are logged | git log of the brief, change section | low |
-| 14 | MVP has no more than 3–5 capabilities or a justification | count in-scope items | medium |
-| 15 | Appetite or time-box is stated and not silently extended | compare planned vs actual dates | medium |
-
-## Plan: what this department delivers
-- **foundation:** problem statement, target user, ranked assumptions with tests, appetite, draft scope with out-of-scope list. Acceptance: the user approves the brief.
-- **mvp:** final scope, metrics with instrumentation list, milestones, pilot group definition, go / no-go review date.
-- **growth:** metric review after launch, revisit triggers resolved, next-bet pitches.
-- **Decisions the user must make:** primary user, appetite (weeks), the single outcome metric, which compliance items are mandatory. Recommend the smallest user group you can reach personally in the first month.
-- **Dependencies:** `pesquisar-mercado` (segment, positioning), `priorizar` (order within scope), `estimar` (sizing against appetite), `jornadas-usuario` (flows), compliance skills.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - "MVP" as a low-quality full product: define the learning goal instead.
@@ -148,9 +125,4 @@ This department decides what the first version contains, what it deliberately le
 - Feeds the director's master plan with phases and milestones.
 
 ## Sources
-- [The Lean Startup: Principles](https://theleanstartup.com/principles) — build-measure-learn, MVP as a learning tool, validated learning, innovation accounting.
-- [Basecamp Shape Up, ch. 3: Set boundaries](https://basecamp.com/shapeup/1.2-chapter-03) — appetite vs estimate, fixed time and variable scope, small and big batches.
-- [Atlassian: Product brief](https://www.atlassian.com/agile/product-management/product-brief) — brief sections, problem first, assumptions and open questions, keep it short.
-- [BMAD Method: Create a product brief](https://alexeyv.github.io/BMAD-METHOD/how-to/workflows/create-product-brief) — executive summary, problem, solution, users, MVP scope, risks structure.
-- [Atlassian: Prioritization frameworks](https://www.atlassian.com/agile/product-management/prioritization-framework) — MoSCoW as a way to define an MVP.
-- [Wikipedia: MoSCoW method](https://en.wikipedia.org/wiki/MoSCoW_method) — Must / Should / Could / Won't definitions and pitfalls.
+Listed in `references/fontes.md` (for maintainers).

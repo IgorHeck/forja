@@ -1,15 +1,19 @@
 #!/usr/bin/env node
 // forja-doctor: checks that forja is set up well for this machine and project, and says how to fix
 // what is not. Read-only. Used by the ajuda and regras skills.
-// Uso: node scripts/forja-doctor.mjs [--projeto <dir>] [--json]
+// Uso: node scripts/forja-doctor.mjs [--projeto <dir>] [--json] [--instalar-explore]
+//   --instalar-explore  copies templates/agents/Explore.md to ~/.claude/agents/Explore.md (a Haiku
+//                       Explore that replaces the built-in one, which runs on Opus on subscriptions).
+//                       The only option that writes; it never overwrites an existing file.
 
-import { existsSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { detectStack, ruleSetsFor, findProjectRoot } from "./lib/stack.mjs";
 import { listChanges } from "./lib/changes.mjs";
+import { resolveLevel } from "./lib/nivel.mjs";
 
 const PLUGIN_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -17,6 +21,18 @@ const i = args.indexOf("--projeto");
 const project = (i >= 0 && args[i + 1]) || findProjectRoot(process.cwd());
 const checks = [];
 const add = (status, area, text, fix) => checks.push({ status, area, text, fix });
+
+if (args.includes("--instalar-explore")) {
+  const dest = join(homedir(), ".claude", "agents", "Explore.md");
+  if (existsSync(dest)) {
+    console.log(`Já existe ${dest}; nada foi alterado.`);
+  } else {
+    mkdirSync(dirname(dest), { recursive: true });
+    copyFileSync(join(PLUGIN_ROOT, "templates", "agents", "Explore.md"), dest);
+    console.log(`Explore em Haiku instalado em ${dest}. Vale na próxima sessão; apague o arquivo para voltar ao padrão.`);
+  }
+  process.exit(0);
+}
 
 // Plugin and runtime
 const plugin = JSON.parse(readFileSync(join(PLUGIN_ROOT, ".claude-plugin", "plugin.json"), "utf8"));
@@ -38,6 +54,8 @@ if (!project) {
 } else {
   const stack = detectStack(project);
   add(stack.languages.length ? "ok" : "aviso", "stack", `${project}: ${stack.languages.join(", ") || "nada detectado"}${stack.frameworks.length ? ` · ${stack.frameworks.join(", ")}` : ""}`);
+  const lv = resolveLevel(project);
+  add("ok", "nível", `${lv.level} (fonte: ${lv.source}) — ${lv.info.line}`);
   const wanted = ruleSetsFor(stack);
   const installed = new Set();
   let where = "";
@@ -59,6 +77,9 @@ if (!project) {
   if (existsSync(join(project, ".forja"))) add(/^\/?\.forja\/?\s*$/m.test(gi) ? "ok" : "aviso", ".forja", ".forja/ guarda notas de sessão e retratos de compactação", /^\/?\.forja\/?\s*$/m.test(gi) ? undefined : "Adicione .forja/ ao .gitignore.");
   if (existsSync(join(project, ".env")) && !/^\/?\.env\s*$/m.test(gi) && !/^\.env\*?$/m.test(gi)) add("erro", "segredos", ".env existe e não está no .gitignore", "Adicione .env ao .gitignore e confira se ele já foi commitado (skill segredos-config).");
 }
+
+const explore = join(homedir(), ".claude", "agents", "Explore.md");
+add(existsSync(explore) ? "ok" : "info", "explore", existsSync(explore) ? "Explore personalizado em ~/.claude/agents (verifique se usa haiku)" : "Explore embutido (roda no modelo da sessão; Opus na assinatura)", existsSync(explore) ? undefined : "Economia: node scripts/forja-doctor.mjs --instalar-explore");
 
 const icon = { ok: "✔", aviso: "⚠", erro: "✖", info: "·" };
 if (args.includes("--json")) console.log(JSON.stringify(checks, null, 2));

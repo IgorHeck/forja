@@ -1,11 +1,11 @@
 ---
 name: lancar
-description: "Release and deploy readiness - pre-launch checklist, migration order (expand, deploy, migrate, contract), rollback plan with triggers decided before deploying, smoke tests, rolling/canary/blue-green basics, post-deploy watch, release notes handoff to notas-cliente and maintenance-window communication for Brazilian public-sector and clinic customers. Always shows the plan and asks confirmation before anything touches production. Use before shipping to production or planning a launch. Triggers: lançar, subir para produção, deploy, checklist de lançamento, plano de rollback, janela de manutenção, smoke test, canary, blue-green, go-live, ship to production, release checklist, rollback plan, maintenance window. Not for: CI workflows (github), writing the migration itself (migracoes-banco), customer-facing release text (notas-cliente)."
+description: "Deploy and release: production checklist, migrations order, feature flags, rollback, post-deploy checks. Triggers: deploy, subir para produção, release, lançar."
 license: MIT
 metadata:
   department: infra-operacao
   argument-hint: "[review|plan] <release, diff, tag or environment>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Launch and Deploy Readiness
@@ -100,34 +100,8 @@ This department owns the gap between "merged" and "running safely for real users
 38. If a release changes how personal or health data is handled, or an incident exposed data, stop and involve `lgpd`; whether and when the regulator and data subjects must be notified is a legal decision. Open question: confirm the notification deadline with counsel and the ANPD's current guidance.
 39. Hand release notes to `notas-cliente` as input (the list of user-visible changes, grouped New / Improved / Fixed, plus anything staff must relearn). Do not write marketing copy here.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Production deploy runs from CI with a protected environment, not from a laptop | Read deploy workflow/config; look for manual approval or required reviewers | high |
-| 2 | Release artifact is the one that passed CI (same SHA or image tag) | Compare deploy step inputs with CI build outputs | high |
-| 3 | Migrations are applied by the pipeline with `migrate deploy`, never `migrate dev`/`reset` | Grep pipeline and docs for prisma commands | critical |
-| 4 | Destructive schema changes ship in a later release than the code change | Read recent migrations against the commits that use them | high |
-| 5 | Backups exist, are recent, and a restore was tested | Ask for last backup time and last restore test | critical |
-| 6 | A written rollback plan with numeric triggers exists for the last risky release | Look in release notes, runbooks or PR description | high |
-| 7 | Rollback was rehearsed or is a single documented command | Run it in staging or read the runbook | medium |
-| 8 | Health endpoint, error tracking and alerts exist for production | Check endpoint, tracker project and alert rules | high |
-| 9 | Smoke test list exists and runs after each deploy (manual or automatic) | Look for the list and the last execution record | medium |
-| 10 | New env vars and credentials are set in production before code needs them | Diff `.env.example` against production config names | high |
-| 11 | Risky features ship behind a flag with an owner and removal date | Search flags (`feature-flags`) | medium |
-| 12 | Background job renames/signature changes follow add-drain-remove | Read diffs touching job names | high |
-| 13 | Maintenance notices follow the agreed lead time and channel, with local-time window | Look for the last notice sent to a customer | medium |
-| 14 | Release records are kept (version, time, result, rollback) | Look for a release log or GitHub Releases | low |
-| 15 | Releases avoid risky days and closing dates, or the user accepted the risk | Compare deploy timestamps with customer calendar | medium |
-| 16 | Staging mirrors production (same DB engine, same migrations) | Compare environment definitions | medium |
-| 17 | Release notes are handed to `notas-cliente` for each user-visible change | Look for the changelog-to-notes step | low |
-| 18 | Old API clients (PWA, mobile, integrations) survive the deploy | Check API versioning and cache headers on the app shell | medium |
-
-## Plan: what this department delivers
-- **foundation:** environments (staging and production) with protected production deploy; release checklist and rollback template in `docs/`; backup plus restore test; health endpoint; error tracking; the smoke test list; maintenance-notice template in Portuguese.
-- **mvp:** first launch runbook executed once in staging as a rehearsal; canary or flag-based rollout to a pilot clinic or unit; release log; post-deploy watch dashboard with the numeric thresholds; handoff to `notas-cliente`.
-- **growth:** automated smoke tests after deploy; automatic rollback on threshold breach; blue-green or canary tooling; deployment frequency and failed-release rate tracked; a status page.
-
-Decisions the user usually has to make: maintenance windows per customer (recommend Sunday early morning, confirmed in writing); rollout order (recommend the team, then one friendly pilot, then all); how much downtime is acceptable (recommend zero for routine, announced for risky); who may approve production deploys (recommend two people when the team allows). Depends on `github` (pipeline and protected environments), `containers-ambientes`, `migracoes-banco`, `feature-flags`, `observabilidade`, `backup-recuperacao`, `homologacao`.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Deploying and migrating in one irreversible step; split into expand, deploy and contract releases.
@@ -150,8 +124,4 @@ Decisions the user usually has to make: maintenance windows per customer (recomm
 - To `documentar`: runbook and decision updates caused by the release.
 
 ## Sources
-- [Martin Fowler: BlueGreenDeployment](https://martinfowler.com/bliki/BlueGreenDeployment.html) — blue-green switch, rollback, and decoupling schema changes from application releases.
-- [Martin Fowler: ParallelChange](https://martinfowler.com/bliki/ParallelChange.html) — expand, migrate, contract phases.
-- [Prisma docs: deploy database changes with Prisma Migrate](https://www.prisma.io/docs/orm/prisma-client/deployment/deploy-database-changes-with-prisma-migrate) — `migrate deploy` in CI/CD, not from a local machine against production.
-- [GitHub docs: managing environments for deployment](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment) — required reviewers, wait timer, deployment branches; plan limits for private repositories.
-- Adapted with attribution (MIT): `shipping-and-launch` from addyosmani/agent-skills (pre-launch checklist structure, staged rollout, advance/hold/roll-back thresholds), `deployment-patterns` from affaan-m/ECC (rolling, blue-green, canary), `ship-safety` and ADR-0006 references from polarsource/polar (schema-ahead-of-code, blocking DDL, jobs in flight). All paraphrased and merged.
+Listed in `references/fontes.md` (for maintainers).

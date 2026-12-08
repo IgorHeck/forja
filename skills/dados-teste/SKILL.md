@@ -1,11 +1,11 @@
 ---
 name: dados-teste
-description: "Designs and reviews test data: factories and test data builders instead of static fixtures, realistic fake data with Faker (pt_BR: format-valid but fake CPF/CNPJ, Brazilian addresses and phones), deterministic seeds, per-test isolation (transaction rollback or fresh schema), dev and demo seed scripts, edge-case data (accents, long names, time zones, leap days), and safe handling of production data under LGPD (anonymization, pseudonymization and their limits). Use when writing factories, seeds or demo data, or auditing test data. Triggers: dados de teste, factory, fixture, seed, popular banco, dados fake, anonimizar dados de produção, massa de teste, LGPD em homologação, test data, builder, faker, anonymize production data. Not for: writing the tests themselves or test strategy (teste-*), UAT with the customer (homologacao), database schema design (modelar-banco)."
+description: "Test data: factories, fixtures, seeds, synthetic Brazilian data, anonymizing production copies. Triggers: dados de teste, seed, fixture, factory, anonimizar, fake data."
 license: MIT
 metadata:
   department: qualidade
   argument-hint: "[review|plan] <factories | seeds | anonymization | area>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Test Data
@@ -136,36 +136,8 @@ export function cpf(rand: () => number = Math.random): string {
 10. Measure after you transform: sample the output, try to re-identify, record the acceptable risk and who approved it. No technique brings risk to zero and anonymization can be undone by new data later, so re-assess periodically.
 11. Never put production data in test fixtures committed to git, screenshots, bug reports, AI prompts or shared chats.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | No real personal data in the repo (fixtures, seeds, SQL dumps, screenshots) | grep for CPF patterns, real e-mail domains, `*.sql`/`*.csv` dumps in git history | critical |
-| 2 | Non-production DBs do not contain unprotected production copies | ask for refresh procedure; inspect restore scripts and CI jobs | critical |
-| 3 | Anonymization pipeline exists, is documented and its output treated as pseudonymized unless assessed | read scripts and policy doc | high |
-| 4 | Seeds and test bootstrap refuse to run against production | read guard in seed/test setup; run with a production-like URL | critical |
-| 5 | Each test creates its own data (no dependence on shared rows) | run a single test alone and in random order | high |
-| 6 | Isolation mechanism exists (rollback, truncate, fresh schema) and parallel workers do not share a DB | read test setup and runner config | high |
-| 7 | Factories/builders exist for the core entities; static fixtures only for immutable reference data | list `tests/factories` and fixture folders | medium |
-| 8 | Factory output passes production validation (one test per factory) | search for factory validity tests | medium |
-| 9 | Faker is seeded, seed printed, version pinned | read faker setup and lockfile | medium |
-| 10 | No literal assertions on Faker-generated values | grep assertions against generated strings | low |
-| 11 | Tests do not read the system clock or depend on the local time zone | grep `Date.now`/`new Date()` in tests; run with `TZ=UTC` and `America/Sao_Paulo` | medium |
-| 12 | E-mails in test data use reserved domains | grep for real domains in seeds and factories | high |
-| 13 | CPF/CNPJ helpers produce valid check digits and handle alphanumeric CNPJ | read helper and its tests | medium |
-| 14 | Edge-case catalog covers accents, long names, leap day, time zones, empty/null | read catalog; check usage in tests | medium |
-| 15 | `seed:dev` and `seed:demo` exist, idempotent, run in CI on a fresh DB | read package scripts and CI | medium |
-| 16 | Demo data is curated and dates are relative to today | run `seed:demo`, inspect dates | low |
-| 17 | Test passwords and tokens are throwaway and absent from production config | grep seeds for passwords; compare with prod secrets store | high |
-| 18 | External state (queues, cache, storage) is isolated per test run | read setup; run two workers in parallel | medium |
-| 19 | Data policy states who may use production data, with what legal basis, and for how long | look for a policy document or ADR | high |
-| 20 | Flaky-test log shows no data-related causes (duplicate keys, ordering) | check CI history for repeated failures | medium |
-
-## Plan: what this department delivers
-- **foundation:** test data policy (synthetic by default, rules for production data); Faker module with seed; isolation strategy in the test bootstrap; guard against running on non-test databases; reserved e-mail domains; factories for the 3 to 5 core entities.
-- **mvp:** full factory set with validity tests; Brazilian helpers (CPF, CNPJ incl. alphanumeric, phone, CEP); edge-case catalog; `seed:dev` and `seed:demo` in CI; parallel-safe databases.
-- **growth:** anonymization pipeline with documented risk assessment (if a production-derived dataset is truly required); random-seed CI job; synthetic data generator for performance tests; periodic re-assessment.
-- **Decisions the user usually makes:** transaction rollback vs truncate as default (recommend rollback); whether any production-derived data is needed at all (recommend no, synthetic only); who owns the anonymization risk sign-off; demo data theme.
-- **Dependencies:** `modelar-banco` (schema, constraints used by factories), `lgpd`, `segredos-config` (LGPD basis, DPO review), `homologacao` (UAT accounts and data), CI/CD skills (seed and isolation in pipelines), `diretor` (profile).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - One giant `fixtures.sql` shared by all tests: replace with builders and per-test creation.
@@ -185,15 +157,4 @@ export function cpf(rand: () => number = Math.random): string {
 - `diretor`: receives the Review Report or Department Plan.
 
 ## Sources
-- [Martin Fowler, Object Mother](https://martinfowler.com/bliki/ObjectMother.html) — what an object mother is, its reuse benefit and the coupling cost.
-- [Test Data Builders (Murex Mikado kata reference)](https://murex.github.io/mikado-testbuilders-kata/docs/references/Test_Data_Builders.html) — builder with safe defaults, fluent overrides, `build()`.
-- [Faker (Python) docs](https://faker.readthedocs.io/en/master/) — `Faker.seed`, `seed_instance`, no cross-patch guarantee.
-- [Faker pt_BR locale](https://faker.readthedocs.io/en/master/locales/pt_BR.html) — `cpf`, `cnpj`, `cellphone_number`, `postcode`, `address`.
-- [faker-js: Randomizer](https://fakerjs.dev/guide/randomizer) — seeding several instances with a shared randomizer, call-order effect.
-- [faker-js: Localization](https://fakerjs.dev/guide/localization) — `fakerPT_BR`, locale fallback list.
-- [Django testing tools](https://docs.djangoproject.com/en/stable/topics/testing/tools/) — rollback per test vs flush for `TransactionTestCase`.
-- [Prisma: integration testing](https://www.prisma.io/docs/orm/prisma-client/testing/integration-testing) — disposable Docker Postgres, `migrate deploy`, seed and cleanup.
-- [RFC 2606](https://www.rfc-editor.org/rfc/rfc2606) — reserved example/test domains.
-- [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) — art. 5 (III, XI), 12 and 13 par. 4.
-- [ANPD, Estudo Preliminar: anonimização e pseudonimização](https://www.gov.br/anpd/pt-br/assuntos/regulacao/agenda-regulatoria-1/cp-estudo-preliminar_anonimizacao_e_pseudon.pdf/@@display-file/file) — techniques, re-identification risks, risk-based process.
-- [Receita Federal: first alphanumeric CNPJ](https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2026/julho/receita-federal-gera-o-primeiro-cnpj-em-formato-alfanumerico) — 31 July 2026 start, 14 characters, existing CNPJs unchanged.
+Listed in `references/fontes.md` (for maintainers).

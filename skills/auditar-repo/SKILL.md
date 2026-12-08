@@ -1,11 +1,11 @@
 ---
 name: auditar-repo
-description: "Read-only audit of a whole existing repository: bugs, security holes, what breaks with many users, risky code with no tests, slow paths, dead or duplicated code, and a debt ledger of shortcut/TODO comments. Ranks findings from most to least severe in plain language, then says which forja department skills to call next. Changes nothing. The argument is a path (default: the whole repo). Triggers: auditar repo, auditar o código, revisar o repositório inteiro, o que tem de errado, dívida técnica, o que posso apagar, herdei esse código, audit this codebase, review the whole repo, tech debt, what can I delete, inherited codebase. Not for: one change or PR (revisar), refactoring (desembaracar), a security-only deep audit (seguranca)."
+description: "Whole-repository audit: structure, debt, risks and a prioritized report. Triggers: auditar o repositório, saúde do código, dívida técnica, repo audit. Not for: one change (revisar)."
 license: MIT
 metadata:
   department: qualidade
   argument-hint: "[path | review | plan]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Repository Audit
@@ -113,34 +113,8 @@ This department answers "what state is this codebase really in?" The outcome it 
 | outdated or vulnerable dependencies | `atualizar-dependencias` | audit-command findings |
 | backups | `backup-recuperacao` | no backup evidence |
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | The project installs and runs from the README steps | Follow the README on a clean clone | high |
-| 2 | Build, type check and lint pass | Run the project's commands | medium |
-| 3 | A test suite exists and passes | Run it; count tests per area | high |
-| 4 | No secrets in the tree or the history | Secret scan on the tree and `git log -p` samples | critical |
-| 5 | Every route has authentication and an authorisation decision | List routes, read middleware | critical |
-| 6 | Queries on tenant-owned data filter by tenant | Grep data access layer | critical |
-| 7 | No string-built SQL or unescaped HTML from user input | Grep raw queries and `dangerouslySetInnerHTML` | high |
-| 8 | Dependency audit has no high or critical findings | `npm audit --omit=dev` or equivalent | high |
-| 9 | Writes that must be atomic use transactions | Read the multi-step write paths | high |
-| 10 | List endpoints paginate and queries on filters have indexes | Read handlers and schema | medium |
-| 11 | No N+1 patterns in hot paths | Read loops that call the database | medium |
-| 12 | Money, scheduling and permission logic has tests | Match modules to tests | high |
-| 13 | CI runs on every push | Read workflow files | medium |
-| 14 | Dead code and unused dependencies are known | Check imports, unused exports, `depcheck`-style tools | low |
-| 15 | No file mixes unrelated concerns past about 500 lines | Largest-files list | low |
-| 16 | The debt ledger has triggers for each marker | Ledger count | low |
-| 17 | Logs and errors are structured and free of personal data | Read logging calls | high |
-| 18 | Backups and a restore path are evidenced | Look for scripts, provider config, docs | high |
-
-## Plan: what this department delivers
-- **foundation:** the repository stays auditable from day one: README with run steps, `.env.example`, CI with type check, lint and tests, a rule for shortcut comments (`shortcut: <ceiling>, <trigger>`), boundary lint rules, a `docs/` with ADRs.
-- **mvp:** a baseline audit before the first real user, with all critical and high findings closed or accepted in writing.
-- **growth:** a repeat audit each quarter or before major launches; the debt ledger reviewed monthly; dependency audit in CI.
-
-Decisions the user usually has to make: how deep to go (whole repository versus the money and patient-data paths), whether to keep a saved report in the repo, and whether to refactor, untangle or rebuild (recommend untangle with `desembaracar` unless the stack itself is unfit). Depends on every other department for the fixes it routes.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - A generic list of best practices with no file and line; every finding needs evidence.
@@ -157,8 +131,4 @@ Decisions the user usually has to make: how deep to go (whole repository versus 
 - From `especificar`, `planejar`: nothing; this skill starts from the code as it is.
 
 ## Sources
-- [ponytail-audit and ponytail-debt](https://github.com/DietrichGebert/ponytail) (MIT; local clone repos/DietrichGebert_ponytail/skills) — importance order, "no case, no finding", report shape, debt ledger with trigger tags; paraphrased.
-- [Mrsavage92/codebase-untangler: audit template](https://github.com/Mrsavage92/codebase-untangler) (MIT; local clone) — entry-point table, module map, hotspots, duplication, dead code, dependency issues, risk register.
-- [mattpocock/skills: improve-codebase-architecture](https://github.com/mattpocock/skills) (MIT; local clone) — deep-module vocabulary, deletion test, weighting recently changed areas.
-- [ECC: agents/refactor-cleaner.md](https://github.com/affaan-m/ECC) (MIT; local clone repos/affaan-m_ECC/agents) — dead-code and duplicate cleanup candidates (read as idea).
-- [npm audit documentation](https://docs.npmjs.com/cli/commands/npm-audit) — dependency vulnerability check (page not fetched in this session; open question: confirm `--omit=dev` flag against the docs).
+Listed in `references/fontes.md` (for maintainers).

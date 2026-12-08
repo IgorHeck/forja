@@ -2,9 +2,9 @@
 
 > [🇧🇷 Português](catalogo.md) · 🇺🇸 English · [← README](../README.en.md)
 
-Everything forja has, grouped by area. ✨ = new in 0.2.0. Call any skill with `/forja:<name>` or let the `diretor` choose. The source of truth for when each department applies and which model it uses is `skills/diretor/references/registry.md`; the validator makes sure this catalog names every piece.
+Everything forja has, grouped by area. ✨ = new in 0.2.0. 🆕 = new in 0.3.0. 🔒 = command-only: its description takes no context; call it with `/forja:<name>` (the director also uses them when a route needs one). Call any skill with `/forja:<name>` or let the `diretor` choose. The source of truth for when each department applies and which model it uses is `skills/diretor/references/registry.md`; the validator makes sure this catalog names every piece.
 
-## Skills (97)
+## Skills (98)
 
 ### Coordination
 | Skill | Does |
@@ -28,10 +28,10 @@ Everything forja has, grouped by area. ✨ = new in 0.2.0. Call any skill with `
 ### Product
 | Skill | Does |
 | --- | --- |
-| `pesquisar-mercado` | competitors, pricing, positioning |
+| `pesquisar-mercado` 🔒 | competitors, pricing, positioning |
 | `definir-mvp` | first-version scope and what stays out |
 | `priorizar` | backlog order with explicit criteria |
-| `estimar` | estimates with ranges and assumptions |
+| `estimar` 🔒 | estimates with ranges and assumptions |
 | `jornadas-usuario` | personas, journeys and screen flows |
 
 ### Architecture and data
@@ -124,22 +124,22 @@ Everything forja has, grouped by area. ✨ = new in 0.2.0. Call any skill with `
 | `nota-fiscal` | NFS-e and fiscal invoicing |
 | `whatsapp` | WhatsApp Business: templates, consent, reminders |
 | `migracao-dados` | importing data from legacy systems (onboarding) |
-| `pagamentos-polar` | selling abroad through Polar (merchant of record) |
+| `pagamentos-polar` 🔒 | selling abroad through Polar (merchant of record) |
 
 ### Growth
 | Skill | Does |
 | --- | --- |
 | `analytics-produto` | events, funnel, usage metrics |
 | `feature-flags` | gradual rollout, kill switch |
-| `feedback-clientes` | collecting and organising feedback |
-| `notas-cliente` | "what's new" for users |
+| `feedback-clientes` 🔒 | collecting and organising feedback |
+| `notas-cliente` 🔒 | "what's new" for users |
 
 ### Process and memory
 | Skill | Does |
 | --- | --- |
 | `documentar` | system manual: arc42, ADRs, API, runbooks, guides |
 | `progresso-marcos` | milestones, status and next steps |
-| `retrospectiva` | what worked and what did not |
+| `retrospectiva` 🔒 | what worked and what did not |
 | `aprender` | record a solved problem for later search |
 | `resolver-feedback-pr` | handle PR review comments |
 | `sessao` | save and resume sessions, when to compact |
@@ -149,21 +149,24 @@ Everything forja has, grouped by area. ✨ = new in 0.2.0. Call any skill with `
 | `interrogar` | sharpen a vague idea with questions |
 | `decidir` | decisions with options, criteria and an ADR |
 | `virar-issues` | turn a plan into issues |
-| `regras` ✨ | install, update and remove the per-language coding rules |
-| `modelos` | which model for which task |
-| `escrever-skill` | create new skills to the standard |
-| `criar-mcp` | build MCP servers |
+| `regras` ✨ 🔒 | install, update and remove the per-language coding rules |
+| `nivel` 🆕 🔒 | shows and sets the token spending level (baixo, medio, alto) for the project, personally or for the session |
+| `modelos` 🔒 | which model for which task |
+| `escrever-skill` 🔒 | create new skills to the standard |
+| `criar-mcp` 🔒 | build MCP servers |
 
 ### Optional
 | Skill | Does |
 | --- | --- |
 | `ia-no-produto` | LLM features: RAG, evaluation, cost, privacy |
-| `logo` | logo design with scripts and a library |
-| `video-lancamento` | short launch video from the code |
-| `engenharia-reversa` | analyse binaries and apps without source |
-| `saas-boilerplate` | structure and checklist for a starter SaaS |
+| `logo` 🔒 | logo design with scripts and a library |
+| `video-lancamento` 🔒 | short launch video from the code |
+| `engenharia-reversa` 🔒 | analyse binaries and apps without source |
+| `saas-boilerplate` 🔒 | structure and checklist for a starter SaaS |
 
 ## Agents (26)
+
+Every agent fixes `model`, `effort` and `maxTurns` in its front matter. Haiku for reading and running scripts, Sonnet for code and review, Opus only for expensive decisions ([custos.en.md](custos.en.md)).
 
 | Agent | Model | Role | Writes? |
 | --- | --- | --- | --- |
@@ -184,7 +187,7 @@ Everything forja has, grouped by area. ✨ = new in 0.2.0. Call any skill with `
 | `analista-testes` ✨ | Sonnet | do the PR's tests prove the change? | no |
 | `cacador-falhas-silenciosas` ✨ | Sonnet | swallowed errors, lying fallbacks | no |
 | `cacador-falhas` | Sonnet | root cause of stubborn bugs | no |
-| `verificador` | Sonnet | runs the real commands before "done" | no |
+| `verificador` | Haiku | runs the real commands before "done" | no |
 | `testador` | Sonnet | writes failing tests first | tests only |
 | `executor-e2e` ✨ | Sonnet | runs and writes Playwright/Cypress journeys, classifies failures | e2e only |
 | `resolvedor-build` ✨ | Sonnet | red build → green with a minimal diff | minimal fixes |
@@ -214,16 +217,17 @@ Installed with `/forja:regras instalar`. Portuguese text in `pt-br/regras/`. Det
 | `sql` | `*.sql`, migrations, schemas | coding-style, security |
 | `web` | HTML, CSS, components | coding-style, accessibility, performance |
 
-## Hooks (9)
+## Hooks (10)
 
 Details in [hooks.en.md](hooks.en.md).
 
 | Hook | Event | Minimum profile | Effect |
 | --- | --- | --- | --- |
-| `session-start` ✨ | SessionStart | minimal | note: active changes, saved session, stack, missing rules |
+| `session-start` ✨ | SessionStart | minimal | note: spending level, active changes, saved session, missing rules |
 | `router` | UserPromptSubmit | minimal | makes the diretor start by itself |
 | `bash-guard` ✨ | PreToolUse (Bash) | minimal | destructive commands ask; commit with a secret is denied; commit warnings |
 | `edit-guard` ✨ | PreToolUse (Edit/Write) | minimal | denies secrets; asks before `.env` and lint configs |
+| `output-trim` 🆕 | PreToolUse (Bash) | standard | tests and builds return only the last 40/80/200 lines (by level), with the real exit code |
 | `git-guard` | PreToolUse (Bash) | strict (or `FORJA_GIT_GUARD=on`) | asks before rewriting history |
 | `post-edit` ✨ | PostToolUse (Edit/Write) | standard | flags debug code; optional formatter and `tsc` |
 | `suggest-compact` ✨ | PostToolUse | standard | reminds to compact at the next boundary |
@@ -237,8 +241,16 @@ Details in [hooks.en.md](hooks.en.md).
 | `scripts/forja-check.mjs` | per-module verification loop: build, types, lint, tests, secrets, debug, diff | `verificar`, `verificador` agent |
 | `scripts/forja-regras.mjs` | detect, list, install, update, remove and status of rules | `regras`, `session-start` hook |
 | `scripts/forja-status.mjs` | progress table of changes | `mudanca status` |
-| `scripts/forja-doctor.mjs` | diagnosis of the setup and the project | `ajuda`, `regras` |
+| `scripts/forja-doctor.mjs` | diagnosis of the setup and the project (level, rules, Explore); `--instalar-explore` installs the Haiku Explore | `ajuda`, `regras` |
+| `scripts/forja-nivel.mjs` 🆕 | shows and writes the spending level (project, personal, session) | `nivel`, hooks |
+| `scripts/forja-custo.mjs` 🆕 | estimates forja's fixed context cost and the heaviest pieces | `nivel`, you |
 | `scripts/ci/validate.mjs` | validates the forja repository | CI, `escrever-skill` |
+
+## Templates 🆕
+
+| File | For |
+| --- | --- |
+| `templates/agents/Explore.md` | Haiku Explore agent, installed into `~/.claude/agents/` by `forja-doctor --instalar-explore` |
 
 ## Schemas ✨
 

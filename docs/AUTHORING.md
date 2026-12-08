@@ -32,8 +32,9 @@ Only these keys, because skills are also used in the Claude app, which rejects o
 ```yaml
 ---
 name: <name>
-description: "<what it does + when to use it, in English, then Triggers: with Portuguese and English phrases the user would say. 80–1024 characters; quote it when it contains a colon.>"
+description: "<what it does + when, in English, then Triggers: 4–6 phrases in PT/EN; ≤ 300 characters; add Command-only. when disable-model-invocation is true>"
 license: MIT
+disable-model-invocation: true   # only for rarely used skills: the description leaves the context
 metadata:
   department: <one of the departments below>
   role: tool            # only for tools; departments omit it
@@ -44,7 +45,10 @@ metadata:
 
 Departments: `produto`, `arquitetura-dados`, `backend-integracoes`, `frontend-design`, `stacks`, `qualidade`, `seguranca-conformidade`, `infra-operacao`, `brasil`, `crescimento-producao`, `processo`, `opcionais`.
 
-The description decides when Claude loads the skill. Make it specific: name the situations, the artifacts and the words people use. Add "Not for: ..." when a neighbouring skill could be confused with it.
+The description decides when Claude loads the skill **and is paid on every message**. Keep it ≤ 300 characters: what it does, when, 4–6 trigger phrases, and "Not for: ..." only when a neighbour is easily confused. Skills used only on explicit request get `disable-model-invocation: true` and "Command-only." in the description (the director reads their SKILL.md directly when a route needs them).
+
+### Token budget
+The body of a used skill stays in the session, so keep SKILL.md to what build work needs. Put the **Review checklist** and **Plan** sections in `references/revisao-e-plano.md` and the **Sources** list in `references/fontes.md`, leaving a one-line pointer. The validator enforces the budgets in `docs/custos.en.md` (description ≤ 320, body ≤ 24,000 characters, visible descriptions ≤ 18,000 in total).
 
 ### Body structure (in this order)
 
@@ -101,7 +105,8 @@ Tools (`role: tool`) may drop Modes, Review checklist and Plan, but keep When to
 
 ## Agents (`agents/<name>.md`)
 
-- Front matter (schema: `schemas/agent.schema.json`): `name`, `description` (when to use it, proactively or not, and whether it edits), `tools` (comma-separated: `Read, Grep, Glob, Bash, Write, Edit`...), `model` (`haiku` for checklists and exploration, `sonnet` for coding and reviews, `opus` for architecture, security and consolidation), optional `effort`.
+- Front matter (schema: `schemas/agent.schema.json`): `name`, `description` (one sentence, ≤ 260 characters: when to use it and whether it edits), `tools`, `model` (`haiku` for reading, docs and running scripts; `sonnet` for coding and reviews; `opus` only for architecture, security and consolidation), `effort` (`low` for Haiku work, `medium` by default, `high` only for Opus) and `maxTurns` (a cap on steps). Optional `omitClaudeMd: true` when the project CLAUDE.md is irrelevant.
+- Add the file to the `agents` list in `.claude-plugin/plugin.json`.
 - Body: role in one line, the process as numbered steps, what it must never do, and the output format (in Portuguese for the user). Reference the skill it follows with "the `<skill>` skill" so the validator can check it.
 - Read-only agents get no `Write`/`Edit`. Agents that write say exactly which files they may touch.
 - Add it to the agents table in the registry and in both catalogs.

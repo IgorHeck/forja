@@ -1,12 +1,13 @@
 ---
 name: video-lancamento
-description: "Makes a short 15-25 second launch video (landscape, vertical or square, 30 fps) from a project's own code, with music and a ready-to-post caption. Reads the code, answers a planning rubric, writes a storyboard (hook, reveal, 2-3 highlights, outro), builds the video with Hyperframes or plain ffmpeg plus a headless browser, checks it, renders brag.mp4, a poster frame and share-copy.txt. Tones: polished, chaotic, deadpan, cinematic, app-store, yc-parody, default. Narration only with the explicit --voz flag. Argument: [--tom <preset or free text>] [--formato horizontal|vertical|quadrado] [--duracao s] [--sem-musica] [--voz]. Triggers: \"vídeo de lançamento\", \"vídeo para divulgar\", \"mostrar o que construí\", \"make a launch video\", \"brag about this\", \"promo video from the code\". Not for: logo or brand (logo), release notes text (notas-cliente)."
+description: "Short launch video generated from the code. Command-only. Triggers: /forja:video-lancamento, vídeo de lançamento."
 license: MIT
+disable-model-invocation: true
 metadata:
   role: tool
   department: opcionais
   argument-hint: "[--tom <preset>] [--formato horizontal|vertical|quadrado] [--duracao s] [--sem-musica] [--voz]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Launch video from the code
@@ -89,8 +90,4 @@ Planning rubric (answer all before planning): What is it, in one sentence? Who i
 - `seo`: the poster frame and caption double as social-preview material.
 
 ## Sources
-- [latent-spaces/brag (MIT)](https://github.com/latent-spaces/brag) — the `brag` and `brag-slim` skills read in full: creative laws, tones, option table, rubric, delivery steps, voice opt-in rule, vertical safe zone.
-- [brag music licence note](https://github.com/latent-spaces/brag/blob/main/skills/brag/assets/music/README.md) — bundled music is CC BY 4.0 and separate from the MIT code.
-- [HyperFrames (HeyGen, Apache-2.0)](https://github.com/heygen-com/hyperframes) — requirements (Node 22.19+, FFmpeg) and `init`, `preview`, `render` commands.
-- [brag docs: other agents](https://github.com/latent-spaces/brag/blob/main/docs/other-agents.md) — how the skills are installed outside Claude Code.
-- Open question: `npx hyperframes check` and `npx hyperframes tts` are used by the brag skill but the Hyperframes README did not document them; confirm with `--help`.
+Listed in `references/fontes.md` (for maintainers).

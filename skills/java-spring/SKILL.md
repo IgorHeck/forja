@@ -1,11 +1,11 @@
 ---
 name: java-spring
-description: "Java and Kotlin backends with Spring Boot (also Quarkus and plain Jakarta EE): project structure by feature, layers, constructor injection, @ConfigurationProperties, JPA/Hibernate without N+1, MyBatis, Flyway/Liquibase migrations, Problem Details errors, Spring Security per tenant, resilient HTTP clients, scheduled jobs, observability with Actuator/Micrometer, and the test pyramid (JUnit 5, Mockito, @WebMvcTest, @DataJpaTest, Testcontainers, JaCoCo). Builds, reviews and plans Java services. Triggers: java, spring, spring boot, quarkus, jpa, hibernate, mybatis, maven, gradle, kotlin spring, controller, service, repository, flyway, liquibase, jacoco, testcontainers java, sistema legado java, Betha. Not for: database schema design (modelar-banco), build errors only (corrigir-build), front-end (angular, react-boas-praticas)."
+description: "Java/Kotlin backends with Spring Boot or Quarkus: layers, JPA/MyBatis without N+1, Flyway, Problem Details, security per tenant, JUnit 5 + Testcontainers + JaCoCo. Triggers: java, spring, spring boot, quarkus, jpa, hibernate, mybatis, maven, gradle."
 license: MIT
 metadata:
   department: stacks
   argument-hint: "[review|plan] <what to build, or path to review>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Java and Spring Boot
@@ -77,30 +77,8 @@ This department owns how Java (and Kotlin) services are built in forja projects.
 ### Quarkus specifics
 22. `@ApplicationScoped` beans, constructor or `@Inject` injection, Panache repository or active record (one style per bounded context), `@Transactional` on mutating calls, `@Blocking` for blocking work on reactive endpoints, Dev Services + `@QuarkusTest` for integration tests.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | No string-built SQL/JPQL or MyBatis `${}` with input | grep `createQuery\(.*\+`, `\$\{` in mappers | critical |
-| 2 | Ownership/tenant checked in services that load by id | read services of sensitive entities | critical |
-| 3 | `@Valid` on request bodies; entities not returned by controllers | grep `@RequestBody` without `@Valid`; controller return types | high |
-| 4 | `open-in-view=false`, no EAGER collections | `application*.yml`, grep `FetchType.EAGER` | high |
-| 5 | Lists paginated | repository methods returning `List<` on growing tables | high |
-| 6 | Central exception handler with Problem Details | grep `@RestControllerAdvice` | medium |
-| 7 | Constructor injection only | grep `@Autowired` on fields | medium |
-| 8 | Timeouts on outbound HTTP clients | client configuration beans | high |
-| 9 | Migrations via Flyway/Liquibase, `ddl-auto` not `update` in prod | config + migration folder | high |
-| 10 | Secrets not in `application*.yml` | grep passwords/keys | critical |
-| 11 | Tests use slices and Testcontainers for SQL | `src/test` annotations | medium |
-| 12 | JaCoCo (or equivalent) gate in the build | `pom.xml`/`build.gradle` | medium |
-| 13 | Scheduled jobs idempotent and locked | `@Scheduled` methods | high |
-| 14 | Actuator endpoints restricted | management config | high |
-
-## Plan: what this department delivers
-- **Foundation:** Java LTS + Spring Boot version, project skeleton by feature, error handling, security chain, config/profiles, Flyway, Testcontainers base test, CI with `verify` and coverage, Dockerfile (with `containers-ambientes`).
-- **MVP:** the first features end to end with tests; pagination and search conventions; observability basics.
-- **Growth:** performance baselines (`performance`), async jobs, resilience patterns, modularization (Spring Modulith or modules) when the codebase grows.
-- **Decisions for the user:** Spring Boot vs Quarkus, JPA vs MyBatis/jOOQ, Lombok or not, Maven vs Gradle, Java version.
-- **Depends on:** `modelar-banco`, `api-design`, `auth`, `seguranca`, `observabilidade`, `containers-ambientes`.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Anemic copy-paste layers where every class forwards to the next — keep layers only where they add a rule or a boundary.
@@ -118,11 +96,4 @@ This department owns how Java (and Kotlin) services are built in forja projects.
 - `angular` — the front-end that usually pairs with these services.
 
 ## Sources
-- [Spring Boot reference documentation](https://docs.spring.io/spring-boot/reference/) — configuration properties, testing slices, Actuator, virtual threads, `@ServiceConnection`.
-- [Spring Data JPA reference](https://docs.spring.io/spring-data/jpa/reference/) — projections, entity graphs, pagination, modifying queries.
-- [Spring Security reference](https://docs.spring.io/spring-security/reference/) — `SecurityFilterChain`, method security, resource server, password encoding.
-- [Spring Framework: Problem Details (ProblemDetail)](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html) and [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) — error responses.
-- [Testcontainers for Java](https://java.testcontainers.org/) — real databases in tests.
-- [Quarkus guides](https://quarkus.io/guides/) — CDI scopes, Panache, Dev Services, reactive and blocking.
-- [Hibernate ORM user guide](https://docs.jboss.org/hibernate/orm/current/userguide/html_single/Hibernate_User_Guide.html) — fetching strategies and N+1.
-- [ECC: springboot-patterns, springboot-security, springboot-tdd, springboot-verification, jpa-patterns, java-coding-standards, mybatis-patterns, quarkus-*](https://github.com/affaan-m/ECC) (MIT) — checklists and review priorities; paraphrased and merged.
+Listed in `references/fontes.md` (for maintainers).

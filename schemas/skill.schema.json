@@ -2,29 +2,85 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/IgorHeck/forja/schemas/skill.schema.json",
   "title": "forja skill front matter (skills/<name>/SKILL.md)",
-  "description": "Only keys accepted by Claude Code, claude.ai and the Skills API. forja data lives under metadata.",
+  "description": "Keys accepted by Claude Code. disable-model-invocation is Claude Code-only (removes the description from context until the skill is called with /forja:<name>); forja targets Claude Code first.",
   "type": "object",
-  "required": ["name", "description", "license", "metadata"],
+  "required": [
+    "name",
+    "description",
+    "license",
+    "metadata"
+  ],
   "additionalProperties": false,
   "properties": {
-    "name": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 64 },
-    "description": { "type": "string", "minLength": 80, "maxLength": 1024 },
-    "license": { "type": "string", "enum": ["MIT", "Apache-2.0"] },
-    "compatibility": { "type": "string" },
-    "allowed-tools": { "type": ["string", "array"] },
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 64
+    },
+    "description": {
+      "type": "string",
+      "minLength": 60,
+      "maxLength": 320
+    },
+    "license": {
+      "type": "string",
+      "enum": [
+        "MIT",
+        "Apache-2.0"
+      ]
+    },
+    "compatibility": {
+      "type": "string"
+    },
+    "allowed-tools": {
+      "type": [
+        "string",
+        "array"
+      ]
+    },
     "metadata": {
       "type": "object",
-      "required": ["department", "forja-version"],
+      "required": [
+        "department",
+        "forja-version"
+      ],
       "additionalProperties": false,
       "properties": {
         "department": {
           "type": "string",
-          "enum": ["produto", "arquitetura-dados", "backend-integracoes", "frontend-design", "stacks", "qualidade", "seguranca-conformidade", "infra-operacao", "brasil", "crescimento-producao", "processo", "opcionais"]
+          "enum": [
+            "produto",
+            "arquitetura-dados",
+            "backend-integracoes",
+            "frontend-design",
+            "stacks",
+            "qualidade",
+            "seguranca-conformidade",
+            "infra-operacao",
+            "brasil",
+            "crescimento-producao",
+            "processo",
+            "opcionais"
+          ]
         },
-        "role": { "type": "string", "enum": ["department", "tool"] },
-        "argument-hint": { "type": "string" },
-        "forja-version": { "type": "string", "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$" }
+        "role": {
+          "type": "string",
+          "enum": [
+            "department",
+            "tool"
+          ]
+        },
+        "argument-hint": {
+          "type": "string"
+        },
+        "forja-version": {
+          "type": "string",
+          "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$"
+        }
       }
+    },
+    "disable-model-invocation": {
+      "type": "boolean"
     }
   }
 }

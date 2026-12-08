@@ -1,12 +1,12 @@
 ---
 name: desembaracar
-description: "Safely refactors a messy, AI-generated or vibe-coded repository across several sessions in six gated phases (triage, audit, safety net, refactor, hardening, handover) without breaking what works. Never rewrites from scratch. Needs a clean git tree, a refactor/ branch, a baseline tag and the user's confirmation; commits stay under 500 changed lines; tests are green before and after each change; state lives in .untangler/. The argument is optional (a path or focus area). Triggers: desembaracar, bagunça, código bagunçado, vibe coded, código gerado por IA, refatorar sem quebrar, medo de mexer, devo reescrever do zero, untangle, messy codebase, tangled code, clean up my project, refactor safely. Not for: one-off bug (diagnosticar), reviewing a PR (revisar), read-only report on the repo (auditar-repo)."
+description: "Safe refactoring of tangled code: characterization tests, small steps, behaviour unchanged. Triggers: refatorar, código bagunçado, desembaraçar, refactor."
 license: MIT
 metadata:
   role: tool
   department: qualidade
   argument-hint: "[optional: path or focus area]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Untangle a Messy Codebase
@@ -87,7 +87,4 @@ Start every session by reading `.untangler/state.json` and `.untangler/STATE.md`
 - To `performance`, `seguranca`: items found but out of scope; they become their own work.
 
 ## Sources
-- [Mrsavage92/codebase-untangler](https://github.com/Mrsavage92/codebase-untangler) (MIT; local clone repos/Mrsavage92_codebase-untangler) — the six-phase state machine, gates, override phrase, refactor ritual, audit template and patterns (strangler fig, introduce seam); adapted and paraphrased, override phrase translated.
-- [Superpowers: executing-plans and finishing-a-development-branch](https://github.com/obra/superpowers) (MIT; local clone) — verify-before-continue and branch finishing.
-- [Strangler Fig pattern (Martin Fowler)](https://martinfowler.com/bliki/StranglerFigApplication.html) — incremental replacement (page not fetched in this session; open question: confirm wording).
-- [Martin Fowler: Test Pyramid](https://martinfowler.com/bliki/TestPyramid.html) — prefer many fast low-level tests, fewer broad ones; applied to the safety-net hierarchy.
+Listed in `references/fontes.md` (for maintainers).

@@ -2,44 +2,20 @@
 
 > [🇧🇷 Português (main)](README.md) · 🇺🇸 English
 
-A Claude Code plugin for building systems end to end. Skills work as **departments of a company**, coordinated by the `diretor` skill; **agents** do focused work (per-language reviewers, verifier, test writer); **hooks** guard and inform automatically; per-language **rules** tell Claude your project's coding standards; and dependency-free **scripts** do the parts that must be deterministic (verification loop, rules installer, diagnostics).
+A Claude Code plugin for building systems end to end **with low token cost**. You make the request; the **director** works out what it is, picks the skills (departments of a "company"), calls specialist agents with the right model for each job and stops when it needs your approval. Hooks guard and inform automatically, per-language rules keep the code standard and scripts do what must be exact.
 
-Every request becomes a documented **change** in a folder, planned with the departments, applied task by task, reviewed, verified with real commands and finally pushed into the right documentation.
-
-| | Count | Where |
+| | Count | Folder |
 | --- | --- | --- |
-| Skills (departments and tools) | 97 | [`skills/`](skills/) — Portuguese reading copies in [`pt-br/`](pt-br/) |
-| Agents | 26 | [`agents/`](agents/) |
-| Rule sets (languages) | 13 | [`rules/`](rules/) — Portuguese in [`pt-br/regras/`](pt-br/regras/) |
-| Hooks | 9 | [`hooks/`](hooks/) |
-| Scripts | 4 + validator | [`scripts/`](scripts/) |
+| Skills (departments and tools) | 98 (15 command-only) | [`skills/`](skills/) |
+| Agents (Haiku, Sonnet, Opus) | 26 | [`agents/`](agents/) |
+| Per-language rule sets | 13 | [`rules/`](rules/) |
+| Hooks | 10 | [`hooks/`](hooks/) |
+| Scripts (no dependencies) | 6 + validator | [`scripts/`](scripts/) |
 | JSON schemas | 6 | [`schemas/`](schemas/) |
 
-Stacks with their own department, rules and reviewer: **Java/Kotlin (Spring Boot, Quarkus, JPA, MyBatis)**, **Angular**, **TypeScript/JavaScript (Node, NestJS, Express)**, **React/Next.js**, **Python (FastAPI, Django)**, **Go**, **C#/.NET**; rules also for **Vue**, **PHP**, **SQL/migrations** and **web (HTML, CSS, accessibility)**.
+Stacks with their own department, rules and reviewer: **Java/Kotlin (Spring Boot, Quarkus, JPA, MyBatis)**, **Angular**, **TypeScript/JavaScript (Node, NestJS)**, **React/Next.js**, **Python**, **Go**, **C#/.NET**; rules also for Vue, PHP, SQL and web.
 
-## How the pieces fit
-
-```mermaid
-flowchart LR
-    U([Your request]) --> R{{forja-router hook}}
-    R --> D[diretor<br/>triage]
-    D --> S[Skills<br/>departments and tools]
-    S --> A[Agents<br/>reviewers, verifier, tester...]
-    S --> SC[Scripts<br/>forja-check, forja-regras...]
-    RG[(Installed rules<br/>.claude/rules/forja)] -. standards .-> S
-    RG -. standards .-> A
-    H{{Safety and quality hooks}} -. guard .-> T[Claude's tools<br/>Bash, Edit, Write]
-    S --> T
-    A --> T
-```
-
-- **Skills** say *how* to do each kind of work (model a database, review, test, release...).
-- **Rules** say *which standard* to follow while doing it (Java style, Angular testing, SQL security...). They load by themselves: common ones always, language ones only when Claude touches that kind of file.
-- **Agents** do focused work in a separate context and return a report.
-- **Hooks** run on Claude Code events: they block secrets, ask before destructive commands, warn about leftover `console.log`, save state before compaction.
-- **Scripts** are what must not depend on interpretation: running build/tests/lint, installing rules, measuring progress.
-
-Details and more diagrams in [docs/arquitetura.en.md](docs/arquitetura.en.md).
+---
 
 ## Quick start
 
@@ -48,89 +24,194 @@ Details and more diagrams in [docs/arquitetura.en.md](docs/arquitetura.en.md).
 /plugin install forja@forja
 ```
 
-Then, inside your project:
+Inside your project, once:
 
 ```text
-/forja:regras instalar          # detects the stack and installs the coding rules (asks first)
+/forja:regras instalar      detects the stack and installs the coding rules (asks first)
+/forja:nivel medio          sets how much forja may spend in this project (baixo | medio | alto)
+```
+
+Then just ask:
+
+```text
 forja adiciona confirmação de consulta por WhatsApp
 ```
 
-- **Start any request with `forja`** and the director classifies it, picks the skills and runs them.
-- **Or just ask normally**: the `forja-router` hook tells Claude to go through the director.
-- `/forja:ajuda` shows the right command for your situation; `node <plugin>/scripts/forja-doctor.mjs` checks the setup.
+---
 
-Full walkthrough, Java + Angular examples and troubleshooting: [docs/guia.en.md](docs/guia.en.md).
+## The director: the front door
 
-## The life of a change
+You do not need to memorise 98 skills. Start any request with **`forja`** (or just ask; the `forja-router` hook calls the director) and it:
+
+1. **classifies** the request: question, trivial edit, bug, small change, feature, high risk, whole-system review, new system, docs, deploy or continue;
+2. **sizes it to the spending level** (how many departments and agents, on which model);
+3. **shows a triage line before doing anything**:
+
+```text
+forja ▸ tipo M · nível medio · rigor padrão · especificar → impacto (modelar-banco, seguranca) → planejar · ~2 agentes Sonnet · paro depois do plano.
+Para mudar: "forja alto: ...", "leve", "sem forja".
+```
+
+4. runs the skills in the right order and **stops after the plan** until you say "aplica".
 
 ```mermaid
 flowchart LR
-    E[explorar<br/>optional] --> P[propor]
-    P --> SP[especificar<br/>proposal + delta specs]
-    SP --> I[impacto<br/>departments consulted]
-    I --> PL[planejar<br/>design + tasks]
-    PL --> STOP{{you approve}}
-    STOP --> AP[aplicar<br/>tdd per task]
-    AP --> RV[revisar<br/>per-stack reviewers]
-    RV --> V[verificar<br/>forja-check]
-    V --> AR[arquivar<br/>specs + docs]
+    U([your request]) --> R{{forja-router hook<br/>+ spending level}}
+    R --> D[diretor<br/>triage]
+    D -->|question / trivial| X[answers or does it directly]
+    D -->|bug| DG[diagnosticar]
+    D -->|change| P[propor → aplicar → revisar → verificar → arquivar]
+    D -->|whole system| RV[revisar / montar]
+    P --> A[agents<br/>Haiku · Sonnet · Opus]
+    P --> S[scripts<br/>forja-check...]
 ```
 
-In the user's project forja creates:
+| Director command | For |
+| --- | --- |
+| `forja <request>` | any request (automatic triage) |
+| `forja continua` | continue the plan or change in flight |
+| `/forja:diretor revisar` | review the whole system, department by department |
+| `/forja:diretor montar <description>` | plan a new system by phases |
+| `/forja:diretor encaminhar <request>` | just find which skill solves it |
+| `/forja:diretor equipe` | see the departments |
+
+---
+
+## Spending level: low, medium or high
+
+forja treats token cost as a priority. You choose the level **once per project**; it is saved in `forja/config.yaml` and announced in every new conversation by the `session-start` hook.
+
+| | 🟢 baixo | 🟡 medio (default) | 🔴 alto |
+| --- | --- | --- | --- |
+| Departments consulted on a feature | 0–1 | up to 3 | up to 6 |
+| Agents without asking | 1 | 3 | 6 |
+| Review | 1 general reviewer | 1 stack reviewer (several in sensitive areas) | stack reviewers in parallel |
+| Opus | only if you accept | high risk only | expensive decisions |
+| Test/build logs | last 40 lines | 80 | 200 |
+| Answers | telegraphic | direct | complete |
 
 ```text
-forja/
-  config.yaml                 context, per-artifact rules, rigor signals
-  specs/<capability>/spec.md  the current behaviour of the system
-  changes/<change>/           one folder per change in flight
-  changes/arquivo/            finished changes, with history
-docs/                         the system manual (arc42, decisions, API, runbooks, guides)
-.claude/rules/forja/          the installed coding rules (commit them)
-.forja/                       session notes and compaction snapshots (git-ignored)
+/forja:nivel                    shows the level and its source
+/forja:nivel baixo              project (committed)
+/forja:nivel alto --pessoal     just you, in this project
+/forja:nivel alto --sessao      this conversation only
+forja alto: revisa a migração   this task only  ("capricha" and "faz no barato" work too)
 ```
 
-**Rigor** is progressive: `leve` (proposal and tasks), `padrao` (everything, with the relevant departments) and `completo` (auth, money, health data, tenants, public API: every department and the mentor).
+**Safety floor:** at any level, auth, money, personal/health data, tenants and production migrations get a security review. At `baixo` forja warns and asks.
 
-## Hooks and profiles
+Cost and how to measure it: [docs/custos.en.md](docs/custos.en.md) and `node scripts/forja-custo.mjs`. forja's fixed cost is **~6k tokens per message** (it was ~26k in 0.2.0).
 
-| Profile (`FORJA_HOOK_PROFILE`) | What is on |
+---
+
+## Most used commands
+
+| Situation | Command |
 | --- | --- |
-| `minimal` | router, session-start note, blocking secrets and destructive commands |
-| `standard` (default) | + lint-config protection, leftover-debug warnings, commit checks, pre-compact snapshot, compact reminder, stop check |
-| `strict` | + warnings become confirmations, `git-guard` on, automatic formatter |
+| Not sure which skill | `/forja:ajuda` or `forja <request>` |
+| New request | `forja <request>` |
+| Changes in flight | `/forja:mudanca status` |
+| Review before the PR | `/forja:revisar` |
+| "Is it done?" | `/forja:verificar` (runs build, types, lint, tests, secrets) |
+| Build is broken | `/forja:corrigir-build` |
+| Strange bug | `/forja:diagnosticar` |
+| Coverage / weak tests | `/forja:cobertura-testes` |
+| Stop for today / resume | `/forja:sessao salvar` · `/forja:sessao retomar` |
+| Change the spending level | `/forja:nivel <baixo\|medio\|alto>` |
+| Install/update rules | `/forja:regras instalar` · `/forja:regras atualizar` |
+| Check the setup | `node <forja>/scripts/forja-doctor.mjs` |
 
-Turn one hook off: `FORJA_DISABLED_HOOKS=post-edit,suggest-compact`. All off: `FORJA_HOOKS=off`. Everything goes in the `env` block of `settings.json`. Details: [docs/hooks.en.md](docs/hooks.en.md).
+Full list: [docs/catalogo.en.md](docs/catalogo.en.md).
+
+---
+
+## The pieces and how they connect
+
+| Piece | What it is | When it comes in | Cost |
+| --- | --- | --- | --- |
+| [**Skills**](skills/) | "how to" manuals for each kind of work | when the request matches or you call `/forja:<name>` | short description always; body only when used; 🔒 15 command-only |
+| [**Agents**](agents/) | specialists working apart and returning a report | when a skill or the director delegates | each one's model (Haiku/Sonnet/Opus) |
+| [**Rules**](rules/) | per-language coding standards | always (`common`) or when touching that file type | ~2k fixed tokens |
+| [**Hooks**](hooks/) | automatic guards on events | by themselves | zero (outside the model) |
+| [**Scripts**](scripts/) | what must be exact: verify, install rules, level, cost | hooks, skills and you | zero |
+| [**Schemas**](schemas/) | required file formats | validator and editor | — |
+
+```mermaid
+flowchart TB
+    H{{hooks}} -->|level + triage| D[diretor]
+    D --> SK[skills]
+    SK --> AG[agents]
+    SK --> SC[scripts]
+    RG[(installed rules)] -. standards .-> SK & AG
+    H -. block secrets, trim logs .-> T[Claude's tools]
+```
+
+### The life of a change
+
+```text
+propor (especificar → impacto → planejar)  →  you approve  →  aplicar (tdd)  →  revisar  →  verificar  →  arquivar
+```
+
+Your project gets: `forja/config.yaml` (context, level), `forja/changes/<change>/` (proposal, specs, impact, tasks), `forja/specs/` (current behaviour), `.claude/rules/forja/` (rules) and `.forja/` (session notes, git-ignored).
+
+### Hooks
+
+| Hook | Does |
+| --- | --- |
+| `session-start` | announces the level, active changes and missing rules |
+| `router` | calls the director and repeats the level on every request |
+| `bash-guard` | asks before destructive commands; blocks commits with secrets |
+| `edit-guard` | blocks secrets in code; asks before weakening lint configs |
+| `output-trim` | tests and builds return only the end of the log (big saving) |
+| `git-guard` | asks before rewriting history (optional) |
+| `post-edit` · `stop-check` | flag leftover `console.log`/`System.out.println` |
+| `suggest-compact` · `pre-compact` | compact at the right time without losing state |
+
+Profiles: `FORJA_HOOK_PROFILE=minimal|standard|strict`. Turn one off: `FORJA_DISABLED_HOOKS=<id>`. Details: [docs/hooks.en.md](docs/hooks.en.md).
+
+---
+
+## Settings (`env` block of `settings.json`)
+
+| Variable | Default | For |
+| --- | --- | --- |
+| `FORJA_NIVEL` | `medio` | your default level when the project sets none |
+| `FORJA_HOOK_PROFILE` | `standard` | hook intensity |
+| `FORJA_AUTO` | `on` | `off`: the director only starts with the `forja` prefix |
+| `FORJA_DISABLED_HOOKS` | — | turn specific hooks off |
+| `FORJA_GIT_GUARD` · `FORJA_FORMAT` · `FORJA_TYPECHECK` | `off` | git guard, formatter, tsc after edits |
+
+---
 
 ## Documentation
 
 | Document | For |
 | --- | --- |
-| [docs/guia.en.md](docs/guia.en.md) | install, first use, examples, settings, common problems |
+| [docs/guia.en.md](docs/guia.en.md) | install, first use, Java + Angular example, common problems |
+| [docs/custos.en.md](docs/custos.en.md) | **token cost**, spending level, right model, measuring |
 | [docs/arquitetura.en.md](docs/arquitetura.en.md) | how the pieces connect, with diagrams |
 | [docs/catalogo.en.md](docs/catalogo.en.md) | every skill, agent, rule set, hook, script and schema |
-| [docs/regras.en.md](docs/regras.en.md) | per-language coding rules: layers, install, customisation |
-| [docs/hooks.en.md](docs/hooks.en.md) | each hook, profiles, variables, writing your own |
-| [docs/testes.en.md](docs/testes.en.md) | testing strategy per stack and how forja itself is tested |
-| [docs/comparativo-ecc.en.md](docs/comparativo-ecc.en.md) | what came from Everything Claude Code, what was left out and why |
-| [docs/AUTHORING.md](docs/AUTHORING.md) | the standard for writing skills, rules, agents and hooks |
-| [docs/SOURCES.md](docs/SOURCES.md) | sources of each skill |
+| [docs/regras.en.md](docs/regras.en.md) | coding rules: layers, install, customisation |
+| [docs/hooks.en.md](docs/hooks.en.md) | each hook, profiles, variables |
+| [docs/testes.en.md](docs/testes.en.md) | testing strategy per stack and forja's own tests |
+| [docs/comparativo-ecc.en.md](docs/comparativo-ecc.en.md) | what came from Everything Claude Code and what was left out |
+| [docs/AUTHORING.md](docs/AUTHORING.md) | writing skills, rules, agents and hooks |
 | [CHANGELOG.en.md](CHANGELOG.en.md) | what changed in each version |
 
-Portuguese is the main language of the human documentation; every document has its English twin (`*.en.md`). The skills, rules and agents Claude loads are written in English; Portuguese reading copies live in `pt-br/`.
+Every folder has a `README.md` explaining what it holds. Portuguese is the main language of the human docs; every document has an English twin (`*.en.md`). The skills, rules and agents Claude reads are in English (shorter and more precise), with Portuguese reading copies in [`pt-br/`](pt-br/).
 
 ## Developing forja
 
 ```text
-npm run validate   # front matter, pt-br pairs, registry, catalog, hooks, links
-npm test           # tests for hooks, scripts and libraries (node:test, no dependencies)
+npm run validate   # schemas, pt-br pairs, registry, catalog, hooks, links and token budgets
+npm test           # hooks, scripts, libraries and spending level (node:test, no dependencies)
+node scripts/forja-custo.mjs   # context cost
 ```
 
-GitHub CI runs both on Linux and Windows. To add a skill, rule, agent or hook, follow [docs/AUTHORING.md](docs/AUTHORING.md).
+CI runs everything on Linux and Windows. Standards in [docs/AUTHORING.md](docs/AUTHORING.md).
 
 ## Notices
 
-The `lgpd`, `trilha-auditoria`, `documentos-legais`, `nota-fiscal` and `pagamentos-brasil` skills are engineering guidance, not legal or accounting advice. Points that could not be confirmed in an official source are marked as open questions inside each skill.
-
-The change workflow uses the same file names and spec syntax as [OpenSpec](https://github.com/Fission-AI/OpenSpec) (MIT), without its CLI. Layered rules, per-language reviewer agents and several hooks were inspired by [Everything Claude Code](https://github.com/affaan-m/ECC) (MIT), rewritten and integrated into forja's workflow. See [CREDITS.md](CREDITS.md).
+The `lgpd`, `trilha-auditoria`, `documentos-legais`, `nota-fiscal` and `pagamentos-brasil` skills are engineering guidance, not legal or accounting advice. The change workflow follows the [OpenSpec](https://github.com/Fission-AI/OpenSpec) format (MIT); layered rules, per-language reviewers and several hooks were inspired by [Everything Claude Code](https://github.com/affaan-m/ECC) (MIT). Full credits in [CREDITS.md](CREDITS.md).
 
 License: MIT.

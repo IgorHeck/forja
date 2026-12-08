@@ -73,6 +73,8 @@ O índice do plugin forja. Diz ao usuário qual comando serve para a situação 
 | "Instalar padrões de código / regras da minha stack" | `regras instalar` |
 | "Quanto está coberto / testes fracos" | `cobertura-testes` |
 | "Testar com banco real / simular parceiros" | `testes-integracao` |
+| "Gastar menos tokens / modo econômico" | `/forja:nivel baixo` |
+| "Quanto contexto a forja usa?" | `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-custo.mjs"`, depois `/context` e `/usage` |
 | "A forja está bem instalada?" | `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-doctor.mjs"` |
 
 4. Se a situação não combina com nada, diga isso e ofereça o `diretor encaminhar`, que roteia por uma tabela no registro.
@@ -86,7 +88,8 @@ O índice do plugin forja. Diz ao usuário qual comando serve para a situação 
     - `FORJA_ROUTER=off`: desliga o hook roteador por completo.
     - `FORJA_GIT_GUARD=on`: liga o `hooks/git-guard.mjs`, que pede confirmação antes de comandos git arriscados (desligado por padrão; também ligado no perfil `strict`).
     - `FORJA_HOOK_PROFILE=minimal|standard|strict` (padrão `standard`): quanto os outros hooks fazem. `minimal` mantém só o roteador, a nota de início de sessão e os bloqueios de segurança (segredos, comandos destrutivos); `standard` acrescenta proteção de configs, avisos de restos de depuração, checagem da mensagem de commit, o retrato antes da compactação, lembretes de compactar e a checagem ao parar; `strict` transforma avisos em confirmações, liga o git-guard e o formatador.
-    - `FORJA_DISABLED_HOOKS=id,id`: desliga hooks específicos (`router`, `git-guard`, `bash-guard`, `edit-guard`, `post-edit`, `session-start`, `pre-compact`, `suggest-compact`, `stop-check`); `FORJA_HOOKS=off` desliga todos.
+    - `FORJA_DISABLED_HOOKS=id,id`: desliga hooks específicos (`router`, `git-guard`, `bash-guard`, `edit-guard`, `output-trim`, `post-edit`, `session-start`, `pre-compact`, `suggest-compact`, `stop-check`); `FORJA_HOOKS=off` desliga todos.
+    - **Nível de gasto** `baixo` | `medio` (padrão) | `alto`: quantas skills e agentes a forja pode rodar, quais modelos, profundidade da revisão, tamanho das respostas e quantas linhas de log o `output-trim` mantém. Defina com `/forja:nivel` (projeto em `forja/config.yaml`, `--pessoal`, `--sessao`), por tarefa com "forja alto: ...", ou como padrão do usuário com `FORJA_NIVEL`. `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-custo.mjs"` mostra o custo de contexto da forja.
     - `FORJA_FORMAT=on` (roda o formatador do projeto depois das edições), `FORJA_TYPECHECK=on` (tsc depois de editar TypeScript), `FORJA_COMPACT_AT` / `FORJA_COMPACT_EVERY` (limites do lembrete de compactar).
    A tabela de todos os hooks, evento, perfil e efeito é `hooks/hooks.metadata.json`; a explicação está em `docs/hooks.md`. Hooks só acrescentam notas, perguntam ou bloqueiam segredos; nunca reescrevem o prompt. Leia os arquivos dos hooks se o usuário perguntar o comportamento exato.
    **Regras e instalação.** Padrões de código por linguagem são instalados com `/forja:regras` (script `scripts/forja-regras.mjs`); `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-doctor.mjs"` confere a instalação inteira (Node, git, configuração dos hooks, regras da stack detectada, `forja/`, `.gitignore`) e diz como corrigir cada problema.

@@ -5,7 +5,7 @@ The director reads this file to decide which skills to summon. Each row is one s
 - **Role** — `department`: can run `review` and `plan` and is summoned by the director. `tool`: used during build or by other skills, never summoned as a department.
 - **Applies when** — signals in the Project Profile or the repository that make the department relevant. If none is present, the department is dismissed with that reason.
 - **Look at (review)** — where the department starts reading in an existing repository.
-- **Model** — model for the department's subagent. `sonnet` by default; `opus` where a wrong call is expensive (legal, data isolation, security); `haiku` for checklist-style audits.
+- **Model** — model for the department's subagent. `haiku` for checklist-style work, `sonnet` by default, `sonnet+` = Sonnet, Opus only at level `alto` (expensive-to-get-wrong areas: data model, tenants, auth, LGPD, money), `opus` only for `seguranca`. At level `baixo` departments run one by one in the main conversation instead of subagents.
 - **Status** — `ready` (file exists) or `planned` (in the catalog, not built yet). The director never summons a `planned` skill; it lists it as "department not staffed yet" in the roster. Today every skill is `ready`.
 
 ## Product (produto)
@@ -23,9 +23,9 @@ The director reads this file to decide which skills to summon. Each row is one s
 
 | Skill | Role | Applies when | Look at (review) | Model | Status |
 | --- | --- | --- | --- | --- | --- |
-| modelar-banco | department | the system persists data | schema files (prisma/schema.prisma, migrations/, models/) | opus | ready |
+| modelar-banco | department | the system persists data | schema files (prisma/schema.prisma, migrations/, models/) | sonnet+ | ready |
 | migracoes-banco | department | a database exists or is planned | migrations/, CI workflows, package scripts | sonnet | ready |
-| multi-tenant | department | tenancy is SaaS / many customers, or tenant/org/clinic entities exist in the schema | schema, auth middleware, queries, cache keys, storage keys | opus | ready |
+| multi-tenant | department | tenancy is SaaS / many customers, or tenant/org/clinic entities exist in the schema | schema, auth middleware, queries, cache keys, storage keys | sonnet+ | ready |
 | busca | department | users search or filter lists of records | search endpoints, LIKE/ILIKE queries, indexes | sonnet | ready |
 | cache | department | there is a cache layer, a CDN, or performance complaints | Redis usage, HTTP headers, CDN config | haiku | ready |
 
@@ -37,7 +37,7 @@ The director reads this file to decide which skills to summon. Each row is one s
 | jobs-filas | department | there are background, scheduled or long-running tasks (e-mails, reminders, imports) | queue setup, cron, workers | sonnet | ready |
 | upload-arquivos | department | users upload or download files | upload routes, storage SDK usage, bucket config | sonnet | ready |
 | integracoes-webhooks | department | the system calls external APIs or receives webhooks | HTTP clients, webhook routes, secrets | sonnet | ready |
-| auth | department | the system has user accounts | auth config, session handling, middleware | opus | ready |
+| auth | department | the system has user accounts | auth config, session handling, middleware | sonnet+ | ready |
 | emails | department | the system sends e-mail | e-mail templates, provider SDK | haiku | ready |
 | notificacoes | department | the system sends notifications to staff or customers | notification code, Apprise config | haiku | ready |
 
@@ -73,7 +73,7 @@ Each stack department reviews and plans the code of its stack; its rule set (`ru
 | cobertura-testes | department | there is a test suite (always for code projects in review mode) | coverage config, reports, CI gates | haiku | ready |
 | testar-webapp | department | the system has a web UI with critical flows | e2e folders, Playwright config | sonnet | ready |
 | dados-teste | department | there are tests or demo/staging environments | factories, fixtures, seed scripts | haiku | ready |
-| homologacao | department | there is a customer who accepts releases, or a staging environment | release process docs, staging config | sonnet | ready |
+| homologacao | department | there is a customer who accepts releases, or a staging environment | release process docs, staging config | haiku | ready |
 | testes-carga | department | expected load is above a few dozen concurrent users, or performance matters contractually | load test folder, perf budgets | sonnet | ready |
 | atualizar-dependencias | department | always for code projects | lockfiles, Dependabot/Renovate config, runtime versions | haiku | ready |
 | performance | department | there are latency complaints or heavy pages/queries | slow endpoints, bundle, queries | sonnet | ready |
@@ -84,8 +84,8 @@ Each stack department reviews and plans the code of its stack; its rule set (`ru
 | Skill | Role | Applies when | Look at (review) | Model | Status |
 | --- | --- | --- | --- | --- | --- |
 | seguranca | department | always for systems exposed to users or networks | auth, input handling, dependencies, secrets | opus | ready |
-| lgpd | department | the system processes personal data of people in Brazil | schema, forms, privacy docs, retention jobs | opus | ready |
-| trilha-auditoria | department | sensitive or regulated records exist (health, finance, public sector) | audit tables, logging of reads/writes | opus | ready |
+| lgpd | department | the system processes personal data of people in Brazil | schema, forms, privacy docs, retention jobs | sonnet+ | ready |
+| trilha-auditoria | department | sensitive or regulated records exist (health, finance, public sector) | audit tables, logging of reads/writes | sonnet+ | ready |
 | documentos-legais | department | the product is offered to external users or customers | terms, privacy policy, acceptance records | sonnet | ready |
 
 ## Infrastructure and operations (infra-operacao)
@@ -96,7 +96,7 @@ Each stack department reviews and plans the code of its stack; its rule set (`ru
 | infra-como-codigo | department | the system runs on cloud resources beyond a single PaaS app | terraform/, pulumi/, cloud config | sonnet | ready |
 | segredos-config | department | always for deployed systems | .env.example, config loading, CI secrets, git history | sonnet | ready |
 | observabilidade | department | the system is (or will be) in production | logging setup, metrics, error tracking, alerts | sonnet | ready |
-| backup-recuperacao | department | the system stores data that cannot be recreated | backup config, restore runbooks | opus | ready |
+| backup-recuperacao | department | the system stores data that cannot be recreated | backup config, restore runbooks | sonnet+ | ready |
 | incidentes | department | the system is in production with real users | runbooks, status page, on-call docs | sonnet | ready |
 | custos-cloud | department | the system runs on paid cloud or paid APIs | cloud bills, tags, usage of paid APIs | haiku | ready |
 | lancar | department | the system is being deployed | deploy config, release checklist | sonnet | ready |
@@ -106,7 +106,7 @@ Each stack department reviews and plans the code of its stack; its rule set (`ru
 
 | Skill | Role | Applies when | Look at (review) | Model | Status |
 | --- | --- | --- | --- | --- | --- |
-| pagamentos-brasil | department | the system charges customers in Brazil | payment code, webhooks, provider SDK | opus | ready |
+| pagamentos-brasil | department | the system charges customers in Brazil | payment code, webhooks, provider SDK | sonnet+ | ready |
 | nota-fiscal | department | the business must issue service invoices for what it charges | invoice code, provider SDK, certificate handling | sonnet | ready |
 | whatsapp | department | customers or patients are contacted by WhatsApp | WhatsApp integration code, templates | sonnet | ready |
 | migracao-dados | department | customers come from a legacy system whose data must be imported | import scripts, mapping docs | sonnet | ready |
@@ -116,7 +116,7 @@ Each stack department reviews and plans the code of its stack; its rule set (`ru
 
 | Skill | Role | Applies when | Look at (review) | Model | Status |
 | --- | --- | --- | --- | --- | --- |
-| analytics-produto | department | the product is (or will be) used by customers and decisions depend on usage | tracking code, analytics config | sonnet | ready |
+| analytics-produto | department | the product is (or will be) used by customers and decisions depend on usage | tracking code, analytics config | haiku | ready |
 | feature-flags | department | releases go to many customers, or risky features need gradual rollout | flag config, conditionals on flags | haiku | ready |
 | feedback-clientes | department | there are customers giving feedback | support channels, feedback tags | haiku | ready |
 | notas-cliente | department | releases are communicated to users | changelog, in-app news | haiku | ready |
@@ -130,35 +130,37 @@ Each stack department reviews and plans the code of its stack; its rule set (`ru
 | retrospectiva | tool | after a milestone or incident | — | — | ready |
 | aprender | tool | after solving a non-trivial problem | docs/solucoes/ | — | ready |
 | resolver-feedback-pr | tool | a PR has review comments | — | — | ready |
-| ia-no-produto | department | the product uses or plans AI features | LLM calls, prompts, eval sets | opus | ready |
+| ia-no-produto | department | the product uses or plans AI features | LLM calls, prompts, eval sets | sonnet+ | ready |
 
 ## Tools (never summoned as departments)
 
-`enxuto`, `compacto`, `pesquisar-antes`, `interrogar`, `mudanca`, `explorar`, `propor`, `impacto`, `planejar`, `aplicar`, `arquivar`, `decidir`, `virar-issues`, `diagnosticar`, `revisar`, `verificar`, `desembaracar`, `git-seguro`, `logo`, `video-lancamento`, `engenharia-reversa`, `sessao`, `escrever-skill`, `criar-mcp`, `modelos`, `ajuda`, `saas-boilerplate`, `regras`, `corrigir-build`. The director uses `interrogar` to fill the profile, `decidir` (via the `mentor` agent) to settle conflicts between departments, and `aplicar` / `verificar` when executing an approved plan.
+`enxuto`, `compacto`, `pesquisar-antes`, `interrogar`, `mudanca`, `explorar`, `propor`, `impacto`, `planejar`, `aplicar`, `arquivar`, `decidir`, `virar-issues`, `diagnosticar`, `revisar`, `verificar`, `desembaracar`, `git-seguro`, `logo`, `video-lancamento`, `engenharia-reversa`, `sessao`, `escrever-skill`, `criar-mcp`, `modelos`, `ajuda`, `saas-boilerplate`, `regras`, `corrigir-build`, `nivel`. Tools marked command-only in their description are read from `${CLAUDE_PLUGIN_ROOT}/skills/<name>/SKILL.md` when a route needs them. The director uses `interrogar` to fill the profile, `decidir` (via the `mentor` agent) to settle conflicts between departments, and `aplicar` / `verificar` when executing an approved plan.
 
 ## Agents (subagents the skills and the director send)
 
 | Agent | Model | Sent when | Writes code? |
 | --- | --- | --- | --- |
-| `mentor` | opus | consolidating department reports, settling conflicts | no |
-| `arquiteto` | opus | structural decisions, `design.md`, ADR drafts | design docs only |
-| `auditor-seguranca` | opus | security-sensitive change or audit | no |
-| `planejador` | sonnet | drafting `design.md`/`tasks.md` of a change | change folder only |
-| `revisor` | sonnet | general review of a diff | no |
-| `revisor-java` · `revisor-typescript` · `revisor-angular` · `revisor-react` · `revisor-vue` · `revisor-python` · `revisor-go` · `revisor-csharp` | sonnet | review of a diff in that stack (pick by the changed files; run in parallel with `revisor-banco` and `auditor-seguranca` when relevant) | no |
-| `revisor-banco` | sonnet | schema, migration or heavy query in the diff | no |
-| `analista-testes` | sonnet | do the PR's tests prove the change? | no |
-| `cacador-falhas-silenciosas` | sonnet | swallowed errors, integrations, jobs, "fails without error" | no |
-| `verificador` | sonnet | before saying done (runs `scripts/forja-check.mjs`) | no |
-| `testador` | sonnet | writing failing tests first, filling coverage gaps | tests only |
+| `mentor` | opus · medium | consolidating department reports at rigor `completo` (level `medio`/`alto`) | no |
+| `arquiteto` | opus · high | expensive, hard-to-reverse structural decisions | design docs only |
+| `auditor-seguranca` | opus · high | the safety floor: auth, money, personal/health data, tenants, production migrations | no |
+| `planejador` | sonnet · medium | drafting `design.md`/`tasks.md` of a change | change folder only |
+| `revisor` | sonnet · medium | general review of a diff | no |
+| `revisor-java` · `revisor-typescript` · `revisor-angular` · `revisor-react` · `revisor-vue` · `revisor-python` · `revisor-go` · `revisor-csharp` | sonnet · medium | review of a diff in that stack (pick by the changed files; run in parallel with `revisor-banco` and `auditor-seguranca` when relevant) | no |
+| `revisor-banco` | sonnet · medium | schema, migration or heavy query in the diff | no |
+| `analista-testes` | sonnet · medium | do the PR's tests prove the change? | no |
+| `cacador-falhas-silenciosas` | sonnet · medium | swallowed errors, integrations, jobs, "fails without error" | no |
+| `verificador` | haiku · low | before saying done (runs `scripts/forja-check.mjs`) | no |
+| `testador` | sonnet · medium | writing failing tests first, filling coverage gaps | tests only |
 | `executor-e2e` | sonnet | running or writing browser journeys | e2e tests only |
-| `resolvedor-build` | sonnet | build/typecheck red | minimal fixes |
-| `simplificador` | sonnet | behaviour-preserving cleanup after green | refactors |
-| `otimizador-performance` | sonnet | something is slow; measure first | no |
-| `cacador-falhas` | sonnet | a bug resists the first fix | no |
-| `explorador` | haiku | reading a large repository, drafting the profile | no |
-| `documentador` | haiku | docs updates | docs only |
-| `pesquisador-docs` | haiku | library and API facts for the version in use | no |
+| `resolvedor-build` | sonnet · medium | build/typecheck red | minimal fixes |
+| `simplificador` | sonnet · medium | behaviour-preserving cleanup after green | refactors |
+| `otimizador-performance` | sonnet · medium | something is slow; measure first | no |
+| `cacador-falhas` | sonnet · medium | a bug resists the first fix | no |
+| `explorador` | haiku · low | reading a large repository, drafting the profile | no |
+| `documentador` | haiku · low | docs updates | docs only |
+| `pesquisador-docs` | haiku · low | library and API facts for the version in use | no |
+
+Every agent has `effort` and `maxTurns` in its front matter. Escalate a model only when the cheaper attempt failed or the safety floor applies.
 
 ## Stack routing (which stack department and reviewer)
 
@@ -202,6 +204,7 @@ When the user asks for one thing, the director picks the owner without running t
 | C#, .NET, ASP.NET Core, EF Core | dotnet | api-design |
 | build broken, does not compile, type errors | corrigir-build | diagnosticar |
 | coding standards, install rules, `.claude/rules` | regras | — |
+| spend fewer/more tokens, spending level, economy mode | nivel | modelos |
 | integration tests, Testcontainers, WireMock, contract tests | testes-integracao | dados-teste |
 | coverage, mutation testing, weak tests | cobertura-testes | tdd |
 | tables, schema, relationships, indexes | modelar-banco | migracoes-banco |

@@ -39,6 +39,8 @@ Se você é autor de um desses projetos e quer mudar um crédito ou retirar um t
 | andrej-karpathy-skills | repositório sem arquivo de licença | `enxuto` |
 | vercel-labs/agent-skills | repositório sem arquivo de licença | `performance`, `react-boas-praticas` |
 | trailofbits/skills | licença CC BY-SA 4.0 (compartilhamento pela mesma licença); instale à parte se quiser | — |
+| Caveman (JuliusBrussee) e SuperClaude (modo token-efficiency) | só a ideia de respostas compactas; a forja usa uma regra curta em `rules/common` e a skill `compacto` | `compacto`, `nivel` |
+| Documentação oficial do Claude Code (custos, skills, subagentes) | base das medidas de economia da 0.3.0 (descrições, `disable-model-invocation`, modelo/effort/maxTurns por agente, troca do Explore, hooks que filtram saída) | `nivel`, `modelos`, `diretor` |
 | arc42 | texto sob CC BY-SA; só a estrutura de 12 seções foi usada, com palavras próprias | `documentar` |
 
 ## Fontes oficiais e referências

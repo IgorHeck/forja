@@ -1,11 +1,11 @@
 ---
 name: resolver-feedback-pr
-description: Works through review comments on a pull request. Fetches every comment with gh, classifies each (must fix, question, suggestion, nit, disagree), verifies the claim in the code before changing anything, makes one commit per logical fix, replies in each thread with what was done or why not, re-requests review, never resolves threads that belong to the reviewer, and keeps the PR scope. Use when a PR has review comments, a reviewer requested changes, or CI bots commented. Triggers - "resolver comentários do PR", "responder o review", "feedback do PR", "o revisor pediu mudanças", "address review comments", "fix PR feedback", "reply to reviewer", "re-request review". Not for - doing a first review of someone else's PR (qualidade skills), writing the PR itself, recording lessons (aprender).
+description: "Handles PR review comments: verify each, fix one at a time, reply with evidence. Triggers: comentários do PR, resolver review, feedback do PR."
 license: MIT
 metadata:
   department: processo
   argument-hint: "[review|plan] <PR number or URL>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Resolver feedback de PR
@@ -105,31 +105,8 @@ Principles 1, 2 and 6 follow the "receiving code review" discipline in the Super
 3. Never include secrets or real patient or customer data in replies, code or commit messages.
 4. If feedback asks to weaken a security or privacy control, escalate to the user instead of deciding.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Open PRs have no unanswered review comments older than 2 working days | `gh pr list --json number,reviewDecision,updatedAt` and read threads | medium |
-| 2 | Every inline comment has a reply | compare `in_reply_to_id` from `gh api .../pulls/<n>/comments` | medium |
-| 3 | Fixes are separate commits referencing the comment | `git log --oneline` on the PR | low |
-| 4 | No giant "address review" commit mixed with features | `git show --stat` | low |
-| 5 | PRs merged with "changes requested" still open | `gh pr list --state merged --json reviewDecision` | high |
-| 6 | Branch protection requires review and checks | `gh api repos/{owner}/{repo}/branches/<b>/protection` | high |
-| 7 | A PR template reminds authors to answer all threads and link follow-ups | read `.github/pull_request_template.md` | low |
-| 8 | Out-of-scope feedback becomes issues | search issues linked from PRs | low |
-| 9 | Bot comments are triaged, not ignored | look at bot threads on recent PRs | medium |
-| 10 | Force-pushes during review are rare | check "force-pushed" events in the timeline | low |
-| 11 | Threads resolved by the author without reviewer confirmation | inspect `resolvedBy` on threads (GraphQL) | low |
-| 12 | Security-related comments are never declined without a note | read declined threads | high |
-| 13 | CODEOWNERS routes reviews to the right people | read `CODEOWNERS` | low |
-| 14 | Review turnaround is measured (time to first review) | `gh pr list --json createdAt,reviews` | low |
-| 15 | Recurring comment themes are fed to lint rules or `aprender` | read the last 10 PRs | medium |
-
-## Plan: what this department delivers
-- **foundation:** PR template with an "addressed all feedback" checkbox, branch protection (required review and checks), CODEOWNERS, a documented resolve convention (reviewer resolves).
-- **mvp:** this workflow used on every PR; classification table kept in the PR summary; follow-up issues label (`follow-up`).
-- **growth:** turnaround metrics, lint rules for recurring nits, promote repeated comments into CLAUDE.md through `aprender`.
-- **Decisions for the user:** who resolves threads (recommended: the reviewer), whether to squash on merge (recommended: yes, keeps review commits useful until then), how long to wait before pinging a reviewer (recommended: 2 working days).
-- **Dependencies:** `qualidade` skills (reviews and CI), `aprender` (patterns), `progresso-marcos` (PR flow affects velocity), `seguranca-conformidade` skills for security feedback.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Applying every comment without checking; verify first.
@@ -147,9 +124,4 @@ Principles 1, 2 and 6 follow the "receiving code review" discipline in the Super
 - `diretor`: consumes the Review Report and Plan.
 
 ## Sources
-- [gh pr view manual](https://cli.github.com/manual/gh_pr_view) — `--comments`, `--json` fields (reviews, comments, reviewDecision, latestReviews).
-- [gh pr edit manual](https://cli.github.com/manual/gh_pr_edit) — `--add-reviewer` also re-requests a review.
-- [GitHub REST: pull request review comments](https://docs.github.com/en/rest/pulls/comments) — listing comments, `in_reply_to_id`, the replies endpoint, pagination limits.
-- [GitHub Docs: commenting on a pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/commenting-on-a-pull-request) — resolving conversations, who can resolve, out-of-scope feedback to an issue.
-- [Superpowers: receiving-code-review](https://raw.githubusercontent.com/obra/superpowers/main/skills/receiving-code-review/SKILL.md) — verify first, no performative agreement, push back with reasons, implementation order, reply in threads.
-- Every compound engineering's resolve-pr-feedback — mentioned in the brief; the page was not fetched. GraphQL `reviewThreads` field names are from general knowledge and flagged for verification.
+Listed in `references/fontes.md` (for maintainers).

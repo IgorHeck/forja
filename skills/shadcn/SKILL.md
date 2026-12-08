@@ -1,12 +1,12 @@
 ---
 name: shadcn
-description: "Use, compose and fix shadcn/ui components with the project's own CLI (npx shadcn@latest): reading components.json, init and presets, add with --dry-run/--diff, searching registries, semantic theme tokens in CSS variables, forms with Field/FieldGroup, dialogs, icons, base differences (Radix vs Base UI), and writing a custom registry (registry.json, shadcn build). Applies whenever a project has a components.json or imports from components/ui. Triggers: shadcn, shadcn/ui, components.json, npx shadcn add, componente shadcn, registry shadcn, tema shadcn, preset, formulário shadcn, Dialog Sheet shadcn. Not for: visual direction and design critique (design-ui), React performance (react-boas-praticas)."
+description: "shadcn/ui: CLI, components.json, themes, registries, adding and customizing components. Triggers: shadcn, shadcn/ui, components.json, adicionar componente shadcn."
 license: MIT
 metadata:
   department: frontend-design
   role: tool
   argument-hint: "<component, block or task, e.g. 'add a data table'>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # shadcn/ui
@@ -107,10 +107,4 @@ Fields documented by shadcn: `$schema` (`https://ui.shadcn.com/schema.json`); `s
 - The upstream `migrate-radix-to-base` skill (shadcn-ui/ui `skills/migrate-radix-to-base`) covers migrating a project from Radix to Base UI; not bundled, fetch from the repository when that migration is planned.
 
 ## Sources
-- [shadcn/ui CLI docs](https://ui.shadcn.com/docs/cli) — command list and flags (init, add, apply, preset, search, view, docs, info, build, migrate, eject); fetched.
-- [components.json docs](https://ui.shadcn.com/docs/components-json) — fields, immutable options, Tailwind v4 blank config, registries; fetched.
-- [Theming docs](https://ui.shadcn.com/docs/theming) — CSS variable convention, OKLCH, `@theme inline`, dark mode, base colours; fetched.
-- [Registry getting started](https://ui.shadcn.com/docs/registry/getting-started) and [registry-item.json](https://ui.shadcn.com/docs/registry/registry-item-json) — `registry.json`, item types, `build`, targets, `cssVars`, dependencies; fetched.
-- [Next.js installation](https://ui.shadcn.com/docs/installation/next) — `init -t next`, adding components; fetched.
-- [Field component docs](https://ui.shadcn.com/docs/components/radix/field) — Field family and `data-invalid`/`aria-invalid`; fetched.
-- [shadcn-ui/ui skills/shadcn](https://github.com/shadcn-ui/ui/tree/main/skills/shadcn) (MIT, local clone `/home/claude/repos/shadcn-ui_ui`) — the styling, forms, composition and icon rules, adapted. Open question: the local skill mentions a `ui-sdk` base and `--only` preset parts; `ui-sdk` is not in the public CLI docs page that was fetched (bases listed there: base, radix, aria), so it is not recommended here.
+Listed in `references/fontes.md` (for maintainers).

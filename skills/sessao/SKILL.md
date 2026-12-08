@@ -1,12 +1,12 @@
 ---
 name: sessao
-description: "Session hygiene for long work with Claude Code: save a handoff note when pausing, resume cleanly in a new session, decide when to /compact, /clear or start fresh, name and resume sessions (--continue, --resume, /rename), keep durable state in docs/progresso.md, and isolate parallel work in git worktrees. Writes .forja/sessao.md with what was done, what failed, decisions with reasons, files touched, exact commands to reproduce state and the next step, with secrets redacted. Argument: [salvar|retomar] (save is the default). Triggers: \"salvar a sessão\", \"retomar de onde parei\", \"vou parar por hoje\", \"handoff\", \"quando usar /compact\", \"contexto cheio\", \"save session\", \"resume session\", \"continue tomorrow\". Not for: milestone tracking (progresso-marcos), recording a solved bug (aprender)."
+description: "Session hygiene: save a handoff note, resume cleanly, when to /compact or /clear, worktrees. Triggers: salvar sessão, retomar, vou parar por hoje, handoff, contexto cheio."
 license: MIT
 metadata:
   role: tool
   department: processo
   argument-hint: "[salvar|retomar]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Session hygiene
@@ -127,8 +127,4 @@ Goal of this stretch: <one sentence>
 - Hooks: `session-start` reminds the next session that `.forja/sessao.md` exists (and lists active changes); `pre-compact` writes `.forja/compactacao.md` with branch, commits, changed files and active changes before every compaction, and tells the summarizer what to keep. Both are in `hooks/` and can be switched off (`FORJA_DISABLED_HOOKS`).
 
 ## Sources
-- [Manage sessions (Claude Code docs)](https://code.claude.com/docs/en/sessions) — `--continue`, `--resume`, `/resume`, `/rename`, `/clear`, `/compact [instructions]`, `/context`, `--fork-session`.
-- [Run parallel sessions with worktrees (Claude Code docs)](https://code.claude.com/docs/en/worktrees) — `--worktree`, location and branch naming, cleanup prompt, `.worktreeinclude`.
-- [save-session and resume-session commands (affaan-m/ECC, MIT)](https://github.com/affaan-m/ECC) — the idea of recording what worked with evidence, what failed and why, untried ideas, file states, and verifying before resuming; and the strategic-compact skill (compact at task boundaries, not arbitrarily).
-- [handoff skill (mattpocock/skills, MIT)](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) — do not duplicate other artifacts, reference them; redact sensitive data; suggested skills section.
-- [using-git-worktrees (obra/superpowers, MIT)](https://github.com/obra/superpowers/tree/main/skills/using-git-worktrees) — detect existing isolation first, ignore the worktree folder, set up the project per worktree.
+Listed in `references/fontes.md` (for maintainers).

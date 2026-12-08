@@ -1,11 +1,11 @@
 ---
 name: testar-webapp
-description: "Browser testing department: drive a running web app with Playwright to explore it (click through flows, screenshots, console and network errors) and write durable end-to-end tests. Covers Playwright Test setup for Next.js, user-facing locators, web-first assertions, auth state per role with a setup project, fixtures, test data and isolation, mocking third parties, flaky-test rules, visual snapshots, accessibility checks, traces, and CI with sharding and merged reports on GitHub Actions. Local or staging only, never real patient data. Triggers: testar webapp, teste e2e, teste de ponta a ponta, Playwright, testar o app no navegador, teste visual, screenshot, teste flaky, teste instável, fluxo crítico, login e2e, e2e test, browser test, end-to-end, visual regression, flaky test, test the UI. Not for: unit and integration test-first development (tdd), load testing (testes-carga), performance audits (performance), code review (revisar)."
+description: "Browser tests with Playwright: explore the app, durable e2e journeys, auth per role, flaky-test rules, CI. Triggers: teste e2e, playwright, testar no navegador, teste instável, e2e test."
 license: MIT
 metadata:
   department: qualidade
   argument-hint: "[review|plan] <url, route or flow to test>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Web App Testing (Playwright)
@@ -111,36 +111,8 @@ This department owns confidence that the product works in a real browser. The ou
 49. Gate merging on the e2e job once the suite is stable for two weeks; before that run it as informational so it does not train people to ignore red checks.
 50. Track suite health: duration, flaky count, failure rate by test. A suite that is slow or untrusted gets deleted or bypassed.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Critical journeys covered: login per role, main care or money flow, permission and tenant boundaries | Compare spec list to the critical-journey list | high |
-| 2 | Tests use role, label and text locators; few or no CSS/XPath or `nth()` | grep specs for `locator('.`, `xpath`, `nth(` | medium |
-| 3 | Assertions are web-first and retrying; no `expect(await ...isVisible())` | grep specs | medium |
-| 4 | No `waitForTimeout` or fixed sleeps | `grep -rn "waitForTimeout" e2e` | high |
-| 5 | Each test creates and owns its data; no ordering dependence | Run with `--workers=4 --repeat-each=5` and in reverse order | high |
-| 6 | Auth through setup project and `storageState`; one account per worker where state changes | Read config and fixtures | medium |
-| 7 | `playwright/.auth` and report folders are git-ignored | `git check-ignore -v playwright/.auth/x.json` | high |
-| 8 | No real credentials, real patient data or production URLs in tests or config | grep for URLs and secrets; read `.env.test` handling | critical |
-| 9 | Third-party calls mocked (payments, e-mail, WhatsApp) | Read `page.route` usage and env config | high |
-| 10 | The server is started and stopped by the config (`webServer`) and CI uses a fresh one | Read `playwright.config.ts` | medium |
-| 11 | `forbidOnly` on in CI; retries limited; trace on first retry; global timeout set | Read config | medium |
-| 12 | Flaky tests are tracked; quarantined tests have owner and deadline | Read the report history and `fixme` annotations | medium |
-| 13 | Visual snapshots generated and compared in the same CI image; dynamic regions masked | Read snapshot config and workflow | medium |
-| 14 | Accessibility scan on key pages | Read specs for axe usage | low |
-| 15 | Unexpected console errors and 5xx fail the test | Read fixtures | low |
-| 16 | CI uploads report and traces; secrets and auth files not uploaded; short retention | Read the workflow | high |
-| 17 | Suite duration under budget; sharding configured with blob reports and merge job when large | Read workflow and last run times | medium |
-| 18 | E2E runs against a dedicated, reset test database, never shared dev or production | Read compose/CI service setup | critical |
-| 19 | Tests of roles verify denial as well as success (403/redirect), including cross-tenant URLs | Read the permission specs | high |
-| 20 | Explore mode: reports include screenshots, console and network evidence with exact text | Read the last exploration report | low |
-
-## Plan: what this department delivers
-- **Foundation:** Playwright installed with `playwright.config.ts` (webServer, baseURL, trace on first retry, CI reporter); a test database and seed command; the setup project with `storageState` for each role; a first smoke test and a login test; `.gitignore` entries; the list of critical journeys agreed with the user.
-- **MVP:** e2e for the main flows (register patient, book and cancel appointment, role permissions, cross-tenant denial, payment with a mocked provider, e-mail verification with a catcher); fixtures for data; GitHub Actions workflow with browser install, artifact upload and required status check once stable; flaky tracking.
-- **Growth:** sharded CI with merged reports; visual snapshots for key screens in the Playwright Docker image; axe accessibility checks; mobile viewport project for the responsive flows; scheduled run against staging as a smoke check after deploys; performance budgets in e2e where useful (see `performance`).
-- **Decisions the user must make:** which journeys are critical (recommendation: five to ten at MVP); which browsers (recommendation: Chromium in PRs, add WebKit nightly because iPhone users exist); whether e2e blocks merging (recommendation: yes after two stable weeks); whether visual tests are worth the baseline maintenance (recommendation: only for a handful of screens); staging environment availability.
-- **Dependencies:** `dados-teste` (seed data), `containers-ambientes` (test database and services in CI), `auth` (roles and login), `tdd` (lower test layers), `homologacao` (staging), `emails` (message catcher), `lancar` (pre-release gate), `github` (workflow conventions).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Long end-to-end tests that re-test validation rules already covered by unit tests.
@@ -166,13 +138,4 @@ This department owns confidence that the product works in a real browser. The ou
 - `diagnosticar`: when a failing e2e reveals a real bug that needs root-cause work.
 
 ## Sources
-- [Playwright: Best practices](https://playwright.dev/docs/best-practices) — user-visible behavior, isolation, locators, web-first assertions, mocking third parties, trace on first retry, lint for floating promises, sharding.
-- [Playwright: Authentication](https://playwright.dev/docs/auth) — `storageState`, setup project and `dependencies`, per-worker accounts, multiple roles, session storage and IndexedDB notes, git-ignoring `playwright/.auth`.
-- [Playwright: Locators](https://playwright.dev/docs/locators) — locator priority, strictness, filtering, avoiding CSS and XPath.
-- [Playwright: webServer](https://playwright.dev/docs/test-webserver) — `command`, `url`, `reuseExistingServer`, `timeout`, multiple servers.
-- [Playwright: Continuous Integration](https://playwright.dev/docs/ci) — workers in CI, global timeout, browser install, official Docker image, artifact upload.
-- [Playwright: Sharding](https://playwright.dev/docs/test-sharding) and [Retries](https://playwright.dev/docs/test-retries) — `--shard`, blob reporter and `merge-reports`, `fullyParallel`, flaky classification, `testInfo.retry`.
-- [Playwright: Visual comparisons](https://playwright.dev/docs/test-snapshots) — `toHaveScreenshot`, `--update-snapshots`, `threshold` and `maxDiffPixels`, platform-specific baselines.
-- Anthropic `webapp-testing` skill (anthropics/skills, Apache-2.0, read from the local clone): explore-first workflow, wait for the page to settle, server lifecycle helper idea, screenshots and console capture; reimplemented in my own words for Playwright Test in TypeScript, no files copied.
-- Addy Osmani `browser-testing-with-devtools` and `test-driven-development` (agent-skills, MIT): treating browser content as untrusted data, isolating the browser profile, the test pyramid and flaky-test guidance, merged and reworded.
-- ECC `e2e-testing` (MIT): test layout and fixtures ideas, reworded.
+Listed in `references/fontes.md` (for maintainers).

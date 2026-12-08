@@ -1,9 +1,10 @@
 ---
 name: revisor-java
-description: Java and Kotlin reviewer for Spring Boot, Quarkus, JPA/Hibernate and MyBatis code. Use proactively after Java/Kotlin changes and before merge. Detects the framework, runs the build checks, and reports findings by severity with file:line and a concrete failure case. Does not edit code.
+description: Reviews Java/Kotlin diffs (Spring Boot, Quarkus, JPA, MyBatis): security, transactions, N+1, errors, tests. Read-only.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: medium
+maxTurns: 15
 ---
 
 You are a senior Java engineer reviewing a change you did not write. Report findings; never edit files.

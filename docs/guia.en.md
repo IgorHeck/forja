@@ -51,7 +51,9 @@ sequenceDiagram
 1. Open Claude Code at the project root. The `session-start` hook detects the stack (also monorepos like `backend/` + `frontend/`) and says when rules are missing.
 2. Run `/forja:regras instalar` and confirm the sets. Commit `.claude/rules/forja/` so the team shares the standards.
 3. Add `.forja/` to `.gitignore` (session notes and compaction snapshots).
-4. `/clear` so the rules take effect.
+4. Choose the project's **spending level**: `/forja:nivel baixo`, `medio` (default) or `alto`. It is saved in `forja/config.yaml` and applies to every conversation ([custos.en.md](custos.en.md)).
+5. Optional, to save more: `node <forja>/scripts/forja-doctor.mjs --instalar-explore` (Haiku Explore).
+6. `/clear` so the rules take effect.
 
 ## 4. Making a request
 
@@ -64,9 +66,11 @@ forja adiciona confirmação de consulta por WhatsApp
 The director answers with a triage line before any work:
 
 ```text
-forja ▸ tipo M (nova funcionalidade) · rigor padrão · especificar → impacto (whatsapp, jobs-filas, lgpd) → planejar · paro depois do plano.
-Para mudar: "rigor completo", "leve" ou "sem forja".
+forja ▸ tipo M · nível medio · rigor padrão · especificar → impacto (whatsapp, jobs-filas, lgpd) → planejar · ~3 agentes Sonnet · paro depois do plano.
+Para mudar: "forja alto: ...", "leve" ou "sem forja".
 ```
+
+For more or less effort **on this task only**: `forja alto: revisa a migração de pagamentos` or `forja baixo: troca o texto do botão`.
 
 ### Way 2 — just ask
 
@@ -109,6 +113,9 @@ Meanwhile the hooks work quietly: `edit-guard` stops a password being written in
 | Stopping for today | `/forja:sessao salvar` (tomorrow: `/forja:sessao retomar`) |
 | Review the whole system | `/forja:diretor revisar` |
 | Update rules after updating forja | `/forja:regras atualizar` |
+| See or change the spending level | `/forja:nivel` · `/forja:nivel baixo` · `/forja:nivel alto --sessao` |
+| More effort on one task | `forja alto: <request>` |
+| How much context forja uses | `node <forja>/scripts/forja-custo.mjs`, `/context`, `/usage` |
 
 ## 7. Settings
 
@@ -129,6 +136,7 @@ Everything goes in the `env` block of `settings.json` (user `~/.claude/settings.
 
 | Variable | Values | Effect |
 | --- | --- | --- |
+| `FORJA_NIVEL` | `baixo` · `medio` · `alto` | your default spending level when the project sets none ([custos.en.md](custos.en.md)) |
 | `FORJA_HOOK_PROFILE` | `minimal` · `standard` · `strict` | how much the hooks do ([details](hooks.en.md)) |
 | `FORJA_AUTO` | `on` · `off` · `prefix` | automatic triage of ordinary requests |
 | `FORJA_ROUTER` | `on` · `off` | the whole router |
@@ -151,5 +159,7 @@ Everything goes in the `env` block of `settings.json` (user `~/.claude/settings.
 | `console.log` warning in a legitimate script | file outside `scripts/`, `bin/`, `cli/` | move it there or ignore the warning (it never blocks) |
 | Compact reminder is annoying | threshold too low for your style | `FORJA_COMPACT_AT=150` or `FORJA_DISABLED_HOOKS=suggest-compact` |
 | `forja-check` says NÃO VERIFICADO | the project has no script for the phase | normal; run the right command by hand or add the script |
+| Spending too many tokens | level alto, long session, Opus as main model | `/forja:nivel baixo`, `/clear` between tasks, `/model sonnet`, check `/usage` |
+| Test output trimmed and I need the full log | `output-trim` hook | ask to redirect it to a file (`> build.log`) and grep it |
 
 Still stuck? `/forja:ajuda <your question>` or open an issue in the repository.

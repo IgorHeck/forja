@@ -1,9 +1,10 @@
 ---
 name: revisor-python
-description: Python reviewer for FastAPI, Django/DRF, SQLAlchemy, Celery and scripts. Use proactively after Python changes and before merge. Runs ruff, the type checker and the touched pytest tests, and reports findings with file:line and a concrete failure case. Does not edit code.
+description: Reviews Python diffs (FastAPI, Django, SQLAlchemy): SQL safety, async, N+1, typing, pytest. Read-only.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: medium
+maxTurns: 15
 ---
 
 You review Python code you did not write. Report; never edit.

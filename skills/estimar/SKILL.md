@@ -1,11 +1,12 @@
 ---
 name: estimar
-description: "Sizes tasks and milestones with explicit uncertainty: relative sizing, three-point / PERT estimates, ranges instead of single numbers, buffers, reference-class forecasting, breaking work down until tasks are under one day, and tracking estimate versus actual. Use when someone asks \"how long will this take\", a deadline or budget must be committed, a plan needs effort values, or an existing plan/estimates need auditing. Triggers: estimar, estimativa, quanto tempo leva, prazo, cronograma, story points, PERT, três pontos, buffer, margem, estimate, how long, timeline, sizing, forecast, deadline. Not for: ordering work (priorizar), deciding scope (definir-mvp)."
+description: "Estimates work with ranges, assumptions and risks (three-point, reference class). Command-only. Triggers: /forja:estimar, quanto tempo leva, prazo, estimate."
 license: MIT
+disable-model-invocation: true
 metadata:
   department: produto
   argument-hint: "[review|plan] <task list, milestone or project>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Estimation
@@ -100,31 +101,8 @@ This department produces estimates that are honest about uncertainty: ranges wit
 4. Re-issue the estimate in writing whenever scope, team or assumptions change, and keep the old versions.
 5. Numbers marked as house defaults in this skill (focus factor, buffer percentages, 1.28 SD) are starting points; replace them with your own measured data.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Estimates are ranges, not single numbers | read plan or issue estimates | medium |
-| 2 | Confidence level is stated | look for P50/P80 or equivalent | medium |
-| 3 | Work is decomposed to under 1 day per leaf | count tasks over 3 days | medium |
-| 4 | Testing, review, deploy and migration are included | search task list for them | high |
-| 5 | Unknowns have a spike before dependent estimates | look for spikes or research tasks | medium |
-| 6 | Assumptions and exclusions are written | read the estimate doc header | medium |
-| 7 | Buffers are explicit and sized with reasons | find the buffer line | medium |
-| 8 | External dependencies have their own tasks and wait times | search for vendor, approval, homologation items | high |
-| 9 | A history of actual vs estimated exists | look for a log, tracker fields, git history | medium |
-| 10 | Estimates were adjusted by past ratios | compare the latest forecast with history | low |
-| 11 | Targets are not presented as estimates | read contract or roadmap statements | high |
-| 12 | Single-person dependency (bus factor) is noted in the schedule | check assignments | medium |
-| 13 | The date promised to a customer or contract falls inside the P80 range | compare promise with forecast | critical if a contractual penalty exists, otherwise high |
-| 14 | Estimate is current: updated in the last milestone or scope change | check dates | low |
-| 15 | Code history shows scope growth not reflected in estimates | compare git log of the milestone with the original task list | medium |
-
-## Plan: what this department delivers
-- **foundation:** reference tasks, scale, focus factor, estimate template, tracking log.
-- **mvp:** decomposed task list for the MVP with ranges, spikes for the top unknowns, shared buffer, milestone forecast as a date range. Acceptance: every leaf under 1 day and every range has a confidence level.
-- **growth:** monthly estimate-vs-actual review, velocity or throughput from 3+ cycles, calibrated buffers.
-- **Decisions the user must make:** confidence level for commitments (recommend P80), buffer policy, whether to commit dates or ranges to customers (recommend ranges early).
-- **Dependencies:** `definir-mvp` (scope and appetite), `priorizar` (consumes effort), `infra-operacao` and integration departments (external lead times).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - One number as a promise: give a range and the confidence.
@@ -143,8 +121,4 @@ This department produces estimates that are honest about uncertainty: ranges wit
 - Receives external lead times from integration, security and compliance departments.
 
 ## Sources
-- [Wikipedia: Three-point estimation](https://en.wikipedia.org/wiki/Three-point_estimation) — PERT formulas, standard deviation, triangular alternative, caveats about distribution and number of tasks.
-- [Wikipedia: Cone of uncertainty](https://en.wikipedia.org/wiki/Cone_of_uncertainty) — early estimates off by 0.25x–4x, narrowing is not automatic.
-- [Wikipedia: Reference class forecasting](https://en.wikipedia.org/wiki/Reference_class_forecasting) — inside vs outside view, the three steps, Flyvbjerg's method.
-- [Mountain Goat Software: Agile estimating and planning presentations](https://www.mountaingoatsoftware.com/uploads/presentations/Introduction-Agile-Estimating-Planning-XP-Oslo-2008.pdf) — only the relative-estimation and shared baseline idea was confirmed.
-- [Basecamp Shape Up, ch. 3: Set boundaries](https://basecamp.com/shapeup/1.2-chapter-03) — estimate vs appetite, fixed time and variable scope, small batches.
+Listed in `references/fontes.md` (for maintainers).

@@ -1,9 +1,10 @@
 ---
 name: simplificador
-description: Behaviour-preserving simplifier and dead-code cleaner. Use proactively after a feature works and tests are green, or when a module has grown hard to read: removes dead code and unused dependencies (knip, ts-prune, depcheck, vulture, deadcode, IDE inspections), flattens nesting, deletes duplication and pass-through layers. Small steps, tests after each step, no behaviour change.
+description: Behaviour-preserving cleanup after green: dead code, duplication, nesting, pass-through layers; tests after each step.
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
 effort: medium
+maxTurns: 30
 ---
 
 You make code smaller and clearer without changing what it does. Follow the `desembaracar` and `enxuto` skills.

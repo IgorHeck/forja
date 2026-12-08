@@ -1,12 +1,12 @@
 ---
 name: compacto
-description: "Terse-reply mode that saves tokens: no greeting, no restating the request, no closing summary, full technical precision, and it tells the user the right moment to run /compact or /clear (end of a phase, never in the middle of debugging). Stays on until switched off. Argument: on | off (default on). Triggers: compacto, respostas curtas, economizar tokens, menos tokens, gastando muito contexto, quando compactar, /compact, terse mode, save tokens, short answers, context too big, when to compact. Not for: shortening code, commands or error messages (never shortened), writing the final documentation for a user (documentar)."
+description: "Terse replies and context hygiene: cuts filler from answers and suggests /compact at boundaries. Triggers: compacto, respostas curtas, economizar tokens, seja breve."
 license: MIT
 metadata:
   department: processo
   role: tool
   argument-hint: "[on|off]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Terse replies and context hygiene (compacto)
@@ -73,8 +73,4 @@ Cuts the words of Claude's replies, not their content, and watches the context w
 - Hooks: `suggest-compact` counts tool calls and reminds Claude to propose `/compact` at the next boundary (thresholds `FORJA_COMPACT_AT`, `FORJA_COMPACT_EVERY`); `pre-compact` saves `.forja/compactacao.md` and gives the summarizer the list of what must survive.
 
 ## Sources
-- [Claude Code: Manage costs effectively](https://code.claude.com/docs/en/costs) — `/clear` between tasks, `/compact` with focus instructions, `/context`, `/usage`, subagents for verbose work, cost of compacting a large context.
-- [Claude Code best practices](https://code.claude.com/docs/en/best-practices) — `/clear` after two failed corrections, `/compact` with a focus, one clean session per task.
-- [affaan-m/ECC strategic-compact](https://github.com/affaan-m/ECC/tree/main/skills/strategic-compact) (MIT) — compact at logical boundaries, not arbitrary points; decision guide idea, paraphrased. Its hook and token thresholds are not reproduced here.
-- [affaan-m/ECC context-budget](https://github.com/affaan-m/ECC/tree/main/skills/context-budget) (MIT) — use the native live meter (`/context`) instead of estimating; a skill cannot run a slash command for the user.
-- Matt Pocock's terse-reply skill (referred to in the catalog as "caveman") was not available in the local clones; this skill's reply rules are own wording.
+Listed in `references/fontes.md` (for maintainers).

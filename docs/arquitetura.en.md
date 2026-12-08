@@ -16,6 +16,10 @@ How forja's pieces connect, why each exists and where each responsibility lives.
 
 Why split it this way? Each kind of knowledge has a right moment: a style standard must be present *while* writing (rule); a long procedure only when needed (skill); an independent review is better without the whole conversation in the way (agent); a secret check cannot depend on the model remembering (hook); and running `mvnw test` must give the same result every time (script).
 
+## 1.1 Cost as a principle
+
+Every piece is designed to spend little: short descriptions (rare skills do not even enter the context), lean bodies with details in `references/`, language rules only for their file type, hooks and scripts outside the model and a per-project **spending level** (`baixo`, `medio`, `alto`) that caps how many agents run and on which model. Details in [custos.en.md](custos.en.md).
+
 ## 2. Overview
 
 ```mermaid
@@ -90,10 +94,11 @@ flowchart LR
 
 | Event | Hook | Can block? | Typical output |
 | --- | --- | --- | --- |
-| SessionStart | `session-start` | no | note with active changes, saved session note, stack and missing rules |
+| SessionStart | `session-start` | no | note with the spending level, active changes, saved session note and missing rules |
 | UserPromptSubmit | `forja-router` | no (note only) | "run the diretor in triage mode" |
 | PreToolUse (Bash) | `git-guard`, `bash-guard` | yes (`deny`/`ask`) | asks before `rm -rf /`, denies a commit with a secret |
 | PreToolUse (Edit/Write) | `edit-guard` | yes | denies a secret in content, asks before touching `.eslintrc` |
+| PreToolUse (Bash) | `output-trim` | no (rewrites) | tests and builds return only the last N lines, with the real exit code |
 | PostToolUse (Edit/Write) | `post-edit` | no | flags `console.log`; formats when `FORJA_FORMAT=on` |
 | PostToolUse (all) | `suggest-compact` | no | reminds to compact at the next boundary |
 | PreCompact | `pre-compact` | no (could, does not) | writes `.forja/compactacao.md` and instructs the summary |
@@ -127,11 +132,12 @@ Specific beats general: a `golang/` rule may contradict `common/` (for example p
 .claude-plugin/        plugin.json and marketplace.json
 skills/<name>/         SKILL.md (English, loaded) + references/
 pt-br/                 Portuguese reading copies of skills; pt-br/regras/ for rules
-agents/                26 agents (front matter: model, tools, effort)
+agents/                26 agents (front matter: model, effort, maxTurns, tools)
 rules/<set>/           13 rule sets (paths: front matter on languages)
-hooks/                 hooks.json, hooks.metadata.json, *.mjs, lib/runtime.mjs
-scripts/               forja-check, forja-regras, forja-status, forja-doctor
-scripts/lib/           frontmatter, schema, patterns, stack, changes (shared)
+hooks/                 hooks.json, hooks.metadata.json, *.mjs (10 hooks), lib/runtime.mjs
+templates/agents/      Explore.md (optional Haiku Explore)
+scripts/               forja-check, forja-regras, forja-nivel, forja-custo, forja-status, forja-doctor
+scripts/lib/           frontmatter, schema, patterns, stack, changes, nivel (shared)
 scripts/ci/validate.mjs  repository validator
 schemas/               JSON Schemas (skill, agent, rule, hooks, config, rules manifest)
 tests/                 node:test for hooks, scripts and libraries
@@ -150,3 +156,5 @@ docs/                  this documentation (pt + en)
 | `hooks.metadata.json` separate from `hooks.json` | Claude Code rejects unknown keys in `hooks.json`; the validator joins both | ids inside `hooks.json` (breaks loading) |
 | Shared libraries between hooks and scripts | one notion of "secret" and "stack" | one regex per hook (they drift) |
 | Few agents, each with a clear role | easy to choose and to maintain | one agent per framework and variant (confusing catalog) |
+| Spending level stored in a file and announced by hooks | survives new conversations without relying on memory | a loose environment variable (forgotten) |
+| Rare skills command-only | their description takes no context until called | all visible (~4k more tokens per message) |

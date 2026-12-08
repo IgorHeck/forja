@@ -1,12 +1,12 @@
 ---
 name: propor
-description: "The fast path of the forja change workflow: from a request to every planning artifact at the right rigor in one go, then STOP. Confirms the change name and rigor (leve, padrao, completo; uses the diretor triage if present), checks forja/ exists, loads config context and rules, calls especificar (proposal + delta specs), impacto, planejar (design when required + tasks) in dependency order, runs verificar in change mode on the plan, and shows a summary table with the decisions for the user. Leve rigor writes only proposal.md and tasks.md. Never edits code. Argument: the request or a change name. Triggers: propor, nova mudança, quero fazer, planeja essa mudança, o que vai mudar, preciso de, vamos criar, propose, new change, plan this change, all artifacts. Not for: thinking before deciding (explorar), applying (aplicar), a single artifact (especificar, impacto, planejar)."
+description: "Fast path of a forja change: writes proposal, delta specs, impact, design and tasks in forja/changes/<name>/, then stops for approval. Triggers: propor, nova funcionalidade, mudar comportamento, propose a change."
 license: MIT
 metadata:
   department: processo
   role: tool
   argument-hint: "<request or change-name> [leve|padrao|completo]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Propose a change (propor)
@@ -93,7 +93,4 @@ Próximo passo: responda as decisões; depois "aplica add-lista-espera" para imp
 - `aplicar`: next step, only after a new explicit request. `arquivar`: after applying.
 
 ## Sources
-- [OpenSpec propose skill](https://github.com/Fission-AI/OpenSpec/blob/main/skills/openspec-propose/SKILL.md) — one-step artifact generation, planning boundary, ambiguity rule (MIT, Fission AI)
-- [OpenSpec opsx workflow](https://github.com/Fission-AI/OpenSpec/blob/main/docs/opsx.md) — propose, apply, archive flow (MIT, Fission AI)
-- [OpenSpec spec-driven schema](https://github.com/Fission-AI/OpenSpec/blob/main/schemas/spec-driven/schema.yaml) — artifact order and instructions (MIT, Fission AI)
-- Local: /home/claude/novos/Fission-AI_OpenSpec/skills/openspec-propose/SKILL.md, docs/opsx.md
+Listed in `references/fontes.md` (for maintainers).

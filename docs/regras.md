@@ -19,7 +19,7 @@ flowchart LR
 
 ## Camadas e escopo
 
-- `common/` não tem front matter: carrega **em toda sessão**. Por isso é curta (7 arquivos, ~16 KB).
+- `common/` não tem front matter: carrega **em toda sessão**. Por isso é curta (7 arquivos, ~8 KB).
 - Cada linguagem tem front matter `paths:` e carrega **só quando o Claude mexe em arquivos que casam** — trabalhar num `.java` traz as regras Java, não as de Python.
 - O específico vence o geral: `golang/` pode contrariar `common/`; as suas regras em `.claude/rules/projeto/` vencem as da forja.
 

@@ -4,6 +4,7 @@ Created by `mudanca iniciar` from a draft written after reading the repository, 
 
 ```yaml
 language: pt-BR            # language of artifact text; paths, ids and delta keywords stay in English
+nivel: medio               # token spending level: baixo | medio | alto (skill nivel)
 context: |                 # project facts injected into every artifact; max ~50 KB (aim for under 2 KB)
   Stack: ...
 rules:                     # per artifact id: proposal | specs | impact | design | tasks
@@ -21,6 +22,7 @@ departments:
 | Field | Meaning | Rules |
 | --- | --- | --- |
 | `language` | language of the text inside artifacts and reports | default `pt-BR`; do not translate identifiers or delta keywords |
+| `nivel` | the project's token spending level | `baixo`, `medio` (default) or `alto`; set with `/forja:nivel`; `iniciar` keeps an existing value |
 | `context` | background every artifact must respect | facts the code cannot show: stack with versions, conventions, constraints, legal context. Max ~50 KB; if a fact is in `package.json` or the schema, do not repeat it. Treated as constraints, never copied into artifacts |
 | `rules.<artifact>` | extra rules for one artifact | list of short imperative strings; apply only when that artifact is written; never override the planning boundary |
 | `rigor.default` | rigor when triage gives none | `padrao` unless the team is tiny and changes are small |

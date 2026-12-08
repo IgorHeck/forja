@@ -1,8 +1,8 @@
 {
   "name": "forja",
   "displayName": "Forja",
-  "version": "0.2.0",
-  "description": "Igor's plugin for building systems end to end: 97 skills organised as departments and coordinated by the diretor (change workflow, stacks Java/Spring, Angular, Node/TypeScript, Python, Go, .NET, testing, security, Brazil), 26 agents (per-stack reviewers, verifier, test writers, build fixer), safety and quality hooks with profiles, path-scoped coding rules for 13 stacks installed by a script, and zero-dependency scripts (verification loop, rules installer, doctor).",
+  "version": "0.3.0",
+  "description": "Igor's plugin for building systems end to end with low token cost: 98 skills organised as departments and coordinated by the diretor, a per-project spending level (baixo, medio, alto), 26 agents with the right model each (Haiku, Sonnet, Opus), safety and quality hooks, path-scoped coding rules for 13 stacks and dependency-free scripts.",
   "author": {
     "name": "Igor Henrique Heck",
     "url": "https://github.com/IgorHeck"
@@ -10,5 +10,47 @@
   "homepage": "https://github.com/IgorHeck/forja#readme",
   "repository": "https://github.com/IgorHeck/forja",
   "license": "MIT",
-  "keywords": ["skills", "agents", "hooks", "rules", "orchestration", "java", "spring", "angular", "typescript", "testing", "saas", "lgpd", "brasil"]
+  "keywords": [
+    "skills",
+    "agents",
+    "hooks",
+    "rules",
+    "orchestration",
+    "java",
+    "spring",
+    "angular",
+    "typescript",
+    "testing",
+    "saas",
+    "lgpd",
+    "brasil"
+  ],
+  "agents": [
+    "./agents/analista-testes.md",
+    "./agents/arquiteto.md",
+    "./agents/auditor-seguranca.md",
+    "./agents/cacador-falhas-silenciosas.md",
+    "./agents/cacador-falhas.md",
+    "./agents/documentador.md",
+    "./agents/executor-e2e.md",
+    "./agents/explorador.md",
+    "./agents/mentor.md",
+    "./agents/otimizador-performance.md",
+    "./agents/pesquisador-docs.md",
+    "./agents/planejador.md",
+    "./agents/resolvedor-build.md",
+    "./agents/revisor-angular.md",
+    "./agents/revisor-banco.md",
+    "./agents/revisor-csharp.md",
+    "./agents/revisor-go.md",
+    "./agents/revisor-java.md",
+    "./agents/revisor-python.md",
+    "./agents/revisor-react.md",
+    "./agents/revisor-typescript.md",
+    "./agents/revisor-vue.md",
+    "./agents/revisor.md",
+    "./agents/simplificador.md",
+    "./agents/testador.md",
+    "./agents/verificador.md"
+  ]
 }

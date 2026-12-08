@@ -4,6 +4,31 @@
 
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/).
 
+## 0.3.0 — 2026-12-08
+
+Token savings as a priority and a per-project spending level. Fixed cost per message from ~26k to ~6.3k tokens (−75%). Details in [docs/custos.en.md](docs/custos.en.md).
+
+### Added
+- **Spending level** `baixo` | `medio` | `alto`: `nivel` skill (`/forja:nivel`), `forja-nivel.mjs` script, `nivel` field in `forja/config.yaml`, personal (`.forja/nivel`) and session (`.forja/nivel-sessao`) scopes, per task (`forja alto: ...`, "capricha", "faz no barato") and user default (`FORJA_NIVEL`). Announced by `session-start` in every conversation and repeated by `forja-router` on every request.
+- **`output-trim` hook**: tests and builds return only the last 40/80/200 lines (by level), with the real exit code.
+- **`forja-custo.mjs` script**: estimated context cost (fixed, on demand, agents per model).
+- **Haiku Explore**: `templates/agents/Explore.md` + `forja-doctor --instalar-explore`.
+- **Token budgets in the validator**: description ≤ 320, visible descriptions ≤ 18k, agents ≤ 4.5k, `common` ≤ 9k, skill body ≤ 24k characters.
+- `docs/custos.md` (PT/EN), a `README.md` in every folder, `tests/nivel.test.mjs`.
+
+### Changed
+- **Descriptions** of every skill at most 300 characters (80k → 14.7k characters in context) and agents in one sentence (7.8k → 3k).
+- **15 command-only skills** (`disable-model-invocation`): pesquisar-mercado, estimar, pagamentos-polar, feedback-clientes, notas-cliente, retrospectiva, regras, nivel, modelos, escrever-skill, criar-mcp, logo, video-lancamento, engenharia-reversa, saas-boilerplate.
+- **Skill bodies** 23% smaller: review checklist and phase deliverables in `references/revisao-e-plano.md`, sources in `references/fontes.md`.
+- **`diretor`** 21.8k → 13.3k characters: spending-level table, safety floor, model escalation rule, triage line with cost; revisar/montar/continuar/encaminhar flows in `references/fluxos.md`.
+- **Agent models and limits**: all with `effort` and `maxTurns`; `verificador` on Haiku (the script does the work); `revisor-banco`, `cacador-falhas`, `otimizador-performance` from high to medium; `mentor` only at rigor completo.
+- **Registry**: 8 departments from Opus to `sonnet+` (Opus only at level alto); `homologacao` and `analytics-produto` on Haiku; at level baixo departments run without subagents.
+- `revisar`, `impacto` and `verificar` sized to the level.
+- **`common` rules** from 15.7k to 7.6k characters, with a direct-answers rule.
+- Shorter `forja-router` and `session-start` notes.
+- `plugin.json` lists agents explicitly.
+- Every skill at `forja-version: 0.3.0`.
+
 ## 0.2.0 — 2026-12-08
 
 Full revision after a complete read of Everything Claude Code (ECC): forja goes from "skills + 2 hooks" to a plugin with rules, per-stack agents, profiled hooks, scripts, schemas, tests and CI — all connected to the director. Comparison in [docs/comparativo-ecc.en.md](docs/comparativo-ecc.en.md).

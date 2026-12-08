@@ -1,11 +1,11 @@
 ---
 name: trilha-auditoria
-description: Design and review audit trails (who read, created, changed or deleted sensitive records such as prontuário, appointments, financial data) - event schema with actor, tenant, timestamp, action, record, before/after diff, IP, user agent, reason; append-only and tamper-evident storage (hash chain, WORM), separation from application logs, retention (Lei 13.787/2018, CFM, Marco Civil), auditing access to the audit log itself, investigation queries, async writes and partitioning. Engineering guidance, not legal advice; a lawyer or DPO must validate retention. Triggers - trilha de auditoria, log de auditoria, audit log, audit trail, quem acessou o prontuário, histórico de alterações, rastreabilidade, imutável, append-only, hash encadeado, WORM, accountability LGPD. Not for - application/debug logs (observabilidade), privacy program (lgpd).
+description: "Audit trail: who accessed or changed what, integrity, retention, health records. Triggers: trilha de auditoria, log de acesso, quem alterou, audit log."
 license: MIT
 metadata:
   department: seguranca-conformidade
   argument-hint: "[review|plan] <system, repository path or entity set>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Audit trail: who did what to which record, provably
@@ -101,39 +101,8 @@ If invoked without a mode, infer it. Read the Project Profile first; do not ask 
 2. Every report states its filter, time range and generator, and is exported with a hash so the result can be proven later.
 3. Alert on patterns: more than N patient records opened per hour by one user (start with 50/hour and tune), access to a record with no appointment relationship, mass export, support access without ticket.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | An audit store exists, separate from app logs | Find audit schema/table; compare with logger config | critical |
-| 2 | Reads of prontuário are logged | Trigger a read in test; look for event; grep repository layer | critical |
-| 3 | Create, update, delete of sensitive entities are logged | Run CRUD on each sensitive model, count events | critical |
-| 4 | Events carry actor, tenant, timestamp, action, entity, IP, user agent, request id | Inspect schema and a sample row | high |
-| 5 | Update events hold diff or version pointers; no clinical text duplicated | Inspect update events | medium |
-| 6 | Reason captured for break-glass, export, delete, impersonation | Read code path, try without reason | high |
-| 7 | Application role cannot UPDATE/DELETE audit rows | `\dp`, role grants, attempt UPDATE as app role | critical |
-| 8 | Trigger or policy blocks update/delete | `\d+ audit_event` triggers | medium |
-| 9 | Hash chain or WORM present and verified | Verify job, last successful run, anchor location | high |
-| 10 | Chain head anchored outside the DB | Check object-lock bucket or external timestamp | medium |
-| 11 | Audit insert is in the same transaction/outbox as the change | Read service code; rollback test | high |
-| 12 | Failed audit write blocks sensitive writes | Simulate audit DB outage | high |
-| 13 | Access to the audit log is restricted and itself logged | Roles; read the query endpoint code | high |
-| 14 | No secrets, passwords or full documents in events | Sample events; grep masking function | high |
-| 15 | Retention table with legal reference exists; no unreviewed deletion job | Retention docs; cron/jobs | high |
-| 16 | Partitioning and indexes exist; future partitions created | `\d+`, scheduled job, alert | medium |
-| 17 | Server-side UTC time and NTP | Column default, infra config | low |
-| 18 | Investigation reports available to DPO role | Endpoints/reports exist and tested | medium |
-| 19 | Denied attempts and authentication events recorded | Test failed login and forbidden access | medium |
-| 20 | Tenant isolation in audit queries | Query as tenant A, look for tenant B events | critical |
-| 21 | Backup/restore of the audit store tested | Restore record or runbook | medium |
-| 22 | Disposal/anonymisation (DSR) events are recorded permanently | Run a DSR deletion in test | high |
-
-## Plan: what this department delivers
-- **foundation:** entity/action matrix, event schema and migration (partitioned, append-only grants), request context middleware, writer library, rule "no sensitive endpoint without audit", retention table with OPEN QUESTIONs sent to the lawyer.
-- **mvp:** coverage of prontuário, appointments, patients, payments, permissions, auth, exports; hash chain with daily verify; audit-log access control and self-audit; patient-access and user-activity reports for the DPO; tests for tamper and rollback.
-- **growth:** external anchoring and WORM archival, anomaly alerts, patient-facing access history (if approved), SIEM export, SBIS/CFM certification mapping if pursued, yearly restore drill.
-
-Decisions the user usually has to make: log every read vs only full-record opens (recommend: log opens and exports, count list calls); synchronous vs async for reads (recommend: sync for prontuário opens, async for the rest); hash chain in PostgreSQL vs managed ledger vs object-lock only (recommend: PostgreSQL chain plus daily anchor to Object Lock); retention per class; whether patients see an access history.
-Dependencies: `lgpd` (inventory, retention, DSR events), `modelar-banco` (versioned clinical tables, partitioning), `seguranca` (roles, break-glass), `infra-como-codigo` (WORM storage, backup), `documentos-legais` (privacy policy mentions of access logging).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Using the application logger (`console.log`, Winston) as the audit trail; use a dedicated store.
@@ -152,8 +121,4 @@ Dependencies: `lgpd` (inventory, retention, DSR events), `modelar-banco` (versio
 - `documentos-legais`: privacy policy states that access is logged.
 
 ## Sources
-- [Lei 13.787/2018](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/L13787.htm) — art. 2 integrity/authenticity/confidentiality, art. 4 protection against unauthorised access and alteration, art. 6 retention of at least 20 years and recording of final disposal.
-- [Lei 12.965/2014 (Marco Civil da Internet)](https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2014/lei/l12965.htm) — arts. 10, 13, 15 on log retention (1 year connection logs, 6 months application access logs).
-- [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm) — art. 6, X accountability, art. 37 processing records, art. 40 log standards, art. 46 security.
-- [Resolução CFM 1.821/2007](https://sistemas.cfm.org.br/normas/arquivos/resolucoes/BR/2007/1821_2007.pdf) — arts. 2-5 and 7-8 on digitised records, NGS2, digital signature, retention; amended by Res. CFM 2.218/2018.
-- [Parecer CFM 19/2026](https://portal.cfm.org.br/wp-content/uploads/2026/06/19_2026.pdf) — CFM reading of 20-year retention, disposal record and NGS2 reference (an opinion, not a resolution).
+Listed in `references/fontes.md` (for maintainers).

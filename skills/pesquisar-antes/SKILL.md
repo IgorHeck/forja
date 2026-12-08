@@ -1,11 +1,11 @@
 ---
 name: pesquisar-antes
-description: "Research before building: before writing a new utility, integration or dependency, search the project itself, then the package registries and existing skills or MCP servers, and read the official documentation for the installed version instead of recalling an API from memory. Ends with a one-line decision: adopt, extend or build. Loads on its own, no command. Triggers: pesquisar antes, já existe uma lib, qual biblioteca usar, adicionar dependência, integrar com, ver a documentação oficial, versão instalada, search first, does a library exist, add a dependency, check the docs, official docs, API from memory. Not for: market research for a product (pesquisar-mercado), choosing between architectures (decidir)."
+description: "Research before coding: existing helper, framework feature, maintained library, official docs for the version in use. Triggers: já existe biblioteca?, pesquisar antes, search first."
 license: MIT
 metadata:
   department: processo
   role: tool
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Research before building (pesquisar-antes)
@@ -78,7 +78,4 @@ Stops two expensive habits: writing code that a maintained package already provi
 - `planejar` — consumes the decision and doc links for the plan.
 
 ## Sources
-- [affaan-m/ECC search-first](https://github.com/affaan-m/ECC/tree/main/skills/search-first) (MIT) — need, search, evaluate, adopt/extend/compose/build decision matrix; paraphrased.
-- [addyosmani/agent-skills source-driven-development](https://github.com/addyosmani/agent-skills/tree/main/skills/source-driven-development) (MIT) — detect stack and versions, fetch the specific official page, source hierarchy, cite sources.
-- [Claude Code best practices](https://code.claude.com/docs/en/best-practices) — give Claude something to check against and the facts it cannot see.
-- [npm docs: npm-view and npm-audit](https://docs.npmjs.com/cli/v10/commands/npm-view) — registry inspection commands named in the workflow.
+Listed in `references/fontes.md` (for maintainers).

@@ -1,11 +1,11 @@
 ---
 name: performance
-description: "Finds and fixes slowness by measuring first: Core Web Vitals (LCP, INP, CLS at p75), PostgreSQL query plans with EXPLAIN (ANALYZE, BUFFERS), N+1 queries with Prisma, request waterfalls, bundle size, React re-renders, caching pointers. Baseline, one change, re-measure, keep or revert; no optimisation without a number. The argument is the target (page, route, query or flow). Triggers: performance, lento, lentidão, otimizar, query lenta, N+1, bundle grande, Core Web Vitals, LCP, INP, CLS, EXPLAIN, índice, demora para carregar, slow page, slow query, optimize, speed up. Not for: finding a functional bug (diagnosticar), load/stress testing (testes-carga), cache design (cache), cloud cost (custos-cloud)."
+description: "Performance, measure first: find the bottleneck (queries, N+1, bundle, rendering), fix, measure again. Triggers: lento, performance, otimizar, demora, slow."
 license: MIT
 metadata:
   department: qualidade
   argument-hint: "[review|plan] <page, route, query or flow that is slow>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Performance
@@ -90,33 +90,8 @@ This department owns speed that users and servers feel: page load and interactio
 
 Read the ledger before proposing an experiment so a discarded idea is not tried again. The numbers above are an illustration of the format, not measurements.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Performance targets exist for key pages and endpoints | Look in docs, README, CI budgets | medium |
-| 2 | Field data (RUM or CrUX) is collected for LCP, INP and CLS | Search for `web-vitals`, analytics, PageSpeed report | medium |
-| 3 | No N+1 in list and detail handlers | Read loops containing ORM calls; enable query logging and count queries per request | high |
-| 4 | All list endpoints paginate with bounded page size | Read handlers and query params | high |
-| 5 | Foreign keys and frequent filters have indexes | Compare schema indexes with query `where`/`orderBy` | high |
-| 6 | Slow queries are known | `pg_stat_statements` enabled or slow-query log configured | medium |
-| 7 | No `SELECT *`-style over-fetching of wide columns in lists | Read selects/includes | low |
-| 8 | Independent async calls run in parallel | Grep sequential `await` chains | medium |
-| 9 | Heavy work runs in jobs, not in the request | Read handlers that send e-mail, build PDFs, import files | high |
-| 10 | The LCP image is not lazy-loaded and images have dimensions | Read image tags and components | medium |
-| 11 | Bundle size is measured and within budget | Run the analyzer; compare with 200 KB gzipped initial JS | medium |
-| 12 | Heavy libraries are lazy-loaded or server-only | Check analyzer for large modules in the initial route | medium |
-| 13 | Long lists are virtualised or paginated in the UI | Read list components | medium |
-| 14 | Connection pool is sized under the database limit | Read pool config and instance count | high |
-| 15 | Caches have keys that include tenant and user scope and an invalidation rule | Read cache calls (see `cache`) | high |
-| 16 | A performance budget or alert guards regressions | CI config, monitoring | low |
-| 17 | Past optimisations are recorded with numbers | Look for `PERF.md` or PR notes | low |
-
-## Plan: what this department delivers
-- **foundation:** the stack choices that avoid common slowness (indexes on foreign keys, pagination helpers, query logging in development, server rendering by default, image component with dimensions); target metrics per critical flow.
-- **mvp:** RUM for Core Web Vitals; `pg_stat_statements`; bundle analysis in the release checklist; a first budget (initial JS, API p95); N+1 check in review.
-- **growth:** automated budgets in CI, a quarterly slow-query review, caching and read-replica decisions driven by measurements, load tests (`testes-carga`).
-
-Decisions the user usually has to make: the target for each key flow, whether to buy a RUM or APM service or self-host (recommend the free field data from Chrome UX Report plus `web-vitals` first), and which latencies matter more than cost. Depends on `modelar-banco` (indexes), `cache`, `jobs-filas`, `observabilidade`, `testes-carga` and `lancar`.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Adding `useMemo`, `memo` or indexes "for safety"; each one is cost without evidence.
@@ -139,14 +114,4 @@ Decisions the user usually has to make: the target for each key flow, whether to
 - To `revisar`: perf findings in a diff (N+1, unbounded lists).
 
 ## Sources
-- [web.dev: Web Vitals](https://web.dev/articles/vitals) — thresholds (LCP 2.5 s, INP 200 ms, CLS 0.1), 75th percentile, field versus lab, lab proxy for INP.
-- [web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp) — the four LCP subparts and their shares, `fetchpriority="high"`, never lazy-load the LCP image.
-- [web.dev: Optimize Interaction to Next Paint](https://web.dev/articles/optimize-inp) — input delay, processing, presentation delay; yielding; start from field data.
-- [PostgreSQL docs: EXPLAIN](https://www.postgresql.org/docs/current/sql-explain.html) — ANALYZE executes the statement (use a transaction and rollback), BUFFERS, estimate versus actual rows, stale statistics.
-- [PostgreSQL docs: pg_stat_statements](https://www.postgresql.org/docs/current/pgstatstatements.html) — enabling and key columns.
-- [Prisma docs: query optimization](https://www.prisma.io/docs/orm/prisma-client/queries/query-optimization-performance) — n+1 fixes (`include`, `in`, `relationLoadStrategy: "join"`, `findUnique` batching).
-- [Prisma docs: logging](https://www.prisma.io/docs/orm/prisma-client/observability-and-logging/logging) — query log events and `duration`.
-- [Next.js docs: package bundling](https://nextjs.org/docs/app/guides/package-bundling) — `next analyze`, `@next/bundle-analyzer`, `optimizePackageImports`, moving rendering work to Server Components.
-- [addyosmani/agent-skills: performance-optimization](https://github.com/addyosmani/agent-skills) (MIT; local clone) — measure-fix-verify loop, keep-or-revert rule, attempt ledger, starting budgets; paraphrased.
-- [ECC: agents/performance-optimizer.md](https://github.com/affaan-m/ECC) (MIT; local clone) — analysis command ideas.
-- Vercel react-best-practices and vercel-optimize (local clone novos/vercel-labs_agent-skills): idea only, no licence; used for the ideas "remove waterfalls first" and "metrics before code", all facts taken from the official docs above.
+Listed in `references/fontes.md` (for maintainers).

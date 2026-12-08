@@ -1,11 +1,11 @@
 ---
 name: seo
-description: "SEO for the public pages of a SaaS (landing, pricing, blog, help center) - technical SEO (crawlability, robots.txt, sitemap.xml, canonical URLs, status codes, SSR/SSG in Next.js), Core Web Vitals, metadata (title, description, Open Graph), schema.org JSON-LD (Organization, SoftwareApplication, Breadcrumb; FAQ rich results are no longer shown), hreflang, search-intent content, local SEO for clinics (Google Business Profile) and Search Console. Use to build, audit or plan search visibility. Triggers: SEO, otimização para buscadores, indexação, sitemap, robots.txt, canonical, meta tags, Open Graph, dados estruturados, Core Web Vitals, Search Console, Google Meu Negócio, landing page, blog, structured data, hreflang. Not for - product analytics (analytics-produto), paid ads, pages behind login, general performance (performance)."
+description: "Findable public pages: metadata, sitemap, robots, structured data, Core Web Vitals. Triggers: SEO, Google, sitemap, meta tags, ranking."
 license: MIT
 metadata:
   department: crescimento-producao
   argument-hint: "[review|plan] <site URL, repo path or page type>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # SEO for public pages
@@ -117,47 +117,8 @@ This department makes the public side of the product (landing, pricing, blog, he
 49. Set alerts for sudden drops in indexed pages, spikes in 404/5xx, or CWV regressions; compare before/after when changing templates, and keep a change log of SEO-relevant releases.
 50. Keep staging out of the index (password, `noindex` header, robots block) and make a deploy check that fails if production serves `noindex` on public pages.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Main content of public pages is in the initial HTML | `curl -s URL` and look for the h1 and body text | high |
-| 2 | Internal navigation uses `<a href>` | inspect HTML and links | medium |
-| 3 | Status codes correct (200, 301, 404/410), no soft 404 | `curl -I` samples; Search Console reports | high |
-| 4 | Authenticated app, admin and staging are not indexable | check noindex headers, login walls, robots | critical |
-| 5 | `robots.txt` exists, blocks private areas, lists the sitemap, does not block needed assets | open `/robots.txt` | high |
-| 6 | `sitemap.xml` contains only canonical, indexable, 200 URLs | fetch and sample | medium |
-| 7 | Each page has a unique title and description | crawl, check duplicates | medium |
-| 8 | One `<h1>` per page | crawl | low |
-| 9 | Canonical is absolute, self-referencing and in the initial HTML | view source | high |
-| 10 | URL variants redirect with one 301 | test http, www, slash, uppercase | medium |
-| 11 | Open Graph tags and image present | social preview or view source | low |
-| 12 | `lang` set; hreflang only if multilingual and reciprocal | view source | low |
-| 13 | JSON-LD valid, visible-content based, sanitized | Rich Results Test; check injection code | medium |
-| 14 | No fabricated ratings or reviews in markup | read structured data | high |
-| 15 | No reliance on FAQ rich result | grep `FAQPage` | low |
-| 16 | LCP, INP, CLS pass at p75 on mobile | Search Console CWV or PageSpeed field data | medium |
-| 17 | Images sized, optimised, lazy except LCP | inspect `next/image` usage | medium |
-| 18 | Third-party scripts do not hurt INP | Lighthouse and trace | medium |
-| 19 | Search Console verified, sitemap submitted | check access | medium |
-| 20 | Indexing coverage reviewed; key pages indexed | Search Console | medium |
-| 21 | One intent per page, no cannibalisation | compare queries per page | low |
-| 22 | Health claims reviewed by a professional | read pages | high |
-| 23 | Google Business Profile verified and consistent with the site (clinics) | check profile and NAP | medium |
-| 24 | Production does not serve `noindex` on public pages | deploy check, fetch headers | critical |
-
-## Plan: what this department delivers
-**Foundation**
-- Route table (indexable vs private), rendering choice (SSG/ISR for public pages), URL scheme, canonical host, `robots.ts`, `sitemap.ts`, metadata helper with titles, descriptions, canonical and OG; noindex on the app and staging.
-
-**MVP**
-- Landing, pricing and one page per target specialty with intent-driven copy; Organization and BreadcrumbList JSON-LD; Core Web Vitals pass on mobile; Search Console and Business Profile set up; first 5-10 help articles.
-
-**Growth**
-- Blog programme tied to real customer questions; comparison pages; internal-linking review; hreflang and English version if needed; monthly Search Console review; CWV budget in CI; link-earning (partners, associations).
-
-**Decisions the user usually has to make:** subdomain vs subfolder for blog and help center (recommend subfolders on the main domain); languages; whether the help center is public (recommend yes); who writes and clinically reviews content; local pages per clinic.
-
-**Dependencies:** `react-boas-praticas` (rendering, performance), `containers-ambientes` and `cache` (redirects, headers, CDN), `analytics-produto` (privacy-friendly site analytics, consent), `lgpd` (cookie banner effect on CLS and consent), `notas-cliente` (public changelog page), `feedback-clientes` (content ideas).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Client-only rendering of landing pages - SSG/SSR the content.
@@ -179,21 +140,4 @@ This department makes the public side of the product (landing, pricing, blog, he
 - `feedback-clientes` provides: questions for content; `notas-cliente` provides: the public changelog URL.
 
 ## Sources
-- [Google Search Central - Introduction to robots.txt](https://developers.google.com/search/docs/crawling-indexing/robots/intro) - robots.txt manages crawling, is not a way to keep pages out of Google; use noindex.
-- [Google - Build and submit a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) - formats, 50 MB/50,000 URL limit, absolute URLs, lastmod, ignored priority and changefreq, submission as a hint.
-- [Google - Consolidate duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) - redirects, rel=canonical, self-referencing, absolute URLs, consistency.
-- [Google - JavaScript SEO basics](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics) - rendering, SSR/pre-rendering recommendation, `<a href>` links, soft 404s in SPAs.
-- [Google - HTTP status codes and network errors](https://developers.google.com/search/docs/crawling-indexing/http-network-errors) - handling of 200, redirects, 404/410, 5xx, soft 404.
-- [Google - Title links](https://developers.google.com/search/docs/appearance/title-link) - title element best practices.
-- [Google - Snippets and meta descriptions](https://developers.google.com/search/docs/appearance/snippet) - unique descriptions, no length limit, truncation.
-- [Google - Intro to structured data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) - JSON-LD recommended, visible content, Rich Results Test.
-- [Google - Structured data search gallery](https://developers.google.com/search/docs/appearance/structured-data/search-gallery) - supported types (Organization, Software app, Breadcrumb, Article, Local business).
-- [Google - Software app structured data](https://developers.google.com/search/docs/appearance/structured-data/software-app) - required name, offers.price, rating or review.
-- [Google - FAQ structured data](https://developers.google.com/search/docs/appearance/structured-data/faqpage) - page carries the May and June 2026 deprecation and removal entries for the FAQ rich result.
-- [Google - Localized versions (hreflang)](https://developers.google.com/search/docs/specialty/international/localized-versions) - methods, self-reference, return links, x-default, language and region codes.
-- [Google - Creating helpful, reliable, people-first content](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) - people-first content, E-E-A-T, YMYL accuracy for health.
-- [Google - Get started with Search Console](https://developers.google.com/search/docs/monitor-debug/search-console-start) - verification, performance, indexing, sitemaps, CWV and URL Inspection reports.
-- [web.dev - Web Vitals](https://web.dev/articles/vitals) - LCP, INP, CLS thresholds at the 75th percentile.
-- [Next.js - Metadata and OG images](https://nextjs.org/docs/app/getting-started/metadata-and-og-images) - `metadata`, `generateMetadata`, `robots`, `sitemap` and OG image file conventions.
-- [Next.js - JSON-LD guide](https://nextjs.org/docs/app/guides/json-ld) - script-tag approach, `<` sanitization, `schema-dts`.
-- [Google Business Profile Help - Improve your local ranking](https://support.google.com/business/answer/7091) - relevance, distance, prominence, verification, no paid ranking.
+Listed in `references/fontes.md` (for maintainers).

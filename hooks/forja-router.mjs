@@ -1,82 +1,51 @@
 #!/usr/bin/env node
 // forja router: UserPromptSubmit hook that makes the `diretor` skill fire on its own.
 //
-// Behaviour (decided by the first matching rule):
-//   1. Prompt starts with the word "forja"  -> always: run the diretor in triage mode.
-//   2. Prompt is a "/forja:<skill>" command -> the diretor checks that skill is the right one
-//                                              and adds the other skills the request needs.
-//   3. Anything else, inside a project      -> auto-triage hint (can be switched off).
+// Behaviour (first matching rule):
+//   1. Prompt starts with "forja" (optionally "forja baixo|medio|alto")  -> run the diretor triage.
+//   2. Prompt is "/forja:<skill>"                                        -> route check.
+//   3. Anything else inside a project                                    -> short auto-triage hint.
+// Every note carries the spending level in force (scripts/lib/nivel.mjs), so the director
+// sizes the work to it. Notes are kept short: this hook runs on every prompt.
 //
-// Env (set in the "env" block of settings.json):
-//   FORJA_AUTO=off     only rule 1 and 2 (no hint on ordinary prompts)
-//   FORJA_AUTO=prefix  same as off for ordinary prompts; kept as an explicit name
-//   FORJA_ROUTER=off   disable this hook completely
-//
-// The hook only ADDS a short note to the conversation; it never blocks or rewrites the prompt.
+// Env (settings.json "env"):
+//   FORJA_AUTO=off|prefix   only rules 1 and 2
+//   FORJA_ROUTER=off        disable this hook (same as FORJA_DISABLED_HOOKS=router)
+//   FORJA_HOOKS=off         disable every forja hook
 
-import { stdout, env, cwd } from "node:process";
-import { existsSync } from "node:fs";
-import { dirname, join, parse } from "node:path";
-import { hookEnabled, readInput } from "./lib/runtime.mjs";
+import { env } from "node:process";
+import { hookEnabled, readInput, addContext, quit } from "./lib/runtime.mjs";
+import { findProjectRoot } from "../scripts/lib/stack.mjs";
+import { resolveLevel, taskLevelFromPrompt } from "../scripts/lib/nivel.mjs";
 
-// FORJA_ROUTER=off is kept for compatibility; FORJA_DISABLED_HOOKS=router and FORJA_HOOKS=off also work.
-const mode = (env.FORJA_ROUTER || "on").toLowerCase();
-if (mode === "off" || !hookEnabled("router", "minimal")) process.exit(0);
-
+if ((env.FORJA_ROUTER || "on").toLowerCase() === "off" || !hookEnabled("router", "minimal")) quit();
 const input = await readInput();
-if (!input) process.exit(0);
-
 const prompt = typeof input?.prompt === "string" ? input.prompt.trim() : "";
-if (!prompt) process.exit(0);
+if (!prompt) quit();
 
-function emit(text) {
-  stdout.write(
-    JSON.stringify({
-      hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext: text },
-    })
-  );
-  process.exit(0);
+const root = findProjectRoot(input.cwd || process.cwd());
+const task = taskLevelFromPrompt(prompt);
+const { level, source } = resolveLevel(root, env, task);
+const nivel = `nível ${level}${source === "tarefa" ? " (só nesta tarefa)" : ""}`;
+
+// Rule 1: "forja ..." prefix (also "forja alto: ...").
+const prefix = /^forja(?![\w-])(?:\s+(?:baixo|m[eé]dio|alto)\b)?[\s:,.-]*/i;
+if (prefix.test(prompt)) {
+  const rest = prompt.replace(prefix, "").trim();
+  addContext("UserPromptSubmit", `forja: invoke forja:diretor (triagem) for: ${rest || "(empty: ask what they want)"} · ${nivel}. Show the triage line first.`);
 }
 
-// Rule 1: the word "forja" at the start (also "forja:" or "forja,").
-if (/^forja(?![\w-])[\s:,.-]*/i.test(prompt)) {
-  const rest = prompt.replace(/^forja(?![\w-])[\s:,.-]*/i, "").trim();
-  emit(
-    `forja: the user started the message with "forja". Invoke the forja:diretor skill now (Skill tool) in triage mode and follow it. The request is: ${rest || "(empty: ask what they want)"}. Do not start the work before the triage line is shown.`
-  );
-}
-
-// Rule 2: an explicit forja slash command.
+// Rule 2: explicit forja slash command.
 const slash = prompt.match(/^\/forja:([a-z0-9-]+)/i);
 if (slash) {
   const name = slash[1].toLowerCase();
-  if (name === "diretor") process.exit(0);
-  emit(
-    `forja: the user chose the skill "${name}". Before doing the work, use the diretor "route check" (one line): does "${name}" fit this request, and do other forja skills also need to run (for example impact, security, data, docs)? If another skill fits better, say so and use it. If more are needed, run them in the right order. Tell the user which skills you used and why, in one line.`
-  );
+  if (["diretor", "nivel", "ajuda"].includes(name)) quit();
+  addContext("UserPromptSubmit", `forja: route check for "${name}" (diretor rota): fits? companions needed? Say which skills run, in one line · ${nivel}.`);
 }
 
-// Rule 3: ordinary prompt, auto-triage.
+// Rule 3: ordinary prompt, auto-triage hint.
 const auto = (env.FORJA_AUTO || "on").toLowerCase();
-if (auto === "off" || auto === "prefix") process.exit(0);
+if (auto === "off" || auto === "prefix" || !root) quit();
+if (prompt.length < 15 || prompt.startsWith("/")) quit();
 
-// Skip very short messages ("ok", "sim", "continua") and slash commands of other plugins.
-if (prompt.length < 15 || prompt.startsWith("/")) process.exit(0);
-
-// Only inside a project: look for a marker in the working directory or its parents.
-const markers = [".git", "package.json", "pyproject.toml", "requirements.txt", "go.mod", "pom.xml", "build.gradle", "build.gradle.kts", "composer.json", "Gemfile", "Cargo.toml", "forja", "docs"];
-let dir = input.cwd || cwd();
-const root = parse(dir).root;
-let inProject = false;
-for (let i = 0; i < 6 && dir && dir !== root; i++) {
-  if (markers.some((m) => existsSync(join(dir, m)))) {
-    inProject = true;
-    break;
-  }
-  dir = dirname(dir);
-}
-if (!inProject) process.exit(0);
-
-emit(
-  "forja auto-triage is on. If this request asks to build, change, fix, review, plan, document, test, secure or release something in this project, invoke the forja:diretor skill in triage mode FIRST (Skill tool); it decides which forja skills to use and runs them. If the message is only a question, chat or a trivial one-line edit, ignore this note. When forja skills are used, say in one line which ones and why."
-);
+addContext("UserPromptSubmit", `forja: if this asks to build/change/fix/review/plan/test/release, run forja:diretor triagem first; skip for questions and trivial edits · ${nivel}.`);

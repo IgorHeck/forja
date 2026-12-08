@@ -1,12 +1,12 @@
 ---
 name: planejar
-description: "Inside a forja change, turns proposal, delta specs and impact.md into design.md (only when the rigor rules require it: cross-cutting, new dependency, data model, security/performance/migration, ambiguity) and tasks.md (small checkbox tasks in dependency order, each with a verification and an owner skill, groups that land their own tests and docs, risky tasks marked for confirmation, a follow-up section). Assigns the owner skill per task and checks that every impact.md row has a task or a recorded decision. Large plans go through the mentor agent. Argument: the change name (optional). Triggers: planejar, plano técnico, design da mudança, quebrar em tarefas, lista de tarefas, tasks.md, design.md, como vamos construir, implementation plan, task breakdown, vertical slices. Not for: proposal and specs (especificar), the impact survey (impacto), executing the tasks (aplicar), GitHub issues (virar-issues)."
+description: "Writes design.md (when needed) and tasks.md with a verification and owner skill per task. Triggers: planejar, plano de tarefas, quebrar em tarefas, design técnico, plan the tasks."
 license: MIT
 metadata:
   department: processo
   role: tool
   argument-hint: "[change-name]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Design and break down (planejar)
@@ -144,9 +144,4 @@ Cobertura: 8/8 linhas do impact.md com tarefa ou decisão; 6/6 cenários verific
 - Agent `planejador` — read-only drafting of `design.md` and `tasks.md`; `mentor` — second opinion on large plans.
 
 ## Sources
-- OpenSpec (MIT, Fission AI): `schemas/spec-driven/schema.yaml` design and tasks instructions (when design is required, sections, checkbox format and what counts as done, verification per task, groups land their own tests and docs, follow-up section) and `schemas/spec-driven/templates/`. Own wording; forja does not use the OpenSpec CLI.
-- [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec) (MIT) — upstream project.
-- [github/spec-kit](https://github.com/github/spec-kit) (MIT) — constitution gate idea, research then design, cross-artifact analysis.
-- [obra/superpowers: writing-plans](https://github.com/obra/superpowers) (MIT) — plans for a reader who has not seen the code, bite-sized steps with exact files and tests.
-- [addyosmani/agent-skills: planning-and-task-breakdown](https://github.com/addyosmani/agent-skills) (MIT) — dependency graph, vertical slicing, task sizing, checkpoints.
-- [mattpocock/skills: to-tickets](https://github.com/mattpocock/skills) (MIT) — tracer-bullet slices and expand-migrate-contract for wide refactors.
+Listed in `references/fontes.md` (for maintainers).

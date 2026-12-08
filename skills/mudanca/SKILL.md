@@ -1,12 +1,12 @@
 ---
 name: mudanca
-description: "The hub of the forja change workflow: creates the forja/ folder and config.yaml (iniciar), lists changes with artifact states, task progress, rigor and last modified computed from the file system (status), revises a change's artifacts coherently in any direction without touching code (atualizar), and renames or abandons changes. Holds the artifact templates, delta-spec format, config reference and rigor rules. Argument: iniciar | status | atualizar <name> [request] | renomear <old> <new> | abandonar <name>. Triggers: mudança, nova mudança, iniciar forja, status das mudanças, o que está em andamento, atualizar a mudança, o plano mudou, renomear mudança, abandonar mudança, change status, update change, list changes. Not for: writing the artifacts (propor, especificar, impacto, planejar), implementing (aplicar), archiving (arquivar)."
+description: "Hub of the forja change workflow: creates forja/ and config.yaml (iniciar), status of changes in flight, updates, renames or abandons a change. Triggers: mudança, status das mudanças, iniciar forja, atualizar a mudança. Not for: writing artifacts (propor)."
 license: MIT
 metadata:
   department: processo
   role: tool
   argument-hint: "iniciar | status | atualizar <name> [request] | renomear <old> <new> | abandonar <name>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Change hub (mudanca)
@@ -139,7 +139,4 @@ Próximo passo: add-lista-espera -> `planejar` (design exigido: toca o modelo de
 - `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-status.mjs"` computes the `status` table from the file system (same reader as the `session-start` hook); `schemas/forja-config.schema.json` validates `forja/config.yaml` in editors.
 
 ## Sources
-- [OpenSpec concepts](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md) — folder model, specs vs changes, delta idea (MIT, Fission AI)
-- [OpenSpec update-change skill](https://github.com/Fission-AI/OpenSpec/blob/main/skills/openspec-update-change/SKILL.md) — coherent revision in any direction, confirm each edit, new-name rule (MIT, Fission AI)
-- [OpenSpec spec-driven schema](https://github.com/Fission-AI/OpenSpec/blob/main/schemas/spec-driven/schema.yaml) — artifact dependencies, delta format, skip_specs (MIT, Fission AI)
-- Local: /home/claude/novos/Fission-AI_OpenSpec/docs/opsx.md, docs/concepts.md, skills/openspec-update-change/SKILL.md, schemas/spec-driven/
+Listed in `references/fontes.md` (for maintainers).

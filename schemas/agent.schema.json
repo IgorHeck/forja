@@ -3,14 +3,58 @@
   "$id": "https://github.com/IgorHeck/forja/schemas/agent.schema.json",
   "title": "forja agent front matter (agents/<name>.md)",
   "type": "object",
-  "required": ["name", "description", "tools", "model"],
+  "required": [
+    "name",
+    "description",
+    "tools",
+    "model",
+    "effort",
+    "maxTurns"
+  ],
   "additionalProperties": false,
   "properties": {
-    "name": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
-    "description": { "type": "string", "minLength": 60, "maxLength": 600 },
-    "tools": { "type": "string", "pattern": "^(Read|Grep|Glob|Bash|Write|Edit|WebFetch|WebSearch|PowerShell)(, (Read|Grep|Glob|Bash|Write|Edit|WebFetch|WebSearch|PowerShell))*$" },
-    "model": { "type": "string", "enum": ["haiku", "sonnet", "opus", "inherit"] },
-    "effort": { "type": "string", "enum": ["low", "medium", "high", "xhigh", "max"] },
-    "color": { "type": "string" }
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 260
+    },
+    "tools": {
+      "type": "string",
+      "pattern": "^(Read|Grep|Glob|Bash|Write|Edit|WebFetch|WebSearch|PowerShell)(, (Read|Grep|Glob|Bash|Write|Edit|WebFetch|WebSearch|PowerShell))*$"
+    },
+    "model": {
+      "type": "string",
+      "enum": [
+        "haiku",
+        "sonnet",
+        "opus",
+        "inherit"
+      ]
+    },
+    "effort": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ]
+    },
+    "color": {
+      "type": "string"
+    },
+    "maxTurns": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 60
+    },
+    "omitClaudeMd": {
+      "type": "boolean"
+    }
   }
 }

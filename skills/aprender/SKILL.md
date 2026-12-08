@@ -1,11 +1,11 @@
 ---
 name: aprender
-description: Compounding knowledge. After solving a non-trivial problem, record it as a short, searchable solution doc in docs/solucoes/<area>/<slug>.md (problem, symptoms, root cause, fix, detection, commits), propose a CLAUDE.md or skill line when it is a rule, search existing solutions before new work, deduplicate, and periodically prune stale entries. Use after fixing a hard bug, an incident, a surprising integration behaviour, or when the user says the same correction twice. Triggers - "registrar o que aprendi", "documentar a solução", "já resolvemos isso antes?", "compound", "lições aprendidas", "post-mortem curto", "atualizar CLAUDE.md", "record this fix", "have we seen this before". Not for - milestone retrospectives (retrospectiva), progress tracking (progresso-marcos).
+description: "Records a solved non-trivial problem as a searchable note for next time. Triggers: aprender, registrar solução, lição aprendida, save this learning."
 license: MIT
 metadata:
   department: processo
   argument-hint: "[review|plan] <problem solved, area, or 'refresh'>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Aprender (compounding knowledge)
@@ -111,32 +111,8 @@ commits: [<sha>, <sha>]
 3. Cap: if an area passes ~30 entries, split by sub-area or consolidate into a guide.
 4. Commit entries together with the fix when possible (same PR), so review covers them.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | A `docs/solucoes/` folder (or equivalent) exists | `ls docs/solucoes` | medium |
-| 2 | Entries have valid frontmatter (title, area, tags, dates) | `grep -L "^last_verified" docs/solucoes/**/*.md` | low |
-| 3 | Entries contain exact error strings in Symptoms | read 5 entries | low |
-| 4 | No secrets or real personal data in entries | `grep -riE "(password|token|secret|cpf)" docs/solucoes` and read hits | critical |
-| 5 | No entry above ~120 lines or pasted diffs | `wc -l docs/solucoes/**/*.md` | low |
-| 6 | Duplicates: two entries with the same root cause | compare titles/tags per area | low |
-| 7 | Entries older than 6 months without `last_verified` bump | compare dates | medium |
-| 8 | Entries reference files, versions or services that no longer exist | grep paths in repo | medium |
-| 9 | Recent incident-fix commits (`git log --grep=fix`) have a matching entry | spot-check last 10 fixes | medium |
-| 10 | CLAUDE.md exists and is under ~200 lines | `wc -l CLAUDE.md` | medium |
-| 11 | CLAUDE.md rules are imperative, checkable, not duplicated by lint | read it | low |
-| 12 | CLAUDE.md has no stale rule (references removed tooling) | grep each tool/path | medium |
-| 13 | Entries link commits or PRs | check `commits:` | low |
-| 14 | Prevention exists for repeated bug classes (test, lint, CI) | search tests named in entries | medium |
-| 15 | Repeated "root cause" categories across entries without a guardrail | group by tags | high |
-| 16 | Search step is documented for agents (CLAUDE.md mentions `docs/solucoes/`) | grep CLAUDE.md | low |
-
-## Plan: what this department delivers
-- **foundation:** create `docs/solucoes/` with a README holding the template and the search command; add a CLAUDE.md line telling agents to search it first and to propose entries after non-trivial fixes.
-- **mvp:** record the first entries as they happen; add a "compound" checklist item to the PR template ("non-trivial fix? entry added or skipped with reason").
-- **growth:** quarterly refresh; promote recurring lessons into skills; track count of entries per area to spot weak spots.
-- **Decisions for the user:** folder name (`docs/solucoes` recommended, consistent with the Portuguese catalogue) and whether entries are written automatically at the end of a fix session (recommended: propose, user confirms).
-- **Dependencies:** `retrospectiva` (feeds repeated causes), `progresso-marcos` (decision log), `qualidade` skills (tests that implement prevention), `diretor`.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Long narrative post-mortems nobody reads; write the 6-section entry instead.
@@ -152,7 +128,4 @@ commits: [<sha>, <sha>]
 - `diretor`: consumes the Review Report and Plan.
 
 ## Sources
-- [Compound Engineering guide (Every)](https://every.to/guides/compound-engineering) — the plan/work/review/compound loop, the four parts of the compound step, docs/solutions and CLAUDE.md as destinations.
-- [Claude Code memory and CLAUDE.md docs](https://code.claude.com/docs/en/memory) — CLAUDE.md is loaded at the start of each session, so it is the place for rules that must always apply.
-- [ce-compound skill (Every compound-engineering-plugin)](https://github.com/EveryInc/compound-engineering-plugin/tree/main/skills/ce-compound) — capture vs refresh jobs; store each lesson in its cheapest durable form (a test or lint rule first, then a coding standard, then a repo learning).
-- [continuous-learning-v2 skill (ECC)](https://github.com/affaan-m/ECC/tree/main/skills/continuous-learning-v2) — small learned rules kept per project, promoted to global only when they repeat across projects.
+Listed in `references/fontes.md` (for maintainers).

@@ -1,11 +1,11 @@
 ---
 name: modelar-banco
-description: Designs relational database schemas from business rules - entities, relationships, normalization, naming, primary keys (UUIDv7 vs bigint identity), foreign keys and ON DELETE, constraints, indexes, money, timestamps, soft delete, enums vs lookup tables, audit columns and JSONB limits. PostgreSQL first, Prisma examples, rules valid for any relational stack. Use when creating or reviewing a data model, ER diagram, Prisma schema or SQL DDL. Triggers - modelar banco, modelagem de dados, schema, tabelas, chave primária, chave estrangeira, índices, normalização, soft delete, dinheiro em centavos, prisma schema, data model, database design, ER diagram, foreign key, primary key. Not for - changing a live schema safely (migracoes-banco), tenant isolation (multi-tenant), search indexes (busca).
+description: "Database modeling: tables, relations, keys, indexes, constraints, types, tenant columns, personal-data separation. Triggers: modelar banco, tabelas, schema, relacionamento, índice, data model. Not for: migration mechanics (migracoes-banco)."
 license: MIT
 metadata:
   department: arquitetura-dados
   argument-hint: "[review|plan] <entities, business rules or path to schema>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Database Modeling
@@ -105,37 +105,8 @@ This department owns the shape of the data: tables, columns, keys, constraints a
 39. Denormalize only after measuring (`EXPLAIN (ANALYZE, BUFFERS)`) and prefer in this order: an index, a view, a materialized view, a counter column kept by a trigger, a copied column. Document who keeps each copy in sync and add a reconciliation query.
 40. Store historical snapshots on purpose (price at time of sale, patient name on a signed document); that is not denormalization, it is a different fact.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Every relationship is a declared FK | Compare `*_id` columns with constraints in schema/DDL (`\d table`) | high |
-| 2 | Every FK column has an index | Query `pg_constraint` vs `pg_index`, or scan Prisma models for `@@index` on relation scalars | high |
-| 3 | ON DELETE is explicit and justified; no unintended CASCADE on regulated data | Read FK definitions; list cascades from tenant/patient parents | critical if cascade can delete clinical or financial records, otherwise medium |
-| 4 | Money is not `float`/`double`/`money` | Grep types of columns named price, amount, total, fee | high |
-| 5 | All instants use `timestamptz` | Grep `timestamp without time zone`, Prisma `DateTime` without `@db.Timestamptz` | medium |
-| 6 | Primary key strategy is consistent and sized for growth (no `serial`/int4 on large tables) | List PK types per table | medium |
-| 7 | Business identifiers (CPF, e-mail, invoice no.) are UNIQUE where required | Check unique constraints against the rules | high |
-| 8 | NOT NULL is the default; nullable columns are justified | Count nullable columns per table, sample reasons | low |
-| 9 | CHECK constraints encode obvious domain rules (non-negative amounts, date order) | Grep CHECK constraints; read business rules | medium |
-| 10 | Unique rules with soft delete use partial unique indexes | If `deleted_at` exists, inspect unique indexes | high |
-| 11 | Soft delete is justified and filtered by default | Inspect data layer for default scope | medium |
-| 12 | Enums vs lookup tables fit how often values change | List enums; check whether business users edit the values | low |
-| 13 | JSONB columns hold only schemaless data; none filtered routinely | Grep queries on `->`/`->>` and JSONB columns | medium |
-| 14 | `created_at`/`updated_at` exist and `updated_at` is maintained | Inspect DDL; test a raw UPDATE | low |
-| 15 | Audit trail exists for sensitive entities and the app role cannot rewrite it | Check audit table grants | high |
-| 16 | Naming is consistent (snake_case, plural, `_id`, `_at`) and constraints are named | Read schema | low |
-| 17 | Composite indexes follow equality-then-range order and no redundant prefixes | Read index definitions against query patterns | low |
-| 18 | No unused or duplicate indexes | `pg_stat_user_indexes` (idx_scan = 0), duplicate definitions | low |
-| 19 | Cross-scope links are impossible (composite FK when tenant/clinic scope applies) | Read FKs on child tables of scoped parents | high |
-| 20 | Retention rules for regulated data are respected by delete paths | Search delete/purge code and jobs on clinical tables | critical |
-| 21 | Schema is documented (decision log or ER diagram) | Look for docs next to the schema | low |
-
-## Plan: what this department delivers
-- **foundation:** entity list and ER diagram; key strategy decision; naming convention; DDL/Prisma schema for core entities with FKs, constraints and FK indexes; audit columns; delete policy table (one row per FK).
-- **mvp:** indexes for the first real query patterns validated with `EXPLAIN`; lookup tables seeded; audit table for sensitive entities; a CHECK/UNIQUE review before launch.
-- **growth:** index usage review, partitioning or archival decision for the largest tables, materialized views for reports, JSONB-to-column promotions.
-
-Decisions the user usually has to make: UUIDv7 vs bigint keys (recommend UUIDv7 on PostgreSQL 18+, otherwise bigint identity plus a public UUID column); money representation (recommend integer cents plus currency); soft delete vs history table; native enum vs lookup. Depends on `multi-tenant` (scope columns and composite FKs), `migracoes-banco` (how the schema reaches production), `lgpd` (retention and deletion) and `trilha-auditoria` (audit tables).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - One giant `settings`/`data` JSONB column instead of columns; promote queried keys to columns.
@@ -154,11 +125,4 @@ Decisions the user usually has to make: UUIDv7 vs bigint keys (recommend UUIDv7 
 - From `lgpd`: retention periods and data-subject deletion rules.
 
 ## Sources
-- [PostgreSQL docs: Constraints](https://www.postgresql.org/docs/current/ddl-constraints.html) — ON DELETE actions, FK columns not auto-indexed, CHECK/UNIQUE NULL semantics, NULLS NOT DISTINCT.
-- [PostgreSQL docs: CREATE INDEX](https://www.postgresql.org/docs/current/sql-createindex.html) — partial index rules and limits.
-- [PostgreSQL docs: UUID type](https://www.postgresql.org/docs/current/datatype-uuid.html) — native UUIDv4 and UUIDv7 generation (the `uuidv7()` function name and version 18 availability come from the functions chapter and release notes; see open question).
-- [PostgreSQL wiki: Don't Do This](https://wiki.postgresql.org/wiki/Don't_Do_This) — timestamptz, numeric instead of money, text instead of varchar(n), identity instead of serial, NOT IN.
-- [Prisma docs: Indexes](https://www.prisma.io/docs/orm/prisma-schema/data-model/indexes) — `@@index`, `@@unique`, GIN type, partial indexes preview feature.
-- [Prisma docs: Customizing migrations](https://www.prisma.io/docs/orm/prisma-migrate/workflows/customizing-migrations) — renames generate drop+add by default.
-- [Lei 13.787/2018](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13787.htm) — minimum 20 years from last entry for patient records (art. 6).
-- [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) — deletion after processing ends and permitted retention (art. 16), data-subject rights (art. 18).
+Listed in `references/fontes.md` (for maintainers).

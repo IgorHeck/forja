@@ -1,11 +1,11 @@
 ---
 name: busca
-description: Designs fast search and filters - PostgreSQL full-text search (tsvector, GIN, unaccent, Portuguese stemming, pg_trgm for typos and partial matches) versus a dedicated engine (Meilisearch, Typesense, OpenSearch), indexing pipeline, relevance and ranking, accents, pagination (keyset vs offset), filters and facets, and search security (tenant scope, no leaking of private records). Use when adding a search box, autocomplete, list filters or deciding whether to add a search engine. Triggers - busca, pesquisa, full text search, tsvector, pg_trgm, autocomplete, filtro, facetas, paginação, cursor, offset, Meilisearch, Typesense, OpenSearch, Elasticsearch, buscar paciente por nome, acento, stemming. Not for - schema design (modelar-banco), caching results (cache), tenant isolation in general (multi-tenant).
+description: "Search and filtering: indexes, full-text, trigram, ranking, pagination, external engines. Triggers: busca, pesquisa, filtro, ILIKE lento, full-text search, search."
 license: MIT
 metadata:
   department: arquitetura-dados
   argument-hint: "[review|plan] <what is searched, volume, or repo path>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Search and Filters
@@ -93,37 +93,8 @@ This department owns how users find records: text search, typo tolerance, filter
 36. Limit query length (for example 100 characters), minimum characters for autocomplete (2-3), and rate limit per user to prevent scraping and resource abuse; add a `statement_timeout` for search queries.
 37. Highlighted snippets and engine responses are rendered as escaped text or sanitized HTML.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Every search/list query applies the tenant/permission filter server-side | Read the query builders; run a two-tenant test | critical |
-| 2 | External engine keys: admin key is server-only; browsers get scoped or tenant tokens | Grep keys in front-end bundle and env | critical |
-| 3 | User input is parameterized and parsed with `websearch_to_tsquery`/`plainto_tsquery` | Grep `to_tsquery` and string concatenation | high |
-| 4 | Full-text index exists and the query expression matches it | `EXPLAIN` shows a GIN index scan | high |
-| 5 | Configuration name is explicit (`portuguese`/custom) in index and queries | Read DDL and queries | medium |
-| 6 | Accent-insensitive search works ("jose" finds "José") | Run the query on sample data | medium |
-| 7 | Names use trigram/simple matching, not stemming | Read the name search implementation | medium |
-| 8 | `ILIKE '%x%'` on large tables is backed by a trigram GIN index | `EXPLAIN`; look for sequential scans | high |
-| 9 | Lists use keyset pagination or capped offset with max page size | Read list endpoints | high |
-| 10 | ORDER BY has a unique tie-breaker | Read queries | medium |
-| 11 | Page size and query length are capped | Read validation schemas | medium |
-| 12 | Filter and sort fields are whitelisted | Read validators | high |
-| 13 | Counts and facets are bounded and scoped to visible data | Read count queries | medium |
-| 14 | `ts_headline` is run only on the returned page and its output sanitized | Read query and render code | medium |
-| 15 | Index pipeline uses an outbox or equivalent and is idempotent | Read workers | medium |
-| 16 | Deletes and permission changes propagate to the engine | Test archive/delete | high |
-| 17 | Reindex procedure exists and was tried | Look for runbook/script | medium |
-| 18 | Indexing lag and count drift are monitored | Check dashboards/alerts | low |
-| 19 | Raw search terms are not stored in general logs | Inspect log config/samples | high |
-| 20 | Search endpoints have rate limits and timeouts | Read middleware | medium |
-| 21 | Engine choice is justified and fits volume and team | Read ADR/notes | low |
-
-## Plan: what this department delivers
-- **foundation:** search needs list (what, how fresh, how many rows); decision PostgreSQL vs engine; tenant-scoped query helper; pagination contract (cursor format, page-size caps); extensions (`pg_trgm`, `unaccent`) enabled through a migration.
-- **mvp:** indexes for the main lookups (name trigram, document full-text, filter composites); search endpoint with whitelisted filters; two-tenant leak test; `EXPLAIN` evidence at realistic volume.
-- **growth:** engine adoption if triggers fire (latency above target, typo/facet needs); outbox-based indexing pipeline, reindex runbook, lag monitoring; relevance tuning with real queries; synonyms and medical term dictionaries.
-
-Decisions the user usually has to make: PostgreSQL only vs a dedicated engine (recommend PostgreSQL with `pg_trgm` and full-text until a measured limit); cursor vs numbered pages in each list (recommend cursor except small admin tables); whether to search clinical free text (recommend no until access control and logging are designed). Depends on `modelar-banco` (columns and indexes), `multi-tenant` (scope), `migracoes-banco` (concurrent index builds), `cache` (cached results must be tenant-keyed), `observabilidade` (monitoring the engine).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - `WHERE name ILIKE '%term%'` with no trigram index on a large table; add a GIN trigram index.
@@ -145,13 +116,4 @@ Decisions the user usually has to make: PostgreSQL only vs a dedicated engine (r
 - To `lgpd`: search logs as personal data.
 
 ## Sources
-- [PostgreSQL docs: Text search tables and indexes](https://www.postgresql.org/docs/current/textsearch-tables.html) — expression index vs stored generated column, explicit configuration requirement.
-- [PostgreSQL docs: GIN and GiST text search indexes](https://www.postgresql.org/docs/16/textsearch-indexes.html) — GIN as preferred index, GiST lossiness, build-time notes.
-- [PostgreSQL docs: Controlling text search](https://www.postgresql.org/docs/current/textsearch-controls.html) — query parsers, setweight, ts_rank/ts_rank_cd, ts_headline cost and HTML safety.
-- [PostgreSQL docs: Dictionaries](https://www.postgresql.org/docs/current/textsearch-dictionaries.html) — Snowball stemmers including Portuguese, stop words, filtering dictionaries.
-- [PostgreSQL docs: unaccent](https://www.postgresql.org/docs/current/unaccent.html) — unaccent in a text search configuration chain (the IMMUTABLE wrapper pattern is common practice; see open questions).
-- [PostgreSQL docs: pg_trgm](https://www.postgresql.org/docs/current/pgtrgm.html) — trigram similarity, GIN/GiST operator classes, LIKE/ILIKE acceleration, thresholds.
-- [Use The Index, Luke: Paging through results](https://use-the-index-luke.com/no-offset) — why offset is slow and unstable, keyset method and limits.
-- [Prisma docs: Pagination](https://www.prisma.io/docs/orm/prisma-client/queries/pagination) — offset vs cursor in Prisma.
-- [Meilisearch docs: Comparison to alternatives](https://www.meilisearch.com/docs/learn/resources/comparison_to_alternatives) — Meilisearch, Typesense and Elasticsearch trade-offs.
-- [Meilisearch docs: Tenant tokens](https://www.meilisearch.com/docs/learn/security/multitenancy_tenant_tokens) and [Typesense docs: Scoped search keys](https://typesense.org/docs/29.0/api/api-keys.html) — server-embedded tenant filters; keep admin keys on the backend.
+Listed in `references/fontes.md` (for maintainers).

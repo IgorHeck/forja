@@ -16,6 +16,10 @@ Como as peças da forja se conectam, por que cada uma existe e onde cada respons
 
 Por que separar assim? Porque cada tipo de conhecimento tem um momento certo para entrar: um padrão de estilo precisa estar presente *enquanto* se escreve (regra); um procedimento longo só quando é preciso (skill); uma revisão independente rende mais sem a conversa inteira no caminho (agente); uma checagem de segredo não pode depender do modelo lembrar (hook); e rodar `mvnw test` deve dar o mesmo resultado sempre (script).
 
+## 1.1 Custo como princípio
+
+Toda peça foi desenhada para gastar pouco: descrições curtas (as das skills raras nem entram no contexto), corpos enxutos com detalhes em `references/`, regras de linguagem só para o tipo de arquivo, hooks e scripts fora do modelo e um **nível de gasto** por projeto (`baixo`, `medio`, `alto`) que limita quantos agentes rodam e com qual modelo. Detalhes em [custos.md](custos.md).
+
 ## 2. Visão geral
 
 ```mermaid
@@ -90,10 +94,11 @@ flowchart LR
 
 | Evento | Hook | Pode bloquear? | Saída típica |
 | --- | --- | --- | --- |
-| SessionStart | `session-start` | não | nota com mudanças ativas, nota de sessão salva, stack e regras faltando |
+| SessionStart | `session-start` | não | nota com o nível de gasto, mudanças ativas, nota de sessão salva e regras faltando |
 | UserPromptSubmit | `forja-router` | não (só nota) | "rode o diretor em modo triagem" |
 | PreToolUse (Bash) | `git-guard`, `bash-guard` | sim (`deny`/`ask`) | pede confirmação para `rm -rf /`, nega commit com segredo |
 | PreToolUse (Edit/Write) | `edit-guard` | sim | nega segredo no conteúdo, pergunta antes de mexer em `.eslintrc` |
+| PreToolUse (Bash) | `output-trim` | não (reescreve) | testes e builds devolvem só as últimas N linhas, com o código de saída real |
 | PostToolUse (Edit/Write) | `post-edit` | não | avisa `console.log`; formata se `FORJA_FORMAT=on` |
 | PostToolUse (todas) | `suggest-compact` | não | lembra de compactar na próxima fronteira |
 | PreCompact | `pre-compact` | não (pode, mas não usa) | grava `.forja/compactacao.md` e instrui o resumo |
@@ -127,11 +132,12 @@ O específico vence o geral: uma regra de `golang/` pode contrariar a de `common
 .claude-plugin/        plugin.json e marketplace.json
 skills/<nome>/         SKILL.md (inglês, carregado) + references/
 pt-br/                 leitura em português das skills e pt-br/regras/ das regras
-agents/                26 agentes (front matter: model, tools, effort)
+agents/                26 agentes (front matter: model, effort, maxTurns, tools)
 rules/<conjunto>/      13 conjuntos de regras (front matter paths: nas linguagens)
-hooks/                 hooks.json, hooks.metadata.json, *.mjs, lib/runtime.mjs
-scripts/               forja-check, forja-regras, forja-status, forja-doctor
-scripts/lib/           frontmatter, schema, patterns, stack, changes (compartilhado)
+hooks/                 hooks.json, hooks.metadata.json, *.mjs (10 hooks), lib/runtime.mjs
+templates/agents/      Explore.md (Explore em Haiku, opcional)
+scripts/               forja-check, forja-regras, forja-nivel, forja-custo, forja-status, forja-doctor
+scripts/lib/           frontmatter, schema, patterns, stack, changes, nivel (compartilhado)
 scripts/ci/validate.mjs  validador do repositório
 schemas/               JSON Schemas (skill, agente, regra, hooks, config, manifesto de regras)
 tests/                 node:test para hooks, scripts e bibliotecas
@@ -150,3 +156,5 @@ docs/                  esta documentação (pt + en)
 | `hooks.metadata.json` separado do `hooks.json` | o Claude Code rejeita chaves desconhecidas no `hooks.json`; o validador junta os dois | ids dentro do `hooks.json` (quebra o carregamento) |
 | Bibliotecas compartilhadas entre hooks e scripts | um só conceito de "segredo" e de "stack" | cada hook com sua regex (divergem com o tempo) |
 | Poucos agentes, cada um com um papel claro | fácil de escolher e de manter | um agente por framework e variação (catálogo confuso) |
+| Nível de gasto gravado em arquivo e anunciado por hooks | sobrevive a conversas novas sem depender de memória | variável de ambiente solta (some, ninguém lembra) |
+| Skills raras só por comando | descrição não ocupa contexto até alguém chamar | todas visíveis (~4 mil tokens a mais por mensagem) |

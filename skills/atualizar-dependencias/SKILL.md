@@ -1,11 +1,11 @@
 ---
 name: atualizar-dependencias
-description: "Keeps dependencies and runtimes up to date safely: inventory and lockfiles, Dependabot or Renovate setup (grouping, schedules, cooldown), reading semver and changelogs before upgrading, one major upgrade at a time behind tests, framework migrations with codemods, Node.js LTS planning, unused packages, vulnerability triage (npm audit, OSV, reachability, KEV/EPSS), license checks, deprecations. Use when updating packages, configuring update bots, planning a major upgrade, reacting to a CVE, or auditing dependency health. Triggers: atualizar dependências, dependabot, renovate, npm audit, vulnerabilidade, CVE, major upgrade, migrar versão, node LTS, dependência obsoleta, remover dependência não usada, licença, lockfile, outdated. Not for: secrets and application security design (seguranca-conformidade), CI pipeline authoring (ci-cd skills), writing the tests that guard upgrades (testing skills)."
+description: "Safe dependency and runtime upgrades: cadence, Dependabot/Renovate, vulnerable packages, major versions. Triggers: atualizar dependências, versão vulnerável, npm audit, upgrade."
 license: MIT
 metadata:
   department: qualidade
   argument-hint: "[review|plan] <repo | package | upgrade target>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Dependency Updates
@@ -130,37 +130,8 @@ This department owns the health of everything the project imports but did not wr
 4. Do not add a package that is already deprecated, archived or has unresolved critical advisories.
 5. Vendor-supplied deprecations of your own APIs (framework features flagged for removal) are fixed during the previous major, not at the next upgrade.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Exactly one lockfile is committed and used by CI | list lockfiles; read CI install step | high |
-| 2 | CI and Docker install with `npm ci` (or equivalent frozen install) | grep workflows and Dockerfile | high |
-| 3 | Runtime version declared (`engines`, `.nvmrc`, Dockerfile) and consistent | compare the three files | medium |
-| 4 | Runtime is on a supported LTS line, with EOL date recorded | check version against nodejs/release schedule | critical if EOL, high if EOL < 6 months |
-| 5 | A known-exploited or critical reachable vulnerability is open | `npm audit --omit=dev`, `osv-scanner`, check KEV | critical |
-| 6 | Audit runs in CI on PRs and on schedule | read workflows | high |
-| 7 | High advisories have owner and date; exceptions file with expiry exists | read exceptions file | medium |
-| 8 | Dependabot or Renovate is configured, one bot only | read `.github/dependabot.yml` / `renovate.json` | high |
-| 9 | Updates are grouped, scheduled and limited (PR cap) | read bot config | medium |
-| 10 | Cooldown / minimumReleaseAge is set for version updates | read bot config | low |
-| 11 | Majors are never automerged; automerge only for tested low-risk updates | read automerge rules | high |
-| 12 | Bot PRs require green CI under branch protection | read branch rules | high |
-| 13 | Dependencies behind by a major: count and age | `npm outdated`; compare majors | medium (high if framework is 2+ majors behind) |
-| 14 | Test coverage or smoke tests exist for the main flows before upgrades | read test setup; coverage report | high |
-| 15 | GitHub Actions and Docker base images are pinned (SHA / digest) | grep `uses:` and `FROM` | medium |
-| 16 | Unused dependencies are checked and removed | run Knip in report mode | low |
-| 17 | License allowlist is defined and enforced | read CI license step | medium (high for distributed software) |
-| 18 | No deprecated or archived package in production dependencies | `npm ls`, `npm view` deprecated | medium |
-| 19 | `overrides`/`resolutions` are commented with a removal ticket | read package.json | low |
-| 20 | Policy document with cadence, reviewers and SLA exists | find `docs/dependencies.md` or similar | low |
-| 21 | Install scripts of dependencies are reviewed or restricted | read `.npmrc` (`ignore-scripts`) and lockfile diffs | medium |
-
-## Plan: what this department delivers
-- **foundation:** committed lockfile and frozen installs in CI; declared runtime on a supported LTS; `npm audit` and OSV in CI; Dependabot or Renovate with grouping, schedule, cooldown and PR cap; security updates on; written policy with SLAs.
-- **mvp:** baseline tests that make upgrades safe; license allowlist enforced; unused-dependency report; pinned Actions and base images; upgrade runbook; exceptions file.
-- **growth:** scheduled major-upgrade windows (quarterly) with codemods; runtime LTS migration rehearsed in a CI matrix; SBOM generation; provenance verification (`npm audit signatures`); metrics (age of dependencies, time to fix criticals).
-- **Decisions the user usually makes:** Dependabot (simplest on GitHub) vs Renovate (more control: recommend Renovate if several ecosystems or monorepo, else Dependabot); exact pinning vs ranges (recommend pinned direct dependencies for applications); vulnerability SLAs; automerge scope; license allowlist; upgrade cadence (recommend weekly minor/patch, quarterly majors).
-- **Dependencies:** testing skills (the safety net), CI/CD skills (jobs, branch protection), `lgpd`, `segredos-config` (advisory handling, supply chain), `containers-ambientes`, `backup-recuperacao` (base images, rollback), `diretor` (profile).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - `npm update` or `npm audit fix --force` on main without review: use bot PRs or branches with tests.
@@ -181,21 +152,4 @@ This department owns the health of everything the project imports but did not wr
 - `diretor`: receives the Review Report or Department Plan.
 
 ## Sources
-- [Semantic Versioning 2.0.0](https://semver.org/) — meaning of MAJOR/MINOR/PATCH, `0.y.z`, pre-release precedence.
-- [Node.js: previous releases](https://nodejs.org/en/about/previous-releases) — release phases, production on LTS only, annual cadence from Node.js 27.
-- [nodejs/release schedule](https://github.com/nodejs/release#release-schedule) — LTS start, maintenance and end-of-life dates, 12 + 18 month phases.
-- [npm audit](https://docs.npmjs.com/cli/v10/commands/npm-audit) — `--audit-level`, `--omit=dev`, `audit fix`, `--force`, `audit signatures`.
-- [npm ci](https://docs.npmjs.com/cli/v10/commands/npm-ci) — frozen lockfile install behaviour.
-- [npm outdated](https://docs.npmjs.com/cli/v10/commands/npm-outdated) — current, wanted, latest.
-- [npm deprecate](https://docs.npmjs.com/cli/v10/commands/npm-deprecate) — deprecating versions and warnings at install.
-- [Dependabot options reference](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference) — `groups`, `schedule`, `cooldown`, `open-pull-requests-limit`, `versioning-strategy`, `ignore`.
-- [About Dependabot security updates](https://docs.github.com/en/code-security/dependabot/dependabot-security-updates/about-dependabot-security-updates) — alerts vs security vs version updates, auto-triage rules.
-- [Renovate configuration options](https://docs.renovatebot.com/configuration-options/) — `schedule`, `timezone`, `groupName`, `matchUpdateTypes`, `minimumReleaseAge`, `prConcurrentLimit`, `lockFileMaintenance`, `automerge`, `rangeStrategy`.
-- [Renovate preset configs](https://docs.renovatebot.com/presets-config/) — what `config:recommended` includes.
-- [Renovate: dependency pinning](https://docs.renovatebot.com/dependency-pinning/) — pin apps, ranges for libraries, lockfile role.
-- [OSV](https://google.github.io/osv.dev/) — database and API.
-- [OSV-Scanner: scan source](https://google.github.io/osv-scanner/usage/scan-source/) — lockfile scanning, call analysis, ignores.
-- [OSV-Scanner: license scanning](https://google.github.io/osv-scanner/usage/license-scanning/) — `--licenses` with an SPDX allowlist.
-- [FIRST EPSS](https://www.first.org/epss/) — exploit prediction score.
-- [Knip](https://knip.dev/) — unused dependencies, exports and files.
-- [Next.js codemods](https://nextjs.org/docs/app/guides/upgrading/codemods) — `@next/codemod upgrade`, `--dry`, `--print`.
+Listed in `references/fontes.md` (for maintainers).

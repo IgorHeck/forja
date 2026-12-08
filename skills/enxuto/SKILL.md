@@ -1,12 +1,12 @@
 ---
 name: enxuto
-description: "Lean-change mode: deliver the smallest change that fully solves the request, with no abstraction, option or feature nobody asked for, surgical edits that match the existing style, assumptions stated aloud, and a closing line with what was skipped and the risk. Stays on for the whole session until switched off. Argument: lite | full (default) | ultra | off. Triggers: enxuto, modo enxuto, solução mais simples, menor mudança, sem over-engineering, não complica, YAGNI, mudança cirúrgica, lean mode, simplest solution, smallest change, minimal diff, stop over-engineering. Not for: BFC/Groovy code of the Betha systems (the separate betha plugin owns it), reviewing a finished diff (revisar)."
+description: "Smallest change that solves the request: no speculative code, no extra options. Triggers: enxuto, mínimo necessário, simplificar a solução, keep it small."
 license: MIT
 metadata:
   department: processo
   role: tool
   argument-hint: "[lite|full|ultra|off]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Lean change mode (enxuto)
@@ -90,7 +90,4 @@ Makes Claude act like a lazy senior developer: the best code is the code never w
 - `decidir` — when "should we build this at all?" is a real question.
 
 ## Sources
-- [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (MIT) — the lazy-senior-dev ladder, the levels lite/full/ultra, the `shortcut:` comment, "never cut" list; paraphrased and merged.
-- [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills) — idea only, no licence: the four themes (think before coding, simplicity first, surgical changes, goal-driven execution); own wording.
-- [affaan-m/ECC](https://github.com/affaan-m/ECC) (MIT) — `coding-standards` skill (KISS/YAGNI/DRY rules); ideas only.
-- [Claude Code best practices](https://code.claude.com/docs/en/best-practices) — giving Claude a check to run so it can verify its own work.
+Listed in `references/fontes.md` (for maintainers).

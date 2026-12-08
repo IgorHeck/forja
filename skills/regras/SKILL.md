@@ -1,12 +1,13 @@
 ---
 name: regras
-description: "Installs and manages forja's coding rules in Claude Code (.claude/rules/): detects the project stack (Java, Kotlin, TypeScript/JavaScript, Angular, React, Vue, Python, Go, C#, PHP, SQL, web) and installs the common rules plus the matching path-scoped language rules, updates them when forja changes without overwriting files the user edited, removes them, shows status, and explains how to add project-specific rules on top. Rules load automatically: common always, language rules only when Claude works on matching files. Triggers: regras, instalar regras, regras do projeto, coding standards, padrões de código, regras java, regras angular, .claude/rules, atualizar regras, quais regras estão ativas, install rules, rules status. Not for: writing a skill (escrever-skill), CLAUDE.md content about the product (documentar)."
+description: "Installs, updates or removes forja's coding rules (.claude/rules) for the detected stack. Command-only. Triggers: /forja:regras, instalar regras, padrões de código."
 license: MIT
+disable-model-invocation: true
 metadata:
   department: processo
   role: tool
   argument-hint: "instalar [conjuntos] [--usuario] | atualizar | remover [conjuntos] | status | listar | detectar"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Coding rules (regras)
@@ -77,6 +78,4 @@ The full text is readable in Portuguese in `pt-br/regras/<set>.md` of the forja 
 - Every stack skill (`java-spring`, `angular`, `node-typescript`, `python-backend`, `go-backend`, `dotnet`) assumes its rule set is installed.
 
 ## Sources
-- [Claude Code: How Claude remembers your project — `.claude/rules/` and path-specific rules](https://code.claude.com/docs/en/memory) — rules directory, `paths` front matter, user-level rules, symlink behaviour.
-- [Claude Code: Plugins reference](https://code.claude.com/docs/en/plugins-reference) — plugin components (rules are not one of them; hence the installer).
-- [ECC: rules/ layered structure and installer](https://github.com/affaan-m/ECC) (MIT) — common + language layering and "specific overrides general"; forja added detection, hashes and preservation of edits.
+Listed in `references/fontes.md` (for maintainers).

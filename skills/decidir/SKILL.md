@@ -1,12 +1,12 @@
 ---
 name: decidir
-description: "Decides hard or risky choices (technology, architecture, build-or-not) with a four-voice council (pragmatist, skeptic, user, maintainer), at least two real options with cost, risk and what each rules out, a one-line verdict (go / clarify first / stop) and, when accepted, a record: inside a forja change it goes to design.md \"Decisões\" (and becomes a MADR record at archive); outside a change, a MADR ADR at docs/adr/NNNN-title.md. Runs through the mentor agent (Opus). Argument: the question. Triggers: decidir, qual escolher, vale a pena, devo usar X ou Y, decisão de arquitetura, registrar decisão, ADR, should we, trade-off, which database, build or buy, architecture decision record. Not for: routine choices with an obvious answer (just do it), code review (revisar), picking a package (pesquisar-antes)."
+description: "Decision with options, criteria, recommendation and an ADR. Triggers: decidir, qual escolher, trade-off, ADR, decision."
 license: MIT
 metadata:
   department: processo
   role: tool
   argument-hint: "<question>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Decide and record (decidir)
@@ -82,8 +82,4 @@ For decisions that are expensive to reverse or genuinely contested. It frames th
 - `diretor` — the mentor consolidates departments through the same agent.
 
 ## Sources
-- [MADR 4.0.0](https://adr.github.io/madr/) and [its template](https://github.com/adr/madr/blob/main/template/adr-template.md) — front matter, sections, file naming; template fetched and read.
-- [affaan-m/ECC council](https://github.com/affaan-m/ECC/tree/main/skills/council) (MIT) — voices with separate lenses, anti-anchoring by giving each only the question and compact context; adapted to Pragmatist / Skeptic / User / Maintainer.
-- [addyosmani/agent-skills documentation-and-adrs](https://github.com/addyosmani/agent-skills) (MIT) — when to write an ADR, lifecycle (proposed, accepted, superseded), never delete old ADRs, match existing convention.
-- [mattpocock/skills domain-modeling](https://github.com/mattpocock/skills) (MIT) — offer an ADR only if hard to reverse, surprising and a real trade-off.
-- [github/spec-kit](https://github.com/github/spec-kit) (MIT) — the bundled `assess` extension (idea assessment ending in a go / kill verdict, listed in `extensions/catalog.json`): the go-or-stop verdict idea, own wording.
+Listed in `references/fontes.md` (for maintainers).

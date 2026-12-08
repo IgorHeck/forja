@@ -27,12 +27,16 @@ const files = (p, ext) => (existsSync(join(ROOT, p)) ? readdirSync(join(ROOT, p)
 
 const plugin = json(".claude-plugin/plugin.json");
 const skillNames = dirs("skills");
-const agentNames = files("agents", ".md").map((f) => f.replace(/\.md$/, ""));
+const agentNames = files("agents", ".md").filter((f) => f !== "README.md").map((f) => f.replace(/\.md$/, ""));
 const ruleSets = dirs("rules");
 const hooksMeta = json("hooks/hooks.metadata.json").hooks;
 
+// Token budgets (see docs/custos.md). Raising them needs a reason in the CHANGELOG.
+const BUDGET = { visibleSkillDescriptions: 18000, agentDescriptions: 4500, commonRules: 9000, skillBodyChars: 24000 };
+
 function checkSkills() {
   const schema = json("schemas/skill.schema.json");
+  let visible = 0;
   for (const name of skillNames) {
     const p = `skills/${name}/SKILL.md`;
     if (!existsSync(join(ROOT, p))) {
@@ -47,11 +51,16 @@ function checkSkills() {
     }
     for (const e of validate(data, schema)) err("skills", `${p}: ${e}`);
     if (data.name !== name) err("skills", `${p}: name "${data.name}" difere da pasta "${name}"`);
+    if (data["disable-model-invocation"] === true) {
+      if (!/Command-only/.test(data.description || "")) err("skills", `${p}: skill só por comando deve dizer "Command-only." na descrição`);
+    } else visible += (data.description || "").length;
+    if (text.length > BUDGET.skillBodyChars) err("skills", `${p}: ${text.length} caracteres (orçamento ${BUDGET.skillBodyChars}); mova detalhes para references/`);
     if (data.metadata?.["forja-version"] !== plugin.version) err("skills", `${p}: forja-version ${data.metadata?.["forja-version"]} ≠ plugin ${plugin.version}`);
     const lines = text.split("\n").length;
     if (lines > 500) err("skills", `${p}: ${lines} linhas (máximo 500; mova detalhes para references/)`);
     else if (lines > 380) warn("skills", `${p}: ${lines} linhas (alvo ≤ 350)`);
     for (const h of ["## When to use", "## Handoffs", "## Sources"]) if (!body.includes(h)) warn("skills", `${p}: sem a seção "${h}"`);
+    if (/^## Review checklist/m.test(body)) warn("skills", `${p}: o checklist de revisão deve ficar em references/revisao-e-plano.md (economia de contexto)`);
     if (!existsSync(join(ROOT, "pt-br", `${name}.md`))) err("skills", `${name}: falta a versão de leitura pt-br/${name}.md`);
     for (const m of text.matchAll(/(?:(?:\.\.\/|skills\/)?([\w-]+)\/)?references\/([\w.-]+\.md)/g)) {
       const owner = m[1] && skillNames.includes(m[1]) ? m[1] : name;
@@ -59,10 +68,17 @@ function checkSkills() {
       if (!existsSync(join(ROOT, "skills", owner, "references", m[2])) && !anywhere()) err("skills", `${p}: cita references/${m[2]}, que não existe em nenhuma skill`);
     }
   }
+  if (visible > BUDGET.visibleSkillDescriptions) err("skills", `descrições visíveis somam ${visible} caracteres (orçamento ${BUDGET.visibleSkillDescriptions})`);
 }
 
 function checkAgents() {
   const schema = json("schemas/agent.schema.json");
+  let total = 0;
+  const listed = (plugin.agents || []).map((a) => a.replace(/^\.\/agents\//, "").replace(/\.md$/, ""));
+  if (plugin.agents) {
+    for (const a of agentNames) if (!listed.includes(a)) err("agents", `agents/${a}.md não está na lista "agents" do plugin.json`);
+    for (const a of listed) if (!agentNames.includes(a)) err("agents", `plugin.json lista agents/${a}.md, que não existe`);
+  }
   for (const name of agentNames) {
     const p = `agents/${name}.md`;
     const { data, body, error } = parseFrontmatter(read(p));
@@ -72,10 +88,12 @@ function checkAgents() {
     }
     for (const e of validate(data, schema)) err("agents", `${p}: ${e}`);
     if (data.name !== name) err("agents", `${p}: name "${data.name}" difere do arquivo`);
+    total += (data.description || "").length;
     if (body.trim().split("\n").length < 5) err("agents", `${p}: corpo curto demais`);
     for (const m of body.matchAll(/`([a-z]+(?:-[a-z]+)*)` skill/g)) if (!skillNames.includes(m[1])) err("agents", `${p}: cita a skill \`${m[1]}\`, que não existe`);
-    if (/\b(Write|Edit)\b/.test(data.tools || "") && /never edit|does not edit|não edita/i.test(data.description)) warn("agents", `${p}: diz que não edita mas tem Write/Edit`);
+    if (/\b(Write|Edit)\b/.test(data.tools || "") && /never edit|does not edit|não edita|read-only/i.test(data.description)) warn("agents", `${p}: diz que não edita mas tem Write/Edit`);
   }
+  if (total > BUDGET.agentDescriptions) err("agents", `descrições dos agentes somam ${total} caracteres (orçamento ${BUDGET.agentDescriptions})`);
 }
 
 function checkRules() {
@@ -107,7 +125,7 @@ function checkRules() {
     if (!existsSync(join(ROOT, "pt-br", "regras", `${set}.md`))) err("rules", `rules/${set}: falta pt-br/regras/${set}.md`);
   }
   const commonChars = files("rules/common", ".md").reduce((n, f) => n + read(`rules/common/${f}`).length, 0);
-  if (commonChars > 24000) warn("rules", `rules/common soma ${commonChars} caracteres (sempre carregadas; alvo ≤ 24000)`);
+  if (commonChars > BUDGET.commonRules) err("rules", `rules/common soma ${commonChars} caracteres (sempre carregadas; orçamento ${BUDGET.commonRules})`);
 }
 
 function checkHooks() {
@@ -171,7 +189,7 @@ function checkDocs() {
   if (!existsSync(join(ROOT, "CHANGELOG.en.md"))) err("docs", "falta CHANGELOG.en.md");
   if (!existsSync(join(ROOT, "README.en.md"))) err("docs", "falta README.en.md");
   // Relative links in human docs resolve
-  const human = ["README.md", "README.en.md", "CHANGELOG.md", "CHANGELOG.en.md", "CREDITS.md", ...files("docs", ".md").map((f) => `docs/${f}`), ...files("rules", ".md").map((f) => `rules/${f}`)];
+  const human = ["README.md", "README.en.md", "CHANGELOG.md", "CHANGELOG.en.md", "CREDITS.md", ...files("docs", ".md").map((f) => `docs/${f}`), ...files("rules", ".md").map((f) => `rules/${f}`), ...["skills/README.md", "agents/README.markdown", "hooks/README.md", "scripts/README.md", "schemas/README.md", "tests/README.md", "templates/README.md", "pt-br/README.md"]];
   for (const p of human.filter((h) => existsSync(join(ROOT, h)))) {
     const text = read(p).replace(/```[\s\S]*?```/g, "");
     for (const m of text.matchAll(/\]\(([^)\s#]+)(?:#[^)]*)?\)/g)) {

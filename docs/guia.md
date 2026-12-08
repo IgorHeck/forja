@@ -51,7 +51,9 @@ sequenceDiagram
 1. Abra o Claude Code na raiz do projeto. O hook `session-start` detecta a stack (também em monorepos como `backend/` + `frontend/`) e avisa se faltam regras.
 2. Rode `/forja:regras instalar`. Confirme os conjuntos. Versione `.claude/rules/forja/` para a equipe usar os mesmos padrões.
 3. Acrescente `.forja/` ao `.gitignore` (notas de sessão e retratos de compactação).
-4. `/clear` para as regras entrarem em vigor.
+4. Escolha o **nível de gasto** do projeto: `/forja:nivel baixo`, `medio` (padrão) ou `alto`. Ele fica salvo em `forja/config.yaml` e vale em todas as conversas ([custos.md](custos.md)).
+5. Opcional, para economizar: `node <forja>/scripts/forja-doctor.mjs --instalar-explore` (Explore em Haiku).
+6. `/clear` para as regras entrarem em vigor.
 
 ## 4. Fazendo um pedido
 
@@ -64,9 +66,11 @@ forja adiciona confirmação de consulta por WhatsApp
 O diretor responde com uma linha de triagem antes de qualquer trabalho:
 
 ```text
-forja ▸ tipo M (nova funcionalidade) · rigor padrão · especificar → impacto (whatsapp, jobs-filas, lgpd) → planejar · paro depois do plano.
-Para mudar: "rigor completo", "leve" ou "sem forja".
+forja ▸ tipo M · nível medio · rigor padrão · especificar → impacto (whatsapp, jobs-filas, lgpd) → planejar · ~3 agentes Sonnet · paro depois do plano.
+Para mudar: "forja alto: ...", "leve" ou "sem forja".
 ```
+
+Para usar mais ou menos força **só nesta tarefa**: `forja alto: revisa a migração de pagamentos` ou `forja baixo: troca o texto do botão`.
 
 ### Jeito 2 — só pedir
 
@@ -109,6 +113,9 @@ Enquanto isso, os hooks trabalham em silêncio: o `edit-guard` impede gravar uma
 | Parar por hoje | `/forja:sessao salvar` (amanhã: `/forja:sessao retomar`) |
 | Revisar o sistema inteiro | `/forja:diretor revisar` |
 | Atualizar regras depois de atualizar a forja | `/forja:regras atualizar` |
+| Ver ou mudar o nível de gasto | `/forja:nivel` · `/forja:nivel baixo` · `/forja:nivel alto --sessao` |
+| Mais força só numa tarefa | `forja alto: <pedido>` |
+| Quanto contexto a forja usa | `node <forja>/scripts/forja-custo.mjs`, `/context`, `/usage` |
 
 ## 7. Configurações
 
@@ -129,6 +136,7 @@ Tudo vai no bloco `env` do `settings.json` (usuário `~/.claude/settings.json` o
 
 | Variável | Valores | Efeito |
 | --- | --- | --- |
+| `FORJA_NIVEL` | `baixo` · `medio` · `alto` | nível de gasto padrão seu, quando o projeto não define ([custos.md](custos.md)) |
 | `FORJA_HOOK_PROFILE` | `minimal` · `standard` · `strict` | quanto os hooks fazem ([detalhes](hooks.md)) |
 | `FORJA_AUTO` | `on` · `off` · `prefix` | triagem automática de pedidos comuns |
 | `FORJA_ROUTER` | `on` · `off` | o roteador inteiro |
@@ -151,5 +159,7 @@ Tudo vai no bloco `env` do `settings.json` (usuário `~/.claude/settings.json` o
 | Aviso de `console.log` em script legítimo | arquivo fora de `scripts/`, `bin/`, `cli/` | mova para essas pastas ou ignore o aviso (não bloqueia) |
 | Lembrete de compactar chato | limite baixo para o seu estilo | `FORJA_COMPACT_AT=150` ou `FORJA_DISABLED_HOOKS=suggest-compact` |
 | `forja-check` diz NÃO VERIFICADO | o projeto não tem script para a fase | normal; rode o comando certo à mão ou crie o script |
+| Gastando tokens demais | nível alto, sessão longa, Opus como modelo principal | `/forja:nivel baixo`, `/clear` entre tarefas, `/model sonnet`, veja `/usage` |
+| Saída de teste cortada e preciso do log inteiro | hook `output-trim` | peça para redirecionar a um arquivo (`> build.log`) e usar grep |
 
 Ainda com dúvida? `/forja:ajuda <sua dúvida>` ou abra uma issue no repositório.

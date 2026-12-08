@@ -1,11 +1,11 @@
 ---
 name: lgpd
-description: Engineering guidance to build and audit systems that comply with Brazil's LGPD (Lei 13.709/2018) - legal bases (art. 7, art. 11 for health data), principles (art. 6), data inventory, data subject rights (art. 18) endpoints, consent records, privacy by design, retention and deletion, international transfer, controller vs processor, encarregado (DPO), RIPD (impact report), security incident notice to ANPD, children's data. Motivating case - healthcare clinics SaaS. Engineering guidance, not legal advice; a lawyer or DPO must validate. Triggers - LGPD, proteção de dados, dados pessoais, dados sensíveis, consentimento, base legal, titular, direitos do titular, encarregado, DPO, RIPD, incidente de segurança, ANPD, retenção, exclusão de dados, privacy, GDPR-like compliance, data subject request. Not for - audit log design (trilha-auditoria), legal texts like privacy policy (documentos-legais).
+description: "LGPD (Lei 13.709/2018) engineering: personal and health data, legal basis, inventory, data-subject rights, retention. Triggers: LGPD, dados pessoais, consentimento, privacidade, titular."
 license: MIT
 metadata:
   department: seguranca-conformidade
   argument-hint: "[review|plan] <system, repository path or feature>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # LGPD: privacy and data protection engineering
@@ -114,40 +114,8 @@ If invoked without a mode, infer it (existing code + "check" = review; "what do 
 5. Operators must tell the controller without delay; set a contract target (design default 24 hours) because the controller's clock is short.
 6. Never decide alone that an incident is "not relevant": the DPO and a lawyer sign off, and the reasoning is recorded.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Data inventory exists and is current | Look for `docs/privacy/` or inventory table; compare with schema columns | high |
-| 2 | Each purpose has a legal basis (art. 7 / art. 11) | Inventory rows without basis | high |
-| 3 | Health data not processed on consent bundled in Terms | Read signup/consent flows | critical |
-| 4 | Health data not shared with third parties for economic gain | Grep analytics, ads pixels, data exports, integrations | critical |
-| 5 | Consent records are immutable and versioned | Check `consent_records` schema and update/delete grants | high |
-| 6 | Revocation of consent is possible and effective | Trace the revoke path to stopping the processing | high |
-| 7 | DSR channel exists with identity check and deadlines | Look for endpoints, forms, ticket table, due dates | high |
-| 8 | Access/export returns all data incl. derived copies | Run an export on test subject, compare to inventory | medium |
-| 9 | Deletion handles legal retention exceptions | Read deletion code; check medical record rule | high |
-| 10 | Retention jobs exist and are logged | Cron/queue, job logs, dry-run capability | medium |
-| 11 | PII absent from logs, URLs, error trackers, analytics | Grep log statements, Sentry config, query strings | high |
-| 12 | Staging/test uses no production patient data | Inspect seed scripts, restore procedures | high |
-| 13 | Vendors and storage regions listed; transfer mechanism documented | Vendor register, infra regions | high |
-| 14 | DPA/operator terms with each vendor holding personal data | Contract folder or register | medium |
-| 15 | Encarregado designated; contact published | Website footer/privacy page | high |
-| 16 | RIPD exists for health data processing | `docs/privacy/ripd*` | high |
-| 17 | Incident runbook has the 3-business-day clock, owners, templates | Runbook file, tabletop record | critical |
-| 18 | Incident register kept (5 years) | Table/doc of incidents | medium |
-| 19 | Children's data flow reviewed (age, guardian consent) | Signup and patient registry flows | high |
-| 20 | Access to sensitive data is least-privilege and logged | Roles, row-level checks, audit trail (handoff) | critical |
-| 21 | Encryption in transit and at rest for health data | TLS config, DB/volume/backup encryption settings | high |
-| 22 | Privacy by default in new features (review step exists) | PR template, design checklist mentions privacy | low |
-
-## Plan: what this department delivers
-- **foundation:** roles table (controller/operator), inventory v1, legal-basis map, retention table, encarregado designation, vendor register, incident runbook, decision on small-scale status, PII tagging in schema, no PII in logs rule, RIPD scoping.
-- **mvp:** DSR intake + export + correction + deletion with legal-retention checks, consent records (for marketing/optional purposes), privacy settings in app, RIPD v1 signed, transfer mechanisms in place, DPA signed with vendors, publication of DPO contact.
-- **growth:** automated retention jobs and reports, DSR dashboard and SLA alerts, periodic review of inventory (every 6 months), tabletop incident exercise yearly, privacy review in the delivery process, vendor reassessment.
-
-Open questions to hand to the lawyer or DPO: (a) whether a clinic SaaS counts as small-scale agent; (b) retention beyond the 20-year minimum and the CFM 1.821/2007 wording; (c) legal basis for children's health data; (d) applicability of ECA Digital; (e) whether the SaaS vendor is operator for all patient data flows; (f) whether the 12-month adaptation to ANPD standard clauses ended on 23 Aug 2025.
-
-Decisions the user usually has to make: controller/operator split per flow; whether to appoint a DPO internally or an external service; which Brazilian region to host; retention default for prontuário beyond the legal minimum; whether analytics will exist at all on health data; how to handle minors. Dependencies: `trilha-auditoria` (who accessed what), `documentos-legais` (policy, DPA), `seguranca` (access control, encryption), `backup-recuperacao` (backup expiry, regions), `modelar-banco` (PII tags, soft delete).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - "Consent for everything" with a single checkbox; use the proper basis per purpose and keep consent for optional uses.
@@ -167,14 +135,4 @@ Decisions the user usually has to make: controller/operator split per flow; whet
 - `diretor`: merges the plan or review report.
 
 ## Sources
-- [Lei 13.709/2018 (LGPD), compiled text](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm) — arts. 5, 6, 7, 9, 11, 14, 15-16, 18-19, 33-36, 37-41, 46-49, 52.
-- [Lei 13.787/2018](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/L13787.htm) — prontuário digitisation and the 20-year minimum retention (art. 6).
-- [Lei 15.211/2025 (ECA Digital)](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/Lei/L15211.htm) — scope and effective date.
-- [ANPD - Comunicação de Incidente de Segurança](https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis) — 3 business days, criteria, content.
-- [Resolução CD/ANPD 15/2024 (text via Normas Brasil, not an official page)](https://www.normasbrasil.com.br/norma/resolucao-15-2024_458235.html) — article-level details of incident communication; confirm on gov.br/anpd.
-- [ANPD - RIPD](https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/relatorio-de-impacto-a-protecao-de-dados-pessoais-ripd) — when a RIPD is expected, minimum content, high-risk criteria.
-- [Resolução CD/ANPD 2/2022](https://www.gov.br/anpd/pt-br/acesso-a-informacao/institucional/atos-normativos/regulamentacoes_anpd/resolucao-cd-anpd-no-2-de-27-de-janeiro-de-2022) — small-scale agents, high-risk criteria, doubled deadlines.
-- [Resolução CD/ANPD 18/2024 (encarregado), copy hosted by TJBA](https://www.tjba.jus.br/extrajudicial/wp-content/uploads/2024/08/RESOLUCAO-ANPD-No-18-Encarregado-de-Dados.pdf) — designation, publication, conflicts; confirm on gov.br/anpd.
-- [ANPD - International Data Transfer](https://www.gov.br/anpd/pt-br/assuntos/assuntos-internacionais/transferencia-internacional-de-dados/international-affairs) — Res. CD/ANPD 19/2024, standard clauses, adequacy.
-- [Mattos Filho - end of SCC adaptation period](https://www.mattosfilho.com.br/?p=115485) — secondary source for the 23 Aug 2025 date (title only seen in search; verify on gov.br/anpd).
-- [Resolução CFM 1.821/2007](https://sistemas.cfm.org.br/normas/arquivos/resolucoes/BR/2007/1821_2007.pdf) — CFM retention rules for records, see Open questions.
+Listed in `references/fontes.md` (for maintainers).

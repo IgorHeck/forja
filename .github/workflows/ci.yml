@@ -30,4 +30,4 @@ jobs:
       - name: Validate repository
         run: node scripts/ci/validate.mjs
       - name: Run tests
-        run: node --test tests/hooks.test.mjs tests/lib.test.mjs tests/scripts.test.mjs
+        run: node --test tests/hooks.test.mjs tests/lib.test.mjs tests/scripts.test.mjs tests/nivel.test.mjs

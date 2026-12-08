@@ -1,12 +1,12 @@
 ---
 name: interrogar
-description: "Interviews the user about a vague idea or a draft plan until nothing is left assumed, asking ONE question at a time, always with the answer Claude would recommend, walking the decision tree branch by branch. Reads the code instead of asking when the code can answer, records agreed terms in CONTEXT.md, and writes no code during the interview. Argument: the idea or plan (optional). Triggers: interrogar, ainda não sei bem o que quero, dentro de uma mudança, me entrevista, me questiona, tenho uma ideia, ainda está solto, quero pensar melhor, testar meu plano, grill me, interview me, stress-test my plan, brainstorm, refine this idea. Not for: writing the proposal or specs (especificar, propor), open-ended investigation (explorar), choosing between two technologies (decidir), market research (pesquisar-mercado)."
+description: "Sharpens a vague idea with focused questions, each with a recommended answer. Triggers: tenho uma ideia, me ajuda a pensar, interrogar, grill me."
 license: MIT
 metadata:
   department: processo
   role: tool
   argument-hint: "[idea or plan]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Interview the idea (interrogar)
@@ -88,7 +88,4 @@ Recommended: <option> - <one-line reason>
 - `pesquisar-antes` — when a question is really "does a library already do this?".
 
 ## Sources
-- [mattpocock/skills: grilling and grill-with-docs, domain-modeling](https://github.com/mattpocock/skills) (MIT) — design tree, frontier, recommended answers, glossary-as-you-go; adapted to one question at a time.
-- [obra/superpowers: brainstorming](https://github.com/obra/superpowers) (MIT) — look before you ask, echo the request back, ask only what changes what gets built.
-- [addyosmani/agent-skills: interview-me and idea-refine](https://github.com/addyosmani/agent-skills) (MIT) — one question at a time until confident about the underlying intent.
-- [Claude Code best practices: let Claude interview you](https://code.claude.com/docs/en/best-practices) — interview, then write the spec, then build in a fresh session.
+Listed in `references/fontes.md` (for maintainers).

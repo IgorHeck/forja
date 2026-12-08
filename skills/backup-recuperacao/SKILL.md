@@ -1,11 +1,11 @@
 ---
 name: backup-recuperacao
-description: "Designs and audits backup and disaster recovery, covering RPO/RTO agreed with the business, automated database backups with point-in-time recovery, the 3-2-1 rule, encrypted off-account and off-region copies, object storage and file backups, scheduled restore tests, restore runbooks, retention, LGPD deletion versus backups, backup job monitoring and ransomware-resistant immutable copies. Use when setting up backups, planning disaster recovery, or checking whether data can really be restored. Triggers: \"backup\", \"restore\", \"recuperação de desastres\", \"RPO\", \"RTO\", \"point-in-time recovery\", \"PITR\", \"perdi o banco\", \"ransomware\", \"backup imutável\", \"disaster recovery\". Not for: incident handling (incidentes), alerting setup (observabilidade), database schema design (modelar-banco)."
+description: "Backups and tested restores: RPO/RTO, encryption, restore runbooks, drills. Triggers: backup, restaurar, recuperação de desastre, restore."
 license: MIT
 metadata:
   department: infra-operacao
   argument-hint: "[review|plan] <system, repo path or product description>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Backup and Disaster Recovery
@@ -95,39 +95,8 @@ If invoked without a mode: existing infrastructure + "check/audit" means review;
 31. Open question: no official ANPD guidance specifically on deletion requests and backups was found; have the DPO or legal counsel confirm the position and the maximum backup retention to state in the privacy notice.
 32. Clinical records and other regulated data may have mandatory retention periods that override deletion: take them from the `brasil` skills and official sources, never from this file.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | RPO and RTO are written and agreed with the business | Look for `docs/dr` or ask the owner | high |
-| 2 | Automated database backups exist | Provider console/IaC; list latest backups | critical |
-| 3 | PITR is enabled with at least 7 days of retention | Console/IaC; check earliest restorable time | high |
-| 4 | Self-managed Postgres uses base backup + WAL archive, with archive monitoring | Read `postgresql.conf` and backup tool config | high |
-| 5 | A restore has been done successfully, recorded, and timed | Ask for the log or run one now in a sandbox | critical if never done |
-| 6 | Measured restore time and loss meet RPO/RTO | Compare the log with the objectives | high |
-| 7 | Restore tests run on a schedule | Check CI/cron and last result date | high |
-| 8 | A restore runbook exists and is reachable outside production | Open it from a clean device | high |
-| 9 | Object storage has versioning and a lifecycle policy | Bucket config / IaC | high |
-| 10 | Uploaded files are copied to another region and account | Replication or sync config | high |
-| 11 | At least one copy is off-account and off-region | Check backup vault/target account | high |
-| 12 | At least one copy is immutable or offline | Object lock / vault lock config; try a delete from the production role | high (critical when production data includes health or financial data and no copy is protected) |
-| 13 | Backups are encrypted with a key held separately | KMS config, key policy | high |
-| 14 | Production credentials cannot delete or shorten backups | IAM policy review | high |
-| 15 | Backup monitoring alerts on age, failure and WAL lag | Alert rules | high |
-| 16 | Secrets, DNS and infrastructure code can be recovered | Inventory and repo check | medium |
-| 17 | Retention schedule is documented per data class | Docs / lifecycle config | medium |
-| 18 | LGPD deletion vs backups position is documented and re-deletion after restore is planned | Docs, deletion log | medium |
-| 19 | Changes to backup policies alert and require MFA | CloudTrail/audit alert rules | medium |
-| 20 | A game day or DR exercise happened in the last 12 months | Ask for the report | medium |
-| 21 | Backups are not stored only on the same host/disk/volume as the data | Storage config | critical |
-
-## Plan: what this department delivers
-- **foundation:** RPO/RTO table; managed database automated backups with PITR; bucket versioning; one backup copy in a second account and region; encryption; first manual restore test with timing; alert on failed or stale backup.
-- **mvp:** immutable copy; restore runbook; automated weekly restore-and-verify; backup of secrets recovery material, DNS and IaC; retention policy and LGPD statement.
-- **growth:** warm standby or pilot light in a second region if the RTO requires it; yearly game day; backup tooling audit; per-tenant restore tooling (restore one customer's data without touching others).
-
-Decisions the user usually has to make: RPO/RTO and the budget for them; single-region vs multi-region; which backup copy is immutable and for how long; who holds the recovery keys; retention windows with legal.
-
-Dependencies: `modelar-banco` (restore of single tenants, soft delete), `seguranca-conformidade` (keys, IAM, LGPD), `observabilidade` (backup alerts), `incidentes` (declaring and running a disaster), `brasil` skills (clinical record retention).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - "The cloud provider backs it up": read what is covered, for how long, and whether it survives account loss; add your own copy.
@@ -147,10 +116,4 @@ Dependencies: `modelar-banco` (restore of single tenants, soft delete), `seguran
 - See `references/restore-runbook.md` for the runbook and test-record templates.
 
 ## Sources
-- [AWS, Disaster recovery options in the cloud](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html) — four DR strategies, backups and PITR, cross-region/account copies, replication vs corruption, scheduled test restores.
-- [Google Cloud, Disaster recovery planning guide](https://docs.cloud.google.com/architecture/dr-scenarios-planning-guide) — RTO/RPO definitions, setting them from business impact, DR testing, auditable recovery.
-- [PostgreSQL, Continuous archiving and PITR](https://www.postgresql.org/docs/current/continuous-archiving.html) — base backup, WAL archiving, `restore_command`, `recovery_target_time`, caveats, `pg_dump` limits.
-- [AWS, S3 Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html) — WORM, governance vs compliance mode, legal hold, requires versioning.
-- [CISA, Back up business data](https://www.cisa.gov/back-business-data) — the 3-2-1 rule, scheduled recovery tests, encryption.
-- [CISA, #StopRansomware Guide](https://www.cisa.gov/stopransomware/ransomware-guide) — offline encrypted backups, testing restores, immutable storage caution.
-- [Lei 13.709/2018 (LGPD), arts. 15-16, 46](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) — end of processing, deletion, conservation exceptions, security measures.
+Listed in `references/fontes.md` (for maintainers).

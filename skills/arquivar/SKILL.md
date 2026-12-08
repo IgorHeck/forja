@@ -1,12 +1,12 @@
 ---
 name: arquivar
-description: "Closes a finished change from forja/changes/<name>/: checks artifacts and tasks, assesses the delta-spec sync state per capability (blocked, needs sync, already synced), reads the Documentacao afetada table of impact.md, shows ONE combined summary (specs to sync, docs to update with diffs, ADRs, release-note draft) and waits for the choice, then merges deltas into forja/specs/, syncs the system docs through documentar, writes MADR decisions, drafts notas-cliente and moves the folder to forja/changes/arquivo/<date>-<name>/. Actions: default (assess, sync, docs, archive), so-sync (specs only, no archiving), bulk. Triggers: arquivar, arquiva a mudança, sincronizar specs, atualizar a documentação da mudança, fechar a mudança, archive the change, sync specs. Not for: applying (aplicar), checking (verificar), editing docs unrelated to a change (documentar)."
+description: "Finishes a forja change: merges delta specs into forja/specs, updates docs and release notes, archives the folder. Triggers: arquivar, terminei a mudança, atualizar specs e docs, archive the change."
 license: MIT
 metadata:
   department: processo
   role: tool
   argument-hint: "[change-name | so-sync [change-name] | bulk]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Archive a change (arquivar)
@@ -106,8 +106,4 @@ Escolha: 1) sincronizar + docs + arquivar  2) arquivar sem docs  3) cancelar
 - `progresso-marcos` — a closed change is a progress datum.
 
 ## Sources
-- [OpenSpec: openspec-archive-change](https://github.com/Fission-AI/OpenSpec/blob/main/skills/openspec-archive-change/SKILL.md) (MIT, Fission AI; read) — completion checks, sync assessment per capability, blocked rules, target collision checks, structural verification, move to archive.
-- [OpenSpec: openspec-sync-specs](https://github.com/Fission-AI/OpenSpec/blob/main/skills/openspec-sync-specs/SKILL.md) (MIT, Fission AI; read) — agent-driven intelligent merge, new-capability rules, retirement conditions, main spec format.
-- [OpenSpec: openspec-bulk-archive-change](https://github.com/Fission-AI/OpenSpec/blob/main/skills/openspec-bulk-archive-change/SKILL.md) (MIT, Fission AI; read) — conflict detection on the same capability, chronological resolution, status table.
-- [OpenSpec: docs/concepts.md](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md) (MIT, Fission AI; read) — delta semantics and the archive step. The docs sync, ADR step and release-note draft are forja's own addition.
-- [MADR](https://adr.github.io/madr/) — decision record template used for ADRs.
+Listed in `references/fontes.md` (for maintainers).

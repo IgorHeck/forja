@@ -1,12 +1,13 @@
 ---
 name: escrever-skill
-description: "Authors a new Claude skill (or improves one) in the right format: captures intent, writes SKILL.md with a trigger-rich description, keeps the body short with detail in references/ loaded on demand, follows the forja house standard in docs/AUTHORING.md when the skill belongs to forja, writes 2-3 realistic test prompts (evals), compares runs with and without the skill, and tunes the description for triggering. Also useful for the user's own betha plugin. Argument: <idea for the skill, or the path of an existing skill to improve>. Triggers: \"criar uma skill\", \"escrever uma skill\", \"transformar isso em skill\", \"melhorar a descrição da skill\", \"a skill não dispara\", \"write a skill\", \"create a skill\", \"make this a skill\", \"skill is not triggering\". Not for: building an MCP server (criar-mcp), writing project docs (documentar)."
+description: "Writes a new skill to forja's standard and validates it. Command-only. Triggers: /forja:escrever-skill, criar skill, nova skill."
 license: MIT
+disable-model-invocation: true
 metadata:
   role: tool
   department: processo
   argument-hint: "<idea for the skill or path of the skill to improve>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Writing a skill
@@ -89,8 +90,4 @@ A skill is a folder with a `SKILL.md` that Claude loads when a request matches i
 - `verificar`: final check that the files exist and the validator passes.
 
 ## Sources
-- [Skill authoring best practices (Claude docs)](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) — name and description limits, third person, 500-line body, one-level references, evaluation-first, test on all models.
-- [Extend Claude with skills (Claude Code docs)](https://code.claude.com/docs/en/skills) — frontmatter fields, 1,536-character listing truncation, accepted keys outside Claude Code, plugin namespacing.
-- [skill-creator (anthropics/skills, Apache-2.0)](https://github.com/anthropics/skills/tree/main/skills/skill-creator) — capture-intent interview, progressive disclosure, evals with and without the skill, description optimization, explain-the-why style.
-- [writing-skills (obra/superpowers, MIT)](https://github.com/obra/superpowers/tree/main/skills/writing-skills) — skill writing as test-driven development (baseline, write, close loopholes), descriptions state triggers not workflow, when not to create a skill.
-- [skill-create command (affaan-m/ECC, MIT)](https://github.com/affaan-m/ECC/blob/main/commands/skill-create.md) — deriving a skill from repeated workflows in the history; adapted in own wording.
+Listed in `references/fontes.md` (for maintainers).

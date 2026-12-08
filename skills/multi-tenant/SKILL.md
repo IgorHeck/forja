@@ -1,11 +1,11 @@
 ---
 name: multi-tenant
-description: Designs and audits tenant isolation for SaaS - shared schema with tenant_id vs schema-per-tenant vs database-per-tenant, PostgreSQL Row Level Security, tenant scope enforced in ORM and middleware, tenant in every unique index and foreign key, tenant-aware cache, queues, files and logs, tests that prove isolation, noisy neighbors, tenant export and deletion. Motivating case - healthcare SaaS for clinics. Use when a system serves several customers from one deployment. Triggers - multi-tenant, multitenancy, multi-inquilino, tenant, clínica, isolamento de dados, vazamento entre clientes, row level security, RLS, tenant_id, schema por tenant, SaaS, noisy neighbor, exportar dados do cliente. Not for - user permissions inside one tenant (autenticacao-autorizacao), schema design in general (modelar-banco), LGPD obligations (lgpd).
+description: "Tenant isolation (clinics, customers, public entities) in schema, queries, cache, storage, jobs and tests; RLS. Triggers: multi-tenant, várias clínicas, isolamento de dados, tenant, entidade."
 license: MIT
 metadata:
   department: arquitetura-dados
   argument-hint: "[review|plan] <product brief or repo path>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Multi-Tenancy
@@ -104,39 +104,8 @@ This department owns the guarantee that one customer (tenant, for example one cl
 41. For clinical data check legal retention before deleting: Brazilian law sets at least 20 years from the last entry for patient records (Lei 13.787/2018 art. 6), and LGPD allows keeping data to comply with a legal obligation (art. 16). Confirm who is controller and who is operator for the clinic data with legal counsel, and put the decision in the contract.
 42. Deleting one tenant in a shared database must be a tested job (batched, tenant-filtered, FK order) and must never rely on `ON DELETE CASCADE` from `tenants`.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Tenancy model is documented with reason and escape trigger | Look for an ADR/doc | medium |
-| 2 | Every scoped table has `tenant_id NOT NULL` with FK | Query `information_schema.columns` against table list | critical |
-| 3 | RLS is enabled and forced on scoped tables | `SELECT relname, relrowsecurity, relforcerowsecurity FROM pg_class` | critical |
-| 4 | The application role is not superuser, owner or BYPASSRLS | `SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = ...`; check table owners | critical |
-| 5 | Policies have USING and WITH CHECK and fail closed when the tenant is unset | Read `pg_policies`; run a query without the setting | critical |
-| 6 | Tenant setting is transaction-local (`set_config(..., true)`), safe with the pooler | Read the data-access wrapper; check pooler mode | critical |
-| 7 | Tenant comes from the session, not from client input | Grep `tenantId` in controllers/handlers | critical |
-| 8 | Unscoped DB client cannot be used by feature code | Check exports/lint rules | high |
-| 9 | Raw SQL paths are scoped | Grep `$queryRaw`, `$executeRaw`, `query(` | high |
-| 10 | All unique constraints and indexes include `tenant_id` | Inspect `pg_indexes` | high |
-| 11 | Composite FKs prevent cross-tenant references | Inspect FK definitions on children | high |
-| 12 | Cache keys include tenant and version | Grep cache key builders | high |
-| 13 | Jobs and queue messages carry and restore tenant context | Read producers and workers | high |
-| 14 | File paths and signed URLs are tenant-scoped and expiring | Read storage code | high |
-| 15 | Search queries are tenant-filtered on the server | Read search client/gateway | critical |
-| 16 | Logs and metrics carry `tenant_id`; no clinical data in logs | Inspect logger config and samples | medium |
-| 17 | Per-tenant rate limits and quotas exist | Read gateway/middleware config | medium |
-| 18 | Isolation tests exist (API, DB-role, schema) and run in CI | Look in test folders and CI | high |
-| 19 | Cross-tenant admin path is separate, audited and rare | Read admin code and audit log | high |
-| 20 | Tenant export is implemented and tested | Run it on a fixture tenant | medium |
-| 21 | Tenant deletion procedure exists, respects retention and needs confirmation | Read runbook/job | high |
-| 22 | Views, materialized views and functions do not bypass RLS | Check `security_invoker`, SECURITY DEFINER functions | high |
-| 23 | Another tenant's id returns 404 and no data timing differences | Manual test with two tenants | low |
-
-## Plan: what this department delivers
-- **foundation:** tenancy ADR; tenants and memberships tables; `tenant_id` on all scoped tables with tenant-first unique indexes and composite FKs; application and migration roles; RLS enabled and forced; request middleware and data-access wrapper; two-tenant isolation tests in CI; tenant-aware cache key, job and file conventions.
-- **mvp:** ORM guard; per-tenant rate limits; tenant export job; onboarding automation (create tenant, seed reference data, first admin); logs with `tenant_id`; schema test that blocks unscoped tables.
-- **growth:** per-tenant usage metering and noisy-neighbor alerts; silo option for large or regulated tenants (tenant router); offboarding job with retention checks and deletion certificate; per-tenant encryption keys; periodic isolation audit and penetration test.
-
-Decisions the user usually has to make: pool vs schema vs database per tenant (recommend pool with RLS, plus a router so a tenant can move to its own database); whether a user can belong to several clinics (recommend yes, via memberships); data residency and per-tenant keys (recommend deferring until a contract needs them); who is controller of the patient data. Depends on `modelar-banco` (columns and keys), `migracoes-banco` (rolling out `tenant_id`), `auth` (session carries tenant and role), `cache`, `busca`, `lgpd` (LGPD roles, retention) and `trilha-auditoria` (audit log).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Filtering by tenant only in controllers: add RLS and an ORM guard.
@@ -157,11 +126,4 @@ Decisions the user usually has to make: pool vs schema vs database per tenant (r
 - To `observabilidade` and `backup-recuperacao`: per-tenant metrics, rate-limit alerts, backups and per-tenant restore.
 
 ## Sources
-- [AWS: SaaS Tenant Isolation Strategies](https://docs.aws.amazon.com/whitepapers/latest/saas-tenant-isolation-strategies/saas-tenant-isolation-strategies.html) — silo, pool and bridge vocabulary and isolation layers (the fetched page was only the introduction; model definitions here also follow the whitepaper's well-known framing; see open questions).
-- [Azure Architecture Center: Multitenant data approaches](https://learn.microsoft.com/en-us/azure/architecture/guide/multitenant/approaches/storage-data) — shared database, sharding, dedicated database trade-offs, table-per-tenant antipattern, tenant offboarding, noisy neighbors.
-- [PostgreSQL docs: Row Security Policies](https://www.postgresql.org/docs/current/ddl-rowsecurity.html) — default deny, USING/WITH CHECK, owner and BYPASSRLS bypass, FORCE, referential-integrity bypass, performance cautions.
-- [PostgreSQL docs: System administration functions](https://www.postgresql.org/docs/current/functions-admin.html) — `set_config` transaction-local flag and `current_setting` with `missing_ok`.
-- [AWS Database Blog: Multi-tenant data isolation with PostgreSQL Row Level Security](https://aws.amazon.com/blogs/database/multi-tenant-data-isolation-with-postgresql-row-level-security/) — session variable pattern, app role without owner/BYPASSRLS, pooler pitfalls, silent filtering behaviour.
-- [Meilisearch docs: Tenant tokens](https://www.meilisearch.com/docs/learn/security/multitenancy_tenant_tokens) and [Typesense docs: Scoped search keys](https://typesense.org/docs/29.0/api/api-keys.html) — server-signed tenant scoping for search.
-- [Lei 13.787/2018](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13787.htm) — 20-year minimum retention from last entry for patient records.
-- [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) — deletion and permitted retention (art. 16), data-subject rights (art. 18).
+Listed in `references/fontes.md` (for maintainers).

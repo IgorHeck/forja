@@ -1,11 +1,11 @@
 ---
 name: migracoes-banco
-description: Plans and reviews safe, reversible, zero-downtime database migrations - expand/contract, never rename or drop in one step, batched backfills, lock_timeout and statement_timeout, CREATE INDEX CONCURRENTLY, adding NOT NULL and foreign keys safely, migration review checklist, seeds vs fixtures, migration tests in CI on a clean database, rollback plans and production confirmation. PostgreSQL first, Prisma Migrate examples, principles valid for any stack. Use before changing a schema that already holds data. Triggers - migração, migration, alterar tabela, renomear coluna, adicionar coluna, backfill, zero downtime, rollback, prisma migrate, índice concorrente, seed. Not for - designing the schema itself (modelar-banco), backups and restore (backup-recuperacao).
+description: "Safe schema migrations: expand-contract, zero downtime, backfill in batches, locks, rollback, Flyway/Liquibase/Prisma/Alembic. Triggers: migração, alter table, backfill, migration, flyway."
 license: MIT
 metadata:
   department: arquitetura-dados
   argument-hint: "[review|plan] <migration file, schema change or repo path>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Database Migrations
@@ -101,38 +101,8 @@ This department owns how a schema change reaches a database that already has dat
 ### Production confirmation
 37. Before running on production show: the exact SQL, tables and row counts, lock level, expected duration, rollback plan, backup timestamp. Then ask for an explicit "go". Never run a destructive or long-locking migration automatically on merge without that approval step (use a protected environment or manual approval in the pipeline).
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | No rename/drop/type change is combined with the code release that stops using it | Read the migration and the PR diff together | critical for drop of live column, otherwise high |
-| 2 | Prisma-generated renames were rewritten (no DROP COLUMN + ADD COLUMN for a rename) | grep `migration.sql` for DROP COLUMN next to ADD COLUMN | critical |
-| 3 | Indexes on populated tables use CONCURRENTLY, in their own migration | grep `CREATE INDEX` without CONCURRENTLY on existing tables | high |
-| 4 | NOT NULL is added through CHECK NOT VALID -> VALIDATE -> SET NOT NULL | Read SQL for `SET NOT NULL` on existing columns | high |
-| 5 | FKs on populated tables use NOT VALID then VALIDATE; referencing column is indexed | Read SQL | high |
-| 6 | `lock_timeout` is set for DDL; no unbounded waits | grep `lock_timeout` in migration or tool config | high |
-| 7 | No volatile default or type rewrite on a large table | Read ADD COLUMN/ALTER TYPE statements and table sizes | high |
-| 8 | Backfills are batched, resumable and outside the DDL transaction | Read backfill code/SQL | high |
-| 9 | Every migration has a down script or roll-forward note | Look for notes in file/PR | medium |
-| 10 | Destructive migrations are preceded by a recorded backup | Check PR description / runbook | critical |
-| 11 | Production uses `migrate deploy` (or equivalent), never `migrate dev`/`db push` | Read pipeline and package scripts | critical |
-| 12 | Migrations run once per deploy from one job, before app start | Read pipeline | medium |
-| 13 | Migration role differs from the application role; app cannot run DDL | Check grants/connection strings | medium |
-| 14 | Migrations go through a direct connection when a transaction-mode pooler is used | Check `directUrl`/migration connection | medium |
-| 15 | CI builds a clean database from all migrations and checks drift | Read CI workflow | high |
-| 16 | CI measures a new migration on realistic data volume | Read CI workflow/docs | medium |
-| 17 | Applied migrations were never edited | `git log --follow` on old migration files | high |
-| 18 | Seeds are idempotent; reference data is separate from dev data | Run seed twice | medium |
-| 19 | No real personal data in seeds, fixtures or dumps used by developers | Inspect seed files and dumps | critical |
-| 20 | A linter for unsafe migrations runs on pull requests | Check CI | low |
-| 21 | Failed concurrent index builds are detected (no INVALID indexes) | `SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid` | medium |
-| 22 | Production runs require explicit approval for destructive/long migrations | Read pipeline environments | high |
-
-## Plan: what this department delivers
-- **foundation:** migration tool chosen and configured (Prisma Migrate by default); separate migration and app roles; `migrate deploy` step in the pipeline before app start; CI job that builds a clean database and checks drift; idempotent reference-data seed; written migration policy (this skill's rules in short form) in the contributing guide.
-- **mvp:** unsafe-migration linter in CI; template for expand/contract PRs; batched backfill helper; migration rehearsal on an anonymized copy; runbook for a failed migration and for rollback.
-- **growth:** migration duration budget in CI on production-sized data; automated detection of INVALID indexes and long locks; zero-downtime change calendar for the largest tables; partition-aware migrations.
-
-Decisions the user usually has to make: whether migrations run automatically on deploy or after manual approval (recommend automatic for additive changes and manual approval for anything destructive or locking); maintenance window or zero-downtime for the first releases (recommend zero-downtime rules from day one, because the habit is cheaper than the retrofit); how to obtain a realistic-volume test database without real patient data (recommend synthetic generation). Depends on the CI pipeline (stages and approvals), `backup-recuperacao` (pre-migration backup), `modelar-banco` (the target schema), `multi-tenant` (migrations over many schemas or databases).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - `prisma migrate dev` or `db push` against production; use `migrate deploy`.
@@ -152,12 +122,4 @@ Decisions the user usually has to make: whether migrations run automatically on 
 - To `dados-teste`: seeds and fixtures without real data.
 
 ## Sources
-- [strong_migrations README](https://raw.githubusercontent.com/ankane/strong_migrations/master/README.md) — catalogue of unsafe operations and their safe alternatives (concurrent indexes, NOT NULL via check constraint, NOT VALID foreign keys, batched backfills, timeouts).
-- [PostgreSQL docs: CREATE INDEX](https://www.postgresql.org/docs/current/sql-createindex.html) — CONCURRENTLY behaviour, two scans, no transaction block, INVALID index on failure.
-- [PostgreSQL docs: ALTER TABLE](https://www.postgresql.org/docs/current/sql-altertable.html) — NOT VALID/VALIDATE lock levels, SET NOT NULL scan skip, ADD COLUMN default rewrite rules, type change rewrite.
-- [PostgreSQL docs: Explicit locking](https://www.postgresql.org/docs/current/explicit-locking.html) — ACCESS EXCLUSIVE conflicts and statements that take it.
-- [PostgreSQL docs: Client connection defaults](https://www.postgresql.org/docs/current/runtime-config-client.html) — lock_timeout, statement_timeout, idle_in_transaction_session_timeout and the advice to set them per role or session.
-- [Stripe: Online migrations at scale](https://stripe.com/blog/online-migrations) — four-step dual-write pattern and incremental change.
-- [GitLab: Migration style guide](https://docs.gitlab.com/ee/development/migration_style_guide.html) — no-downtime rule, concurrent indexes, batched background migrations, lock retries, timing budgets, reversibility, one foreign key per transaction.
-- [Prisma docs: Development and production workflows](https://www.prisma.io/docs/orm/prisma-migrate/workflows/development-and-production) — migrate dev vs deploy, shadow database, advisory lock.
-- [Prisma docs: Customizing migrations](https://www.prisma.io/docs/orm/prisma-migrate/workflows/customizing-migrations) — `--create-only`, rename generates drop+add, expand and contract advice.
+Listed in `references/fontes.md` (for maintainers).

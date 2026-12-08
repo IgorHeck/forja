@@ -1,11 +1,12 @@
 ---
 name: retrospectiva
-description: Runs blameless retrospectives at the end of a milestone, sprint or after an incident. Data first (planned vs delivered, estimate vs actual, incidents, cycle time), then a format (start/stop/continue, 4Ls, sailboat), at most 3 action items with owner and date, and follow-up on the previous actions. Works for a solo developer. Use when a milestone closes, a release ships, an incident is resolved, or the user wants to look back. Triggers - "retrospectiva", "retro", "o que aprendemos nesse marco", "post-mortem sem culpa", "fechar sprint", "start stop continue", "4Ls", "sailboat", "lessons learned", "blameless postmortem". Not for - recording a technical fix (aprender), tracking status (progresso-marcos).
+description: "Retrospective after a milestone or incident: what worked, what did not, actions. Command-only. Triggers: /forja:retrospectiva, retro, o que deu errado."
 license: MIT
+disable-model-invocation: true
 metadata:
   department: processo
   argument-hint: "[review|plan] <milestone, sprint or incident>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Retrospectiva
@@ -108,32 +109,8 @@ Period: <from–to> | Type: milestone | sprint | incident | solo | Participants:
 3. Ask for silent writing before discussion so seniority does not steer the room.
 4. End by saying out loud who owns which action and by when.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Retros are held at milestone/incident close | list `docs/retros/` or calendar | medium |
-| 2 | Each retro has a data section with numbers | open the last two retros | medium |
-| 3 | Planned vs delivered is recorded | search the data table | low |
-| 4 | Estimates vs actuals are compared | search the data table | low |
-| 5 | Previous actions are reviewed in the next retro | compare consecutive retros | high |
-| 6 | At most 3 actions per retro | count rows | low |
-| 7 | Every action has owner and date | check table | medium |
-| 8 | Actions exist in the tracker, not only in the doc | search issues by link | medium |
-| 9 | Language is blameless (no names on failures) | read the text | medium |
-| 10 | Severity high/critical incidents have an incident retro | match incident list with retros | high |
-| 11 | Incident retros include a timeline and detection time | open the docs | medium |
-| 12 | Actions dropped repeatedly without redesign | compare 3 retros | medium |
-| 13 | A format is named and varied over time | read headers | low |
-| 14 | Technical fixes were forwarded to `docs/solucoes/` | check links | low |
-| 15 | No personal data (patients, citizens) in notes | grep names, CPF patterns | high |
-| 16 | Cycle time is measured from a source, not guessed | look for a command or export | low |
-
-## Plan: what this department delivers
-- **foundation:** `docs/retros/` folder with the template; agree on cadence (per milestone plus after incidents) and on the three metrics to track (planned vs delivered, cycle time, incident count).
-- **mvp:** first retro at the first milestone close; actions enter the tracker; first incident retro template tested on a simulated incident.
-- **growth:** trend table across retros, rotate formats, retro on the retro every 4 cycles.
-- **Decisions for the user:** team vs solo format (solo: monthly, 20 min), where actions live (recommended: the same tracker as work items), who facilitates (recommended: rotate).
-- **Dependencies:** `progresso-marcos` (planned vs delivered data), `aprender` (technical causes), `infra-operacao` skills (incident timeline), `diretor`.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Skipping data and debating impressions; collect numbers first.
@@ -150,6 +127,4 @@ Period: <from–to> | Type: milestone | sprint | incident | solo | Participants:
 - `diretor`: consumes the Review Report and Plan.
 
 ## Sources
-- [Sprint retrospective play (Atlassian Team Playbook)](https://www.atlassian.com/team-playbook/plays/retrospective) — steps and timings, 4–8 attendees, formats (4Ls, Sad/Mad/Glad), owner and deadline on every action, actions into the planning tool.
-- [Agile Retrospectives (Derby and Larsen, Pragmatic Bookshelf)](https://pragprog.com/titles/dlret/agile-retrospectives/) — book page fetched; it did not list the five phases, which are cited from the authors' well-known model and should be verified in chapter 3.
-- [Google SRE Book, Postmortem Culture](https://sre.google/sre-book/postmortem-culture/) — blameless postmortem principles (not re-fetched in this pass; verify before quoting).
+Listed in `references/fontes.md` (for maintainers).

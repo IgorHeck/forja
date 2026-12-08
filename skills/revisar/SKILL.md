@@ -1,12 +1,12 @@
 ---
 name: revisar
-description: "Reviews a change (branch, PR, diff or files) the way the developer who gets woken at night when it breaks would: correct, then secure, then survives real load, then tested, then fast, then lean. Every finding needs a concrete input-to-wrong-result case. Hunts AI slop, checks callers not just the diff, outputs numbered groups with a verdict. Also covers how to receive a review. The argument is a branch, PR number or file list. Triggers: revisar, code review, revisão de código, revisar PR, olhar o diff, pode subir?, review this change, review my PR, is this safe to merge, receber review. Not for: auditing a whole repository (auditar-repo), security audit (seguranca), proving tests pass (verificar)."
+description: "Reviews one change (branch, PR, diff): correctness, security, load, tests, leanness; one reviewer or per-stack reviewers depending on size and spending level. Triggers: revisar, code review, revisar PR, pode subir?."
 license: MIT
 metadata:
   role: tool
   department: qualidade
   argument-hint: "[branch | PR number | files]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Code Review
@@ -33,7 +33,7 @@ A review of one change. The outcome: a short, ordered list of problems that each
 3. Read callers and callees of every changed function (search for usages), plus the tests touching them.
 4. Walk the axes in order (Rules below). Write each candidate finding with its triggering case.
 5. Run, do not guess, when cheap: the changed tests, the type check, the one suspicious path. Findings backed by output are stronger; anything not run is reported as not run.
-6. **Fan out to specialists** when subagents are available and the change is more than a few files: send in parallel the reviewer agent of each stack in the diff (`revisor-java`, `revisor-typescript`, `revisor-angular`, `revisor-react`, `revisor-vue`, `revisor-python`, `revisor-go`, `revisor-csharp` — table "Stack routing" in `../diretor/references/registry.md`), `revisor-banco` for schema/migrations/heavy queries, `analista-testes` for the tests, `cacador-falhas-silenciosas` for integration and job code, `auditor-seguranca` for auth, money, personal or health data. Give each the base, the file list and the intent. Merge their findings, drop duplicates, keep the evidence.
+6. **Size the review to the spending level** (see the `diretor` level table). `baixo`: one pass by the general `revisor` agent (or in this conversation). `medio`: one reviewer of the main stack; fan out only above ~200 changed lines or when the change touches auth, money, personal/health data, tenants or a migration. `alto`: fan out. **Fan out to specialists**, when the level allows: send in parallel the reviewer agent of each stack in the diff (`revisor-java`, `revisor-typescript`, `revisor-angular`, `revisor-react`, `revisor-vue`, `revisor-python`, `revisor-go`, `revisor-csharp` — table "Stack routing" in `../diretor/references/registry.md`), `revisor-banco` for schema/migrations/heavy queries, `analista-testes` for the tests, `cacador-falhas-silenciosas` for integration and job code, `auditor-seguranca` for auth, money, personal or health data. Give each the base, the file list and the intent. Merge their findings, drop duplicates, keep the evidence.
 7. Group, number, give a verdict.
 
 ## Rules
@@ -88,7 +88,4 @@ A review of one change. The outcome: a short, ordered list of problems that each
 - The installed rules (`rules/common/code-review.md` and the stack sets, skill `regras`) are the standard the reviewers apply.
 
 ## Sources
-- [Google Engineering Practices: The Standard of Code Review](https://google.github.io/eng-practices/review/reviewer/standard.html) — approve when the change improves code health; label nits.
-- [Superpowers: requesting-code-review and receiving-code-review](https://github.com/obra/superpowers) (MIT; local clone novos/obra_superpowers) — fresh-context reviewer, verify before implementing, no performative agreement; paraphrased.
-- [addyosmani/agent-skills: code-review-and-quality](https://github.com/addyosmani/agent-skills) (MIT; local clone) — five axes, structural remedies, change sizing.
-- [ponytail-review](https://github.com/DietrichGebert/ponytail) (MIT; local clone repos/DietrichGebert_ponytail/skills/ponytail-review) — numbered groups and verdict line; format only.
+Listed in `references/fontes.md` (for maintainers).

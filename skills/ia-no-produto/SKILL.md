@@ -1,11 +1,11 @@
 ---
 name: ia-no-produto
-description: Adds AI (LLM) features to a product safely. Pick the use case and success metric first, then model and provider, prompt design and versioning, retrieval (RAG) with pgvector, evaluation sets and regression evals before shipping, guardrails (PII redaction, prompt-injection defence, schema-validated output), cost and latency budgets with caching, human-in-the-loop for high-stakes outputs such as healthcare, privacy-aware logging, and LGPD plus transparency to users. Use when the user wants a chatbot, summarisation, extraction, classification, semantic search, an assistant or any LLM call in the product. Triggers - "adicionar IA", "chatbot", "RAG", "embeddings", "pgvector", "avaliar prompts", "evals", "prompt injection", "IA na clínica", "LLM feature", "add AI". Not for - ML model training, general security (seguranca-conformidade).
+description: "LLM features in a product: RAG, prompts, evaluation, cost, privacy and safety. Triggers: IA no produto, LLM, chatbot, RAG, embeddings, AI feature."
 license: MIT
 metadata:
   department: opcionais
   argument-hint: "[review|plan] <AI feature or use case>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # IA no produto
@@ -129,37 +129,8 @@ This department adds LLM features that are measurable, safe and affordable. It g
 5. For medicine, CFM Resolution 2.454/2026 makes human oversight mandatory, keeps the physician responsible, requires informing the patient when AI supports care and recording it in the medical file, and asks institutions to classify AI risk. Confirm the current text and effective date with a lawyer before shipping a clinical feature.
 6. Minimise: send only fields needed, prefer pseudonymised data, and run a DPIA (RIPD) for high-risk processing.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Each AI feature has a written purpose and success metric | read spec/README | medium |
-| 2 | An eval set exists and runs in CI | find eval files and CI step | high |
-| 3 | A baseline score is stored and regressions block merge | read CI config | high |
-| 4 | Prompts live in versioned files, model id is pinned | grep for inline prompts and model aliases | medium |
-| 5 | LLM output is parsed and validated against a schema | read the call site | high |
-| 6 | Output is never executed or injected raw into SQL/HTML | grep sinks | critical |
-| 7 | Untrusted content is delimited and treated as data | read prompt templates | high |
-| 8 | Tools/agents have least privilege and per-user scopes | read tool definitions | critical |
-| 9 | PII is redacted or minimised before the provider call | read the pre-processing | critical |
-| 10 | Provider terms checked: no training, retention, region, transfer basis | find a doc or DPA | high |
-| 11 | RAG queries filter by tenant and permission | read the SQL | critical |
-| 12 | pgvector index exists and matches the distance operator used | `\d+ table`, compare operators | medium |
-| 13 | Embedding model recorded; re-embed plan exists | schema column or docs | low |
-| 14 | Per-user rate limits, token caps and a monthly budget alert exist | read middleware/config | high |
-| 15 | Timeouts, retries with backoff and a fallback exist | read the client wrapper | medium |
-| 16 | High-stakes output requires human approval and records it | read UI and audit log | critical |
-| 17 | Logs exclude raw personal data or have short retention | read logger and retention job | high |
-| 18 | Users are told when AI is used; report-bad-answer exists | inspect UI | medium |
-| 19 | Legal basis and RIPD documented for sensitive data | find the document | high |
-| 20 | Cost, latency, refusal and feedback metrics are visible | find dashboards | low |
-| 21 | Secrets are not in prompts or logs | grep prompts | high |
-
-## Plan: what this department delivers
-- **foundation:** use-case spec with metric and risk class, provider decision with data terms, `prompts/` folder, provider wrapper with pinned model, timeouts and budget, empty eval harness in CI.
-- **mvp:** eval set (30+ cases) with baseline, prompt v1, schema-validated output, PII redaction, injection tests, human approval for clinical outputs, disclosure text, privacy-aware logging, cost dashboard.
-- **growth:** RAG with pgvector and retrieval evals, caching, smaller-model routing, production sampling, A/B of prompts, periodic red-teaming.
-- **Decisions for the user:** provider and region (recommended: one provider behind an interface, evaluate a Brazilian or adequate-safeguard route for health data), build vs buy for RAG (recommended: pgvector in the existing PostgreSQL), what the AI may never do automatically (recommended: nothing clinical or financial without confirmation).
-- **Dependencies:** `seguranca-conformidade` (LGPD basis, RIPD, access control), `arquitetura-dados` (vector tables, tenancy), `backend-integracoes` (queues, retries), `infra-operacao` (budgets, monitoring), `qualidade` (CI evals).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Shipping on a demo that "looked good"; build the eval first.
@@ -179,12 +150,4 @@ This department adds LLM features that are measurable, safe and affordable. It g
 - `aprender`: record prompt and retrieval lessons.
 
 ## Sources
-- [Anthropic: define success criteria and build evals](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests) — success criteria, eval design principles, grading methods, LLM-grader tips, PHI example.
-- [Anthropic: prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) — breakpoints, minimum lengths, TTL, price multipliers (check the page for current numbers).
-- [OpenAI: evals guide](https://developers.openai.com/api/docs/guides/evals) — migration guide; datasets from representative inputs, compare against saved results before using scores in CI.
-- [OWASP Top 10 for LLM Applications 2025](https://genai.owasp.org/llm-top-10/) — the ten risks cited (prompt injection, improper output handling, system prompt leakage, unbounded consumption, vector and embedding weaknesses).
-- [OWASP LLM01 Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) — mitigation list.
-- [pgvector README](https://github.com/pgvector/pgvector) — extension setup, operators, HNSW/IVFFlat parameters, filtering, dimension limits.
-- [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) — Arts. 6, 11, 20, 33 (only the first 100k characters of the page were read; Art. 20 and 33 were within them).
-- [CFM Resolução 2.454/2026 (notícia do portal CFM)](https://portal.cfm.org.br/noticias/cfm-normatiza-uso-da-ia-na-medicina) and [Mayer Brown summary](https://www.mayerbrown.com/pt/insights/publications/2026/03/brazilian-cfm-issues-resolution-on-the-use-of-artificial-intelligence-in-medicine) — oversight, responsibility, disclosure, risk classes, in force 180 days after the 27 Feb 2026 publication.
-- [Senado: PL 2338/2023](https://www25.senado.leg.br/web/atividade/materias/-/materia/157233) — passed the Senate and sent to the Câmara on 17 Mar 2025; the Câmara status was not confirmed.
+Listed in `references/fontes.md` (for maintainers).

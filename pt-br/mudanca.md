@@ -459,6 +459,7 @@ Criado por `mudanca iniciar` a partir de um rascunho escrito depois de ler o rep
 
 ```yaml
 language: pt-BR            # idioma do texto dos artefatos; caminhos, ids e palavras-chave de delta ficam em inglês
+nivel: medio               # nível de gasto de tokens: baixo | medio | alto (skill nivel)
 context: |                 # fatos do projeto injetados em todo artefato; máx ~50 KB (mire em menos de 2 KB)
   Stack: ...
 rules:                     # por id de artefato: proposal | specs | impact | design | tasks
@@ -476,6 +477,7 @@ departments:
 | Campo | Significado | Regras |
 | --- | --- | --- |
 | `language` | idioma do texto dentro dos artefatos e relatórios | padrão `pt-BR`; não traduza identificadores nem palavras-chave de delta |
+| `nivel` | o nível de gasto de tokens do projeto | `baixo`, `medio` (padrão) ou `alto`; definido com `/forja:nivel`; o `iniciar` mantém um valor existente |
 | `context` | contexto que todo artefato deve respeitar | fatos que o código não mostra: stack com versões, convenções, restrições, contexto legal. Máx ~50 KB; se o fato está no `package.json` ou no schema, não repita. Tratado como restrição, nunca copiado nos artefatos |
 | `rules.<artifact>` | regras extras para um artefato | lista de strings imperativas curtas; valem só quando aquele artefato é escrito; nunca anulam a fronteira de planejamento |
 | `rigor.default` | rigor quando a triagem não dá nenhum | `padrao`, a menos que o time seja minúsculo e as mudanças pequenas |

@@ -1,11 +1,11 @@
 ---
 name: feature-flags
-description: "Feature flags and gradual rollout - flag types (release, experiment, ops kill switch, permission/entitlement), naming and ownership, default off, server-side evaluation, per-tenant and percentage rollout, kill switch for risky features, flag lifecycle with removal deadline (flag debt), testing both paths, and tool choice (OpenFeature, Unleash, GrowthBook, PostHog, LaunchDarkly, or a simple DB-backed flag). Use to add, review or plan flags and staged releases. Triggers: feature flag, flag de funcionalidade, rollout gradual, liberar por clínica, kill switch, desligar funcionalidade, teste A/B, canary, dark launch, toggle, OpenFeature, Unleash, GrowthBook, flag debt, limpar flags, entitlement por plano. Not for - static environment config (segredos-config), authorization rules per role (auth), pricing plans logic (pagamentos-brasil), analysis of experiment results (analytics-produto)."
+description: "Feature flags: gradual rollout, kill switch, cleanup. Triggers: feature flag, rollout gradual, kill switch, liberar para alguns clientes."
 license: MIT
 metadata:
   department: crescimento-producao
   argument-hint: "[review|plan] <feature, repo path or rollout question>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Feature flags and gradual rollout
@@ -93,44 +93,8 @@ This department lets the team deploy code that is not yet released, expose it to
 32. Tool options: Unleash (open source, self-hostable, strong lifecycle docs), GrowthBook (open source, experiments with sticky attribute-based rollouts), PostHog (flags plus product analytics, local evaluation on the server), LaunchDarkly (commercial SaaS). Choose by hosting and LGPD needs, experiments, cost per seat or per request, and OpenFeature provider availability.
 33. Self-host or pick an EU/Brazilian region when the evaluation context includes personal data; prefer ids over e-mails in the context.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Every flag has type, owner and expiry | inspect inventory or flag definitions | medium |
-| 2 | A flag inventory exists and matches the code | compare flag keys in code (`grep isEnabled`) with the tool/table | medium |
-| 3 | No expired flags still in code | list flags past expiry date | medium |
-| 4 | Flags at 100 %/0 % for more than 30 days are tracked for removal | tool report or query | low |
-| 5 | New flags default off and the coded default is the safe state | read the evaluation calls | high |
-| 6 | Evaluation happens on the server; no rules or keys exposed to the browser | inspect network payloads and bundle for SDK keys | high |
-| 7 | Context built from server data, not client input | read context-building code | high |
-| 8 | Provider failure returns default without throwing; timeout set | read wrapper; simulate provider down | high |
-| 9 | Rollout is sticky and keyed by tenant for B2B behaviour | inspect rule attribute | medium |
-| 10 | Risky integrations/jobs have a kill switch | list external calls and bulk jobs vs flags | high |
-| 11 | Kill switch works without deploy and is in the runbook | flip it in staging; read runbook | high |
-| 12 | Tests cover on and off paths | search tests for flag overrides | medium |
-| 13 | Flag changes are audited (who, what, when) | tool audit log or table | medium |
-| 14 | Production flag changes limited to authorized people | check roles in the tool or admin screen | high |
-| 15 | Irreversible changes are not controlled by percentage alone | review data migration design | high |
-| 16 | Static config is not implemented as flags | scan inventory for URLs, ports, secrets | low |
-| 17 | Nested/dependent flags are documented or absent | grep flags evaluated inside flagged code | medium |
-| 18 | Client flag values are bootstrapped without flicker | load page, check first render | low |
-| 19 | Tool/provider fits LGPD (no personal data in context, hosting region) | inspect context fields and hosting | medium |
-| 20 | Number of active release flags is below the cap | count | low |
-
-## Plan: what this department delivers
-**Foundation**
-- Flag policy (types, naming, owner, expiry, cap) in the repo; `flags` wrapper with coded defaults and a tenant-aware context; DB-backed implementation behind it.
-- One kill switch for each risky integration and a runbook entry.
-
-**MVP**
-- Per-tenant rollout (allow-list) with audit log and an admin screen; entitlement flags by plan; both-path tests in CI; expiry check in CI.
-
-**Growth**
-- Move to Unleash, GrowthBook or PostHog via OpenFeature when percentage rollouts, experiments or non-engineer control are needed; stale-flag report; experiment pipeline with `analytics-produto`.
-
-**Decisions the user usually has to make:** DB flag now vs tool now (recommend DB flag behind a wrapper until rollouts by percentage or experiments are needed); who may flip flags in production; rollout unit (tenant, recommended); self-hosted vs SaaS.
-
-**Dependencies:** `auth` (who can change flags), `pagamentos-brasil` (plan entitlements source of truth), `github` (expiry check, test matrix), `observabilidade` (rollout dashboards, alerts), `analytics-produto` (exposure events), `lgpd` (context data).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Flags as permanent configuration - move to config or make the behaviour the default and delete the flag.
@@ -150,9 +114,4 @@ This department lets the team deploy code that is not yet released, expose it to
 - `notas-cliente` receives: the flag's release date to announce when the feature reaches 100 %.
 
 ## Sources
-- [Pete Hodgson - Feature Toggles (Martin Fowler's site)](https://martinfowler.com/articles/feature-toggles.html) - toggle categories, longevity vs dynamism, toggle point separation, testing both paths, treating toggles as inventory, expiry and caps.
-- [OpenFeature - Introduction and specification](https://openfeature.dev/docs/reference/intro) - vendor-neutral API, evaluation context, providers, hooks, events, CNCF incubating status.
-- [OpenFeature - Specification](https://openfeature.dev/specification/) - structure of the spec sections (evaluation API, providers, context, hooks).
-- [Unleash - Feature flag best practices](https://docs.getunleash.io/topics/feature-flags/feature-flag-best-practices) - unique names, owners and expiry, removal and archive, kill switches, server-side evaluation.
-- [PostHog - Feature flag best practices](https://posthog.com/docs/feature-flags/best-practices) - determinism, local evaluation, bootstrapping, naming, cleanup, gate flag.
-- [GrowthBook - Feature rules](https://docs.growthbook.io/features/rules) - forced values, percentage rollouts sticky by attribute, experiments.
+Listed in `references/fontes.md` (for maintainers).

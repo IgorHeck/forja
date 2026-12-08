@@ -1,11 +1,11 @@
 ---
 name: python-backend
-description: "Python backends and services with FastAPI, Django/DRF or Flask, plus workers (Celery, RQ, Dramatiq) and data scripts: typed code (mypy/pyright), Ruff, Pydantic v2 at the edge, settings from env, services and repositories, SQLAlchemy 2.0 or the Django ORM without N+1, Alembic/Django migrations, async done right, timeouts, and pytest with fixtures, factories, Testcontainers and coverage. Builds, reviews and plans Python services. Triggers: python, fastapi, django, drf, flask, sqlalchemy, alembic, pydantic, celery, pytest, ruff, mypy, uv, poetry, api python, script python. Not for: machine-learning pipelines and LLM features (ia-no-produto), schema design (modelar-banco), API contract style (api-design)."
+description: "Python services with FastAPI, Django/DRF, SQLAlchemy and workers: typing, Ruff, no N+1, non-blocking async, pytest. Triggers: python, fastapi, django, sqlalchemy, celery, pytest."
 license: MIT
 metadata:
   department: stacks
   argument-hint: "[review|plan] <what to build, or path to review>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Python backends
@@ -51,26 +51,8 @@ This department owns server-side Python. The outcome it guarantees: typed, linte
 11. Tests: pytest + fixtures + factories, transactions rolled back per test, `respx`/`responses` for outbound HTTP, frozen time, `pytest --cov --cov-branch` with `fail_under`.
 12. Security: parameterised SQL only, no `pickle`/`yaml.load`/`eval` on input, `pip-audit` + Bandit (or Ruff `S`) in CI.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | No SQL by f-string/format | grep `execute\(f"`, `text\(f"` | critical |
-| 2 | Auth and tenant filter on protected endpoints | routers/views + services | critical |
-| 3 | `response_model`/serializers hide internal fields | endpoints | high |
-| 4 | No blocking calls in `async def` | grep `requests.`, `time.sleep` in async code | high |
-| 5 | Lists paginated; relations preloaded | views/repositories | high |
-| 6 | Timeouts on outbound HTTP | grep `httpx`/`requests` calls | high |
-| 7 | Settings validated; `DEBUG` off in prod | settings | critical |
-| 8 | Tests isolate DB and time | conftest | medium |
-| 9 | Ruff + type checker in CI | CI workflow | medium |
-| 10 | `pip-audit` (or equivalent) in CI | CI workflow | medium |
-
-## Plan: what this department delivers
-- **Foundation:** framework, toolchain (uv/Poetry, Ruff, mypy), project layout, settings, DB + migrations, pytest setup with a containerised DB, CI, Dockerfile.
-- **MVP:** first features with tests, auth integration, workers for slow tasks.
-- **Growth:** performance profiling, caching, splitting workers, observability.
-- **Decisions for the user:** FastAPI vs Django, SQLAlchemy vs Django ORM, Celery vs lighter queues, uv vs Poetry.
-- **Depends on:** `api-design`, `modelar-banco`, `auth`, `jobs-filas`, `observabilidade`.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - `async def` endpoints calling sync drivers — blocks every request.
@@ -83,10 +65,4 @@ This department owns server-side Python. The outcome it guarantees: typed, linte
 - `corrigir-build` — import and type errors; `verificar` — final gate.
 
 ## Sources
-- [FastAPI documentation](https://fastapi.tiangolo.com/) — dependencies, response models, async vs sync path operations, testing.
-- [Django documentation](https://docs.djangoproject.com/en/stable/) — querysets (`select_related`), transactions, deployment checklist.
-- [SQLAlchemy 2.0 documentation](https://docs.sqlalchemy.org/en/20/) — 2.0 style, loader strategies, sessions.
-- [pytest documentation](https://docs.pytest.org/) — fixtures, parametrize.
-- [Ruff documentation](https://docs.astral.sh/ruff/) — lint and format rules.
-- [Pydantic documentation](https://docs.pydantic.dev/latest/) — models and settings.
-- [ECC: python-patterns, python-testing, fastapi-patterns, django-*, rules/python](https://github.com/affaan-m/ECC) (MIT) — checklists; paraphrased.
+Listed in `references/fontes.md` (for maintainers).

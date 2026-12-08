@@ -1,11 +1,11 @@
 ---
 name: upload-arquivos
-description: "Designs and audits user file uploads - direct-to-storage with presigned URLs (S3-compatible), server-side size and type limits checked by magic bytes, malware scanning, private-by-default storage with short-lived signed download URLs, image processing, metadata in the database, storage key design with tenant, retention and deletion, and handling of sensitive documents such as medical exams and lab results, following OWASP file upload guidance. Use when users upload documents, photos, exams, attachments, avatars or imports. Triggers: upload de arquivo, anexo, exame, laudo, S3, URL pré-assinada, presigned URL, antivírus, thumbnail, bucket privado, retenção de documentos, file upload, attachments, malware scan, signed download. Not for - API error format (api-design), background job mechanics (jobs-filas), LGPD legal basis (seguranca-conformidade)."
+description: "File upload and download: validation, size limits, storage, signed URLs, scanning, retention. Triggers: upload, anexo, arquivo, storage, S3, download."
 license: MIT
 metadata:
   department: backend-integracoes
   argument-hint: "[review|plan] <upload feature, bucket or storage code>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # File Uploads
@@ -99,45 +99,8 @@ If no mode is given: existing code plus "check/audit" means review; something to
 37. When a user or tenant is deleted, delete or anonymize their files under the retention policy (LGPD Art. 16 requires deletion after processing ends, except for legal obligations); keep a record of what was deleted and when.
 38. Set storage quotas per tenant and alert on growth; transition cold files to cheaper storage classes only for non-sensitive or archival data with documented retrieval time.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Buckets block public access | Read bucket policy/ACL/IaC; run `aws s3api get-public-access-block` | critical |
-| 2 | Private files are only reachable via authorization | Request a file URL without a session | critical |
-| 3 | The endpoint that issues presigned URLs checks user, tenant and resource | Read the handler | critical |
-| 4 | Presigned URLs are short-lived (uploads at most 15 min) | Read `expiresIn` values | high |
-| 5 | Size is limited in storage policy and re-checked on the server | Read POST policy or post-upload check; upload an oversized file | high |
-| 6 | Type is validated by magic bytes, not only extension or MIME | Read validation code; upload an `.exe` renamed `.jpg` | critical |
-| 7 | Allowlist of types, no HTML/SVG/executables by default | Read the allowed list | high |
-| 8 | Keys are generated server-side, no user text | Read key construction | high |
-| 9 | Key includes tenant and the DB row authorizes access | Read key scheme and access code | high |
-| 10 | Uploads are malware-scanned before becoming available | Read pipeline; find status gating | high |
-| 11 | Scanning/processing runs isolated from the API | Read worker deployment | medium |
-| 12 | Images are re-encoded, EXIF stripped, dimensions capped | Read image code | medium |
-| 13 | Downloads send Content-Disposition, nosniff and the verified type | Download a file; read headers | high |
-| 14 | User content is served from a separate origin | Read file URLs and domain config | medium |
-| 15 | Signed URLs do not appear in logs | grep log config and sample logs | medium |
-| 16 | Metadata table has tenant, status, hash, detected type | Read migration | medium |
-| 17 | Pending/abandoned uploads and multipart parts are cleaned | Read lifecycle rules and cleanup job | low |
-| 18 | Retention and deletion policy exists and is applied | Read policy doc, lifecycle rules, deletion code | high |
-| 19 | Sensitive files are encrypted with a managed key | Read bucket encryption config | high |
-| 20 | Access to sensitive files is audit-logged | Read audit events for view/download | high |
-| 21 | CORS on the bucket allows only the app origins | Read CORS config | medium |
-| 22 | Zip handling caps size, count, depth, paths | Read archive code | high |
-| 23 | Cross-tenant access returns 404 | Request another tenant's file id | critical |
-| 24 | Uploads are never written to the web-served filesystem | grep for local write paths | high |
-| 25 | Per-user/tenant quotas and rate limit on issuing URLs | Read limits | medium |
-
-Findings follow the contract severity scale: critical, high, medium, low, each with evidence.
-
-## Plan: what this department delivers
-- **foundation:** file classification table; private bucket(s) with encryption, block-public-access and CORS; `files` metadata table; key scheme; upload and download authorization design; retention decision requested from the user and legal counsel.
-- **mvp:** presigned upload and completion flow; size and magic-byte validation; scan pipeline with status gating; signed downloads; cleanup job; audit logging for sensitive files.
-- **growth:** image derivatives and CDN for public assets; per-tenant keys and export; CDR for PDFs; deduplication by hash; quotas and cost reports; legal-hold and retention automation.
-
-Decisions the user usually must make: storage provider (recommend S3-compatible storage such as AWS S3 or Cloudflare R2, with the provider's region matching data-residency needs); scanner (recommend ClamAV in a worker for start); retention periods per file kind (needs legal input); whether to stream sensitive files through the API instead of signed URLs; maximum sizes per kind.
-
-Depends on: `jobs-filas` (scan, thumbnail, cleanup jobs), `api-design` (endpoints, errors, idempotency of completion), `seguranca-conformidade` and `brasil` (LGPD basis, retention, ANPD rules), `modelar-banco` (files table, RLS), infra departments (bucket provisioning, KMS, backups).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Trusting `Content-Type` or the extension — check magic bytes and allowlist.
@@ -159,10 +122,4 @@ Depends on: `jobs-filas` (scan, thumbnail, cleanup jobs), `api-design` (endpoint
 - Infra departments: provide buckets, KMS keys, lifecycle and backup configuration.
 
 ## Sources
-- [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) — allowlists, content-type and signature checks, renaming, size limits, storage separation, malware scanning, CDR, authorization.
-- [OWASP: Unrestricted File Upload](https://community.owasp.org/vulnerabilities/Unrestricted_File_Upload) — risks (web shells, XSS, parser exploits, overwrite, DoS) and mitigations including attachment disposition and nosniff.
-- [AWS S3: Sharing objects with presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html) — bearer-token nature, expiry limits by credential type, checksums, signature-age policy, audit and log caution.
-- [AWS S3: Uploading objects with presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/PresignedUrlUploadObject.html) — PUT upload, signed content type, overwrite behaviour.
-- [AWS S3 API: Browser-based POST (SigV4) policy conditions](https://docs.aws.amazon.com/AmazonS3/latest/API/sigv4-HTTPPOST.html) — `content-length-range`, `starts-with`, expiration; the fetched page was a landing page, so the exact condition syntax should be confirmed against the current POST policy page.
-- [Lei 13.787/2018](https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13787.htm) — digitization of prontuários (Arts. 2-3), 20-year minimum retention (Art. 6), evidentiary value (Art. 5).
-- [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) — health data as sensitive data (Art. 5 II), Art. 11, security measures (Art. 46), deletion (Art. 16).
+Listed in `references/fontes.md` (for maintainers).

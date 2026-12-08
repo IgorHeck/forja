@@ -1,12 +1,12 @@
 ---
 name: ajuda
-description: "Help and index for the forja plugin: shows which /forja: commands exist grouped by situation (the change workflow explorar, propor, especificar, impacto, planejar, aplicar, verificar, arquivar, mudanca; start an idea; quality and review; security and release; Brazil; documents and process; extras), explains the \"forja ...\" prefix and automatic triage with their settings (FORJA_AUTO, FORJA_ROUTER, FORJA_GIT_GUARD), how the diretor skill runs departments (revisar, montar, continuar, encaminhar, equipe), which skills are ready or still planned (read from registry.md, never from memory), and picks the right command for what the user describes. Argument: optional topic or situation. Triggers: \"/forja:ajuda\", \"como desligo a triagem automática\", \"o que é uma mudança\", \"que comandos existem\", \"qual skill uso para isso\", \"como funciona o forja\", \"por onde começo\", \"o que o diretor faz\", \"forja help\", \"which command should I use\", \"list forja skills\". Not for: doing the work of a skill itself (call that skill)."
+description: "Index of forja: which command fits a situation, settings (levels, hooks, rules), what each piece does. Triggers: forja ajuda, como funciona o forja, qual comando uso, por onde começo, which forja command."
 license: MIT
 metadata:
   role: tool
   department: processo
   argument-hint: "[topic or situation, optional]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Forja help
@@ -82,6 +82,8 @@ The index of the forja plugin. It tells the user which command fits their situat
 | "Install coding standards / rules for my stack" | `regras instalar` |
 | "How covered are we / weak tests" | `cobertura-testes` |
 | "Test with a real database / partner fakes" | `testes-integracao` |
+| "Spend fewer tokens / economy mode" | `/forja:nivel baixo` |
+| "How much context does forja use?" | `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-custo.mjs"`, then `/context` and `/usage` |
 | "Is forja set up right?" | `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-doctor.mjs"` |
 
 4. If the situation matches nothing, say so, and offer `diretor encaminhar` which routes by a table in the registry.
@@ -95,7 +97,8 @@ The index of the forja plugin. It tells the user which command fits their situat
     - `FORJA_ROUTER=off`: turns the router hook off completely.
     - `FORJA_GIT_GUARD=on`: turns on `hooks/git-guard.mjs`, which asks for confirmation before risky git commands (off by default; also on with the `strict` profile).
     - `FORJA_HOOK_PROFILE=minimal|standard|strict` (default `standard`): how much the other hooks do. `minimal` keeps only the router, the session-start note and the safety blocks (secrets, destructive commands); `standard` adds config protection, debug-leftover warnings, commit-message checks, the pre-compact snapshot, compact reminders and the stop check; `strict` turns warnings into confirmations, turns on git-guard and the formatter.
-    - `FORJA_DISABLED_HOOKS=id,id`: switches single hooks off (`router`, `git-guard`, `bash-guard`, `edit-guard`, `post-edit`, `session-start`, `pre-compact`, `suggest-compact`, `stop-check`); `FORJA_HOOKS=off` switches all off.
+    - `FORJA_DISABLED_HOOKS=id,id`: switches single hooks off (`router`, `git-guard`, `bash-guard`, `edit-guard`, `output-trim`, `post-edit`, `session-start`, `pre-compact`, `suggest-compact`, `stop-check`); `FORJA_HOOKS=off` switches all off.
+    - **Spending level** `baixo` | `medio` (default) | `alto`: how many skills and agents forja may run, which models, review depth, answer length and how many log lines `output-trim` keeps. Set it with `/forja:nivel` (project in `forja/config.yaml`, `--pessoal`, `--sessao`), per task with "forja alto: ...", or as a user default with `FORJA_NIVEL`. `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-custo.mjs"` shows forja's context cost.
     - `FORJA_FORMAT=on` (run the project's formatter after edits), `FORJA_TYPECHECK=on` (tsc after TypeScript edits), `FORJA_COMPACT_AT` / `FORJA_COMPACT_EVERY` (compact reminder thresholds).
    The table of every hook, its event, profile and effect is `hooks/hooks.metadata.json`; the explanation is `docs/hooks.md`. Hooks only add notes, ask, or block secrets; they never rewrite the prompt. Read the hook files if the user asks for exact behavior.
    **Rules and setup.** Coding standards per language are installed with `/forja:regras` (script `scripts/forja-regras.mjs`); `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-doctor.mjs"` checks the whole setup (Node, git, hook settings, rules for the detected stack, `forja/`, `.gitignore`) and says how to fix each problem.
@@ -121,11 +124,4 @@ The index of the forja plugin. It tells the user which command fits their situat
 - Every other skill: ajuda only points to them, it does not duplicate their content.
 
 ## Sources
-- `skills/diretor/references/registry.md` — roles, applicability, models, status and the routing table (read it every time).
-- `skills/diretor/SKILL.md` and `skills/diretor/references/contract.md` — director subcommands and the report contract.
-- `hooks/hooks.json`, `hooks/hooks.metadata.json` and the header comment of each `hooks/*.mjs` — triage, guards, profiles and switches.
-- `docs/catalogo.md`, `docs/hooks.md`, `docs/regras.md`, `docs/guia.md` — the human documentation (Portuguese, with English twins `*.en.md`).
-- `docs/AUTHORING.md` — the house standard that every skill follows.
-- [Extend Claude with skills (Claude Code docs)](https://code.claude.com/docs/en/skills) — plugin skills are namespaced `/plugin-name:skill-name`.
-- [Subagents (Claude Code docs)](https://code.claude.com/docs/en/sub-agents) — agents bundled with a plugin and their model field.
-- [Claude Code plugins documentation](https://code.claude.com/docs/en/plugins) — how plugins and their skills are installed and discovered.
+Listed in `references/fontes.md` (for maintainers).

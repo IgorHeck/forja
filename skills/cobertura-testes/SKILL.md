@@ -1,11 +1,11 @@
 ---
 name: cobertura-testes
-description: "Measures and improves what the tests really protect: runs coverage per stack (JaCoCo, Kover, Istanbul/v8 via Vitest or Jest, Karma for Angular, coverage.py, go cover, coverlet), reads gaps on changed and critical code, sets sensible gates (diff coverage, per-module thresholds) in CI, and uses mutation testing (PIT, Stryker, Stryker.NET, mutmut, Infection) to find tests that run code without checking it. Produces a prioritised list of tests to add. Triggers: cobertura, coverage, jacoco, istanbul, c8, quanto está coberto, aumentar cobertura, testes fracos, mutation testing, teste de mutação, pitest, stryker, gate de cobertura, diff coverage. Not for: writing the tests themselves test-first (tdd), integration infrastructure (testes-integracao), e2e (testar-webapp)."
+description: "Coverage and test quality per stack (JaCoCo, Vitest/Jest, Karma, coverage.py, go cover, coverlet), gates on changed code, mutation testing. Triggers: cobertura, coverage, jacoco, testes fracos, mutation testing."
 license: MIT
 metadata:
   department: qualidade
   argument-hint: "[review|plan] [path or module]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Test coverage and mutation testing
@@ -68,24 +68,8 @@ This department owns the honest answer to "are we tested enough?". The outcome i
 ### Reporting
 8. Report in Portuguese: overall numbers, changed-files numbers, top 10 gaps by risk with the test to add, surviving mutants in critical code, proposed gate changes. Coverage numbers always come from a command run in this session (command + output), never estimated.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Coverage runs in CI with the same command as locally | CI workflow | medium |
-| 2 | Gate on changed code exists | CI config / tool settings | medium |
-| 3 | Critical modules have branch coverage ≥ target | report | high |
-| 4 | Exclusions justified, no inline ignores to pass | config + grep `istanbul ignore`, `@Generated` misuse | medium |
-| 5 | No assertion-free tests | grep tests without `expect`/`assert` | high |
-| 6 | Mutation testing on money/permission code | presence of PIT/Stryker/mutmut config | medium |
-| 7 | Thresholds never lowered | git history of coverage config | medium |
-| 8 | Reports published for reviewers (PR comment/artifact) | CI | low |
-
-## Plan: what this department delivers
-- **Foundation:** coverage tool per stack configured, CI publishing reports, diff-coverage gate.
-- **MVP:** floors for critical modules; first mutation run on the payment/permission module.
-- **Growth:** scheduled mutation runs, coverage trend per module, flaky/slow test dashboard.
-- **Decisions for the user:** gate numbers, which modules count as critical, whether mutation testing blocks releases.
-- **Depends on:** `tdd` and `testes-integracao` (tests to measure), `github` (CI), stack skills.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - "100% coverage" targets — produce tests of getters and frameworks, not of rules.
@@ -99,12 +83,4 @@ This department owns the honest answer to "are we tested enough?". The outcome i
 - `verificar` — includes the coverage phase with `--cobertura`; `github` — CI wiring.
 
 ## Sources
-- [Google Testing Blog: Code Coverage Best Practices](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html) — coverage as a signal, diff coverage, no single magic number.
-- [JaCoCo documentation](https://www.jacoco.org/jacoco/trunk/doc/) — Maven/Gradle integration, check rules.
-- [PIT mutation testing](https://pitest.org/) — mutation operators and Maven/Gradle usage.
-- [Stryker Mutator](https://stryker-mutator.io/) — mutation testing for JS/TS and .NET.
-- [Vitest coverage](https://vitest.dev/guide/coverage) — v8/istanbul providers and thresholds.
-- [coverage.py](https://coverage.readthedocs.io/) — branch coverage, configuration, exclusions.
-- [Go: The cover story](https://go.dev/blog/cover) — Go coverage tooling.
-- [coverlet](https://github.com/coverlet-coverage/coverlet) — .NET coverage collection.
-- [ECC: test-coverage command, pr-test-analyzer agent, ai-regression-testing](https://github.com/affaan-m/ECC) (MIT) — gap analysis approach; paraphrased.
+Listed in `references/fontes.md` (for maintainers).

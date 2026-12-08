@@ -1,12 +1,12 @@
 ---
 name: corrigir-build
-description: "Gets a red build, compile or typecheck back to green with the smallest correct change: Maven/Gradle (Java, Kotlin, dependency conflicts, annotation processors like Lombok/MapStruct), npm/pnpm/yarn and tsc (TypeScript errors, module resolution, ESM/CJS), Angular ng build (template type checking, budgets), Python (imports, mypy/pyright), Go (go build, go vet, modules) and .NET (dotnet build, NuGet restore, nullable warnings as errors). Fixes one root cause at a time and re-runs after each fix; never silences errors. Triggers: build quebrou, não compila, erro de compilação, erro de tipo, tsc error, ng build falhou, mvn falhou, gradle falhou, cannot find symbol, module not found, dependency conflict, build failed, fix the build. Not for: failing tests whose cause is unknown (diagnosticar), refactoring (desembaracar), upgrading frameworks (atualizar-dependencias)."
+description: "Red build/compile/typecheck back to green with the smallest diff, never silencing errors (Maven, Gradle, tsc, ng build, mypy, go, dotnet). Triggers: build quebrou, não compila, erro de tipo, build failed."
 license: MIT
 metadata:
   department: qualidade
   role: tool
   argument-hint: "[command that fails, optional]"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Fix the build (corrigir-build)
@@ -74,9 +74,4 @@ For larger cascades, delegate the loop to the `resolvedor-build` agent.
 - Stack skills: `java-spring`, `node-typescript`, `angular`, `python-backend`, `go-backend`, `dotnet`.
 
 ## Sources
-- [Maven Dependency Plugin: tree](https://maven.apache.org/plugins/maven-dependency-plugin/tree-mojo.html) and [Gradle: viewing and debugging dependencies](https://docs.gradle.org/current/userguide/viewing_debugging_dependencies.html) — conflict diagnosis.
-- [TypeScript: module resolution](https://www.typescriptlang.org/docs/handbook/modules/reference.html) — `NodeNext`, `exports`, ESM/CJS.
-- [Angular: build budgets](https://angular.dev/tools/cli/build#configuring-size-budgets) — budget errors.
-- [Go modules reference](https://go.dev/ref/mod) — `go mod tidy`.
-- [NuGet: Central Package Management](https://learn.microsoft.com/en-us/nuget/consume-packages/central-package-management) — versions in `Directory.Packages.props`.
-- [ECC: build-error-resolver and the per-language build resolvers](https://github.com/affaan-m/ECC) (MIT) — minimal-diff policy and per-stack error tables; paraphrased.
+Listed in `references/fontes.md` (for maintainers).

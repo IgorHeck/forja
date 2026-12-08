@@ -6,33 +6,96 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
-    "language": { "type": "string", "default": "pt-BR" },
-    "context": { "type": "string", "maxLength": 51200 },
+    "nivel": {
+      "type": "string",
+      "enum": [
+        "baixo",
+        "medio",
+        "alto"
+      ],
+      "default": "medio",
+      "description": "Token spending level (skill nivel)."
+    },
+    "language": {
+      "type": "string",
+      "default": "pt-BR"
+    },
+    "context": {
+      "type": "string",
+      "maxLength": 51200
+    },
     "rules": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "proposal": { "type": "array", "items": { "type": "string" } },
-        "specs": { "type": "array", "items": { "type": "string" } },
-        "impact": { "type": "array", "items": { "type": "string" } },
-        "design": { "type": "array", "items": { "type": "string" } },
-        "tasks": { "type": "array", "items": { "type": "string" } }
+        "proposal": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "specs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "impact": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "design": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "rigor": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "default": { "type": "string", "enum": ["leve", "padrao", "completo"] },
-        "always_completo": { "type": "array", "items": { "type": "string" } }
+        "default": {
+          "type": "string",
+          "enum": [
+            "leve",
+            "padrao",
+            "completo"
+          ]
+        },
+        "always_completo": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "departments": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "always": { "type": "array", "items": { "type": "string" } },
-        "never": { "type": "array", "items": { "type": "string" } }
+        "always": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "never": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     }
   }

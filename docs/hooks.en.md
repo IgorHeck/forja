@@ -22,6 +22,7 @@ flowchart LR
 | `edit-guard` — secrets and `.env` | ✔ | ✔ | ✔ |
 | `edit-guard` — lint config, lockfile, specs, rules | — | asks/warns | asks |
 | `git-guard` | — | — | ✔ |
+| `output-trim` | — | ✔ (lines by spending level) | ✔ |
 | `post-edit` — debug code | — | warns | warns |
 | `post-edit` — formatter | — | with `FORJA_FORMAT=on` | ✔ |
 | `suggest-compact` | — | ✔ | ✔ |
@@ -33,12 +34,14 @@ Choose with `FORJA_HOOK_PROFILE` in the `env` block of `settings.json`. Turn one
 ## Each hook
 
 ### `session-start` — SessionStart (`startup`, `resume`, `clear`, `compact`)
-Inside a project, adds a short note (up to ~1500 characters): active forja changes with progress (`3/7 tarefas`), whether `.forja/sessao.md` exists to resume, the detected stack and which rule sets are missing. Silent outside projects.
+Inside a project, adds a short note (up to ~1000 characters): the **spending level** in force and what it allows (always — this is how the level survives new conversations), active forja changes with progress (`3/7 tarefas`), whether `.forja/sessao.md` exists to resume and, only when missing, the stack's rule sets. On a new conversation (`startup`, `clear`) it deletes the session-only level (`.forja/nivel-sessao`). Silent outside projects.
 
 ### `router` (`forja-router.mjs`) — UserPromptSubmit
 - Message starting with `forja` → run the `diretor` in triage mode.
 - `/forja:<skill>` → "route check": does the skill fit? are others needed?
 - Any other request inside a project → auto-triage note (turn off with `FORJA_AUTO=off`).
+- Every note carries the spending level. `forja alto: ...`, `forja baixo ...`, "capricha" or "faz no barato" change the level **for that task only**.
+- Notes are short (~25 words) because this hook runs on every request.
 
 ### `bash-guard` — PreToolUse (Bash, PowerShell)
 | Situation | Answer |
@@ -63,6 +66,9 @@ Why protect lint configs? Because the most common way to "make lint pass" is to 
 
 ### `git-guard` — PreToolUse (Bash, PowerShell)
 Asks before `push --force`, pushing straight to `main`, `reset --hard`, `clean -f`, `checkout .`, `branch -D`, `rebase`, `commit --amend`, `filter-repo`, `stash drop`, `--no-verify`, `reflog expire`. Off by default; turn on with `FORJA_GIT_GUARD=on` or the `strict` profile.
+
+### `output-trim` — PreToolUse (Bash)
+Test, build, lint and typecheck commands (`mvn`, `gradle`, `npm test/build/lint`, `ng test/build`, `npx vitest/jest/tsc`, `pytest`, `go test/build/vet`, `dotnet test/build`, `phpunit`...) print thousands of lines, all of which would enter the context. This hook rewrites the command to return only the **last N lines** — where failures and summaries are — keeping the **real exit code** (`set -o pipefail`). N follows the level: `baixo` 40, `medio` 80, `alto` 200 (or `FORJA_TRIM_LINES`). It leaves alone commands that already use `|` or `>`, watch/dev/serve modes and anything that is not a test/build runner. Need the full log? Ask to redirect it to a file and `grep` it, or `FORJA_DISABLED_HOOKS=output-trim`.
 
 ### `post-edit` — PostToolUse (Write, Edit, MultiEdit)
 - Looks for debug leftovers **in the text just written** (not the whole file): `console.log`, `debugger`, `System.out.println`, `printStackTrace()`, `breakpoint()`, `var_dump`... Ignores tests, `scripts/`, `bin/`, `cli/`.
@@ -92,6 +98,8 @@ When Claude finishes a reply, looks at the **added** lines in the diff (`git dif
 | `FORJA_TYPECHECK` | `off` | `on` runs `tsc` on TypeScript edits |
 | `FORJA_COMPACT_AT` | `80` | first compact reminder |
 | `FORJA_COMPACT_EVERY` | `40` | interval of later reminders |
+| `FORJA_NIVEL` | — | the user's default spending level (`baixo`, `medio`, `alto`); project, personal and session win ([custos.en.md](custos.en.md)) |
+| `FORJA_TRIM_LINES` | by level | forces the number of lines `output-trim` keeps |
 
 ## How the files are organised
 

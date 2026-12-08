@@ -1,11 +1,11 @@
 ---
 name: whatsapp
-description: "Integrate WhatsApp through the official WhatsApp Business Platform (Cloud API) for notifications, appointment reminders and confirmations, support and payment messages in Brazil. Covers Meta business verification, template categories (utility, marketing, authentication), the 24-hour customer service window, opt-in and opt-out, webhooks for delivery and read status, messaging limits and quality, BSP vs direct Cloud API, LGPD consent, fallback to SMS or e-mail, and why unofficial libraries must never be used. Triggers: WhatsApp, API oficial do WhatsApp, Cloud API, template de mensagem, lembrete de consulta, confirmação de agendamento, janela de 24 horas, opt-in, opt-out, webhook do WhatsApp, número banido, BSP; WhatsApp Business Platform, send WhatsApp messages, appointment reminders. Not for: chatbot AI design, payments (see pagamentos-brasil)."
+description: "WhatsApp Business messaging: templates, consent, reminders, confirmations, webhooks. Triggers: WhatsApp, lembrete por WhatsApp, confirmação de consulta, template."
 license: MIT
 metadata:
   department: brasil
   argument-hint: "[review|plan] <use case, e.g. clinic reminders, or repo path>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # WhatsApp (official Business Platform)
@@ -109,36 +109,8 @@ This department owns every message a product sends or receives through WhatsApp:
 44. Default for a small SaaS with Meta-savvy developers: direct Cloud API (fewer layers, direct control). Choose a BSP when you need onboarding assistance for many client businesses (embedded signup), a shared inbox UI, or local support. Compare on: price transparency, markup over Meta rates, template and webhook access, data ownership and export, number portability, support in Portuguese. The get-started guide lists Tech Provider onboarding and partner solutions without details; read them before building multi-tenant onboarding.
 45. If clinics are your customers and each needs its own number and verified business, treat onboarding as a product feature and decide early who owns each account (you or the clinic). Recommendation: the clinic owns its portfolio and number.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Only the official API is used (no unofficial library) | Grep dependencies for session/QR-based WhatsApp libraries | critical |
-| 2 | Consent recorded before any send | Read send path; query `contact_consents` | critical |
-| 3 | Opt-out blocks all sends | Test STOP flow end to end | critical |
-| 4 | Webhook signature validated on raw body | Read handler; send bad signature | critical |
-| 5 | Verify-token handshake implemented | Run GET verification | high |
-| 6 | Tokens and app secret in secret store | Grep repo and env | critical |
-| 7 | Permanent system-user token, not temporary | Check token source | high |
-| 8 | Templates cataloged with category and status | Read catalogue and API list | medium |
-| 9 | Template status/category webhooks handled | Read handler | medium |
-| 10 | 24-hour window tracked before free-form sends | Read send service | high |
-| 11 | Webhook idempotent and async | Replay test | high |
-| 12 | Status updates only move forward | Read status logic | medium |
-| 13 | Failure codes mapped to actions, fallback exists | Read error handling | high |
-| 14 | Message text has no sensitive health or card data | Read templates | high |
-| 15 | Messaging limit and quality monitored | Find alert/dashboard | medium |
-| 16 | Per-contact send cap | Read config | low |
-| 17 | Users identified by BSUID where available | Read contact model | medium |
-| 18 | Retention and deletion for messages | Read policy and jobs | medium |
-| 19 | Rates and limits not hardcoded | Grep for values | low |
-| 20 | Business verification done or planned | Ask owner | medium |
-
-## Plan: what this department delivers
-- **foundation:** use-case catalogue; route decision (direct vs BSP); Meta portfolio and verification started; consent model and text; secrets.
-- **mvp:** templates approved; send service; webhook endpoint; reminder and confirmation loop; opt-out handling; e-mail fallback; basic dashboard.
-- **growth:** quality and limit monitoring; SMS fallback; inbound conversation handling with human handoff; multi-clinic onboarding; analytics on confirmation rate.
-
-Decisions the user must make: direct vs BSP (recommend direct Cloud API for the first release), who owns the number, reminder timing, SMS fallback budget, lawful basis and consent wording (with a lawyer). Dependencies: `pagamentos-brasil` (payment messages), a scheduler/jobs department, `seguranca-conformidade` (LGPD), `nota-fiscal` (invoice link).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Using a QR-session library "just to test". Use the Cloud API test number.
@@ -156,18 +128,7 @@ Decisions the user must make: direct vs BSP (recommend direct Cloud API for the 
 - A scheduler/queue skill: reminder timing and retries.
 
 ## Sources
-- [Pricing on the WhatsApp Business Platform](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing) — per-message billing from 1 July 2025, categories, rate-change dates, free entry-point window.
-- [Send messages](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/send-messages) — customer service window, free-form vs template, opt-in.
-- [Templates overview](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/overview) — statuses, quality, limits.
-- [Template categorization](https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-categorization) — category definitions and recategorization.
-- [Webhooks overview](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/overview) — retries up to 7 days, payload fields, BSUID.
-- [Create a webhook endpoint](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/create-webhook-endpoint) — verification handshake and X-Hub-Signature-256.
-- [Message status webhook reference](https://developers.facebook.com/documentation/business-messaging/whatsapp/webhooks/reference/messages/status) — status values and errors.
-- [Messaging limits](https://developers.facebook.com/documentation/business-messaging/whatsapp/messaging-limits) — tiers, scaling, verification path.
-- [Get opt-in](https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in) — opt-in requirements and opt-out.
-- [Get started](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started) — system user token permissions, test number.
-- [WhatsApp Business Messaging Policy](https://whatsappbusiness.com/policy/) — opt-in, prohibited content, automation and escalation, enforcement.
-- [Lei 13.709/2018 (LGPD)](https://www.planalto.gov.br/ccivil_03/leis/l13709.htm) — cited for the consent and sensitive-data framework; text could not be opened in this research.
+Listed in `references/fontes.md` (for maintainers).
 
 ## Open questions
 - Whether Meta classifies appointment reminders as utility in practice: confirm on template approval.

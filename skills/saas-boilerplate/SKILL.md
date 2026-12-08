@@ -1,12 +1,13 @@
 ---
 name: saas-boilerplate
-description: "Guide to starting and customizing a SaaS from the Open SaaS template (Wasp: React + Node.js + Prisma, with auth, Stripe/Polar/Paddle/Lemon Squeezy payments, e-mail, S3 uploads, admin dashboard, landing page). Covers prerequisites (Node, Docker, WSL2 on Windows), wasp new, database, env files, the customization checklist, what to delete, deploy, and when NOT to use it (it is not Next.js: choose it only if you accept the Wasp stack, otherwise just borrow the checklist). Use when the user asks to bootstrap a SaaS from a template or boilerplate. Triggers: \"começar um SaaS\", \"boilerplate de SaaS\", \"Open SaaS\", \"template de SaaS\", \"usar Wasp\", \"start a SaaS from a template\", \"saas starter kit\". Not for: designing the product (definir-mvp), auth or payments in an existing Next.js app (auth, pagamentos-polar)."
+description: "Starter SaaS structure and launch checklist. Command-only. Triggers: /forja:saas-boilerplate, começar um SaaS, boilerplate."
 license: MIT
+disable-model-invocation: true
 metadata:
   role: tool
   department: opcionais
   argument-hint: "[start|customize|checklist|decide] <project name or question>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # SaaS boilerplate (Open SaaS on Wasp)
@@ -88,10 +89,4 @@ A guide for starting a SaaS from the Open SaaS template and for turning the gene
 - `emails`, `auth`: when you replace the template's e-mail or auth with your own.
 
 ## Sources
-- [Open SaaS repository (wasp-lang/open-saas, MIT)](https://github.com/wasp-lang/open-saas) — structure (`template/app`, `main.wasp.ts`, feature folders), the three bundled skills (getting-started, guided-tour, add-wasp-skills), CLAUDE.md fetch-the-docs rule.
-- [Open SaaS docs index (llms.txt)](https://docs.opensaas.sh/llms.txt) — list of guides: Getting Started, Guided Tour, payments, deploying, updating.
-- [Open SaaS Getting Started](https://raw.githubusercontent.com/wasp-lang/open-saas/main/opensaas-sh/blog/src/content/docs/start/getting-started.mdx) — prerequisites, install, `wasp new`, DB, migration, env, ports.
-- [Open SaaS Guided Tour](https://raw.githubusercontent.com/wasp-lang/open-saas/main/opensaas-sh/blog/src/content/docs/start/guided-tour.md) — project structure and the customization checklist.
-- [Wasp CLI reference](https://wasp.sh/docs/general/cli) — which commands exist (`wasp start db`, `wasp db migrate-dev`, `wasp build`, `wasp deploy`, `wasp clean`).
-- [Wasp quick start](https://wasp.sh/docs/quick-start) — installation, WSL2 requirement.
-- Open questions: the Node.js minimum differs between the sources read (template `.nvmrc` vs the Wasp quick start page) and the template pins Wasp `^0.27.0` while the Wasp `llms.txt` page names 0.26 as latest; check `wasp version`, `.nvmrc` and the docs at the time of use.
+Listed in `references/fontes.md` (for maintainers).

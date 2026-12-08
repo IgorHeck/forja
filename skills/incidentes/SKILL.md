@@ -1,11 +1,11 @@
 ---
 name: incidentes
-description: "Designs and runs incident response for a small team, covering severity levels, declaring an incident, roles (incident commander, operations, communications), status page and customer message templates, timeline logging, mitigate-before-root-cause, blameless postmortems with owned action items, on-call basics, and the LGPD/ANPD notification of security incidents involving personal data (Resolução CD/ANPD nº 15/2024). Use when production is broken, when setting up an incident process, or after an incident. Triggers: \"incidente\", \"sistema fora do ar\", \"outage\", \"postmortem\", \"pós-mortem\", \"plantão\", \"on-call\", \"página de status\", \"vazamento de dados\", \"comunicar ANPD\", \"severidade\", \"incident response\". Not for: alert design (observabilidade), restoring backups step by step (backup-recuperacao), fixing the bug itself."
+description: "Incident response and postmortems: severity, roles, communication, runbooks. Triggers: incidente, sistema caiu, fora do ar, postmortem, outage."
 license: MIT
 metadata:
   department: infra-operacao
   argument-hint: "[review|plan] <system, repo path or product description>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Incident Response
@@ -104,38 +104,8 @@ If invoked without a mode: a live outage means build (live response, see Live re
 35. Open questions to confirm with the DPO or legal counsel before relying on them: whether small-size processing agents (agentes de tratamento de pequeno porte) get double deadlines under the regulation and whether the company qualifies; the 20-business-day window for complementary information; whether the company is controller or processor for each affected dataset (a processor must tell the controller promptly and contract terms may set shorter deadlines); the current ANPD submission channel and form.
 36. If a clinic customer is the controller and you are the processor, notify the customer immediately with the facts you have; the controller then decides and files with the ANPD, and your contract should fix this timing.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Severity levels are written with criteria | Look for `docs/incidents/` or equivalent | high |
-| 2 | An incident commander and a backup are named for every shift | Roster / on-call tool | high |
-| 3 | A paging tool reaches a human out of hours, tested in the last 3 months | Tool config and test log | critical if production has no way to be paged |
-| 4 | Escalation exists if the primary does not answer (5 min) | Escalation policy | high |
-| 5 | A status page exists on separate infrastructure | Open it while the app is down (or check hosting) | high |
-| 6 | Customer message templates exist | Template folder | medium |
-| 7 | A timeline/incident document template exists | Template folder | medium |
-| 8 | Runbooks exist for the top alerts and are linked from them | Alert rules and docs | high |
-| 9 | Rollback is a documented, tested, single action | Deploy docs, last rollback | high |
-| 10 | Postmortem template and blameless policy exist | Template folder | medium |
-| 11 | Past SEV1/SEV2 incidents have postmortems | Postmortem folder vs incident list | medium |
-| 12 | Action items have owner, date and tracker link, and are closed | Tracker | high |
-| 13 | There is a documented procedure for personal-data incidents with the 3-business-day deadline | Docs | critical when the system holds personal or health data |
-| 14 | Contacts for DPO, legal and key customers are in the runbook | Docs | high |
-| 15 | An incident register (including non-notified incidents) is kept | Register file | medium |
-| 16 | Processor contracts define breach notice times to controllers | Contracts/DPA | high |
-| 17 | A game day or incident drill happened in the last 12 months | Report | medium |
-| 18 | On-call load is sustainable (pages per week reviewed) | Paging stats | medium |
-| 19 | Incident access to production is available to responders and logged | IAM review | medium |
-| 20 | Evidence preservation steps exist for security incidents | Runbook | high |
-
-## Plan: what this department delivers
-- **foundation:** severity table; named on-call person with a phone-reaching alert route; status page; rollback procedure; personal-data incident checklist with ANPD deadline; contact list.
-- **mvp:** roles and runbooks for the top alerts; message and postmortem templates; incident channel convention; postmortem for each SEV1/SEV2; incident register.
-- **growth:** primary+backup rotation with an escalation policy; quarterly game days; weekly action-item review; incident metrics (time to detect, mitigate, resolve); customer-facing postmortems for major incidents.
-
-Decisions the user usually has to make: who is on call and with what compensation; status page vendor; SEV1 criteria and update cadence; who is DPO/encarregado and who may talk to customers; whether the company is controller or processor for each dataset.
-
-Dependencies: `observabilidade` (alerts, runbooks, dashboards), `backup-recuperacao` (restore procedures), `seguranca-conformidade` (forensics, containment, DPO), `brasil` skills (LGPD, ANPD forms), `deploy`/CI (rollback).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Debugging to find the root cause while the site stays down: roll back or disable first.
@@ -154,14 +124,4 @@ Dependencies: `observabilidade` (alerts, runbooks, dashboards), `backup-recupera
 - See `references/templates.md` for status messages, the timeline log and the postmortem template.
 
 ## Sources
-- [Google SRE Book, Managing Incidents](https://sre.google/sre-book/managing-incidents/) — roles, declaring early, live incident document, handoffs.
-- [Google SRE Book, Postmortem Culture](https://sre.google/sre-book/postmortem-culture/) — blameless principles, triggers, review, follow-up.
-- [Atlassian, Incident management handbook](https://www.atlassian.com/incident-management/handbook) — incident manager role, chat room, tracking.
-- [Atlassian, Incident communication](https://www.atlassian.com/incident-management/incident-communication) — status page as source of truth, update cadence, templates, security incidents.
-- [Atlassian, Postmortems](https://www.atlassian.com/incident-management/postmortem) — blameless review, five whys, template sections, review timing.
-- [PagerDuty, Incident response guide](https://docs.pagerduty.com/ops-guides/incident-response-guide) — structure of roles and process.
-- [PagerDuty, Severity levels](https://docs.pagerduty.com/ops-guides/incident-response-guide/severity-levels) — severity criteria; treat the higher level when unsure.
-- [PagerDuty, Being on-call](https://docs.pagerduty.com/ops-guides/incident-response-guide/being-oncall) — on-call duties, 5-minute escalation, backup, handoff.
-- [ANPD, Incidente de segurança](https://www.gov.br/anpd/pt-br/assuntos/incidente-de-seguranca) — official page: three business days, content for data subjects, criteria for mandatory notification.
-- [Resolução CD/ANPD nº 15/2024 (consolidated text, Normas Brasil)](https://www.normasbrasil.com.br/norma/resolucao-15-2024_458235.html) — articles on deadlines, content, record keeping; secondary mirror, to be checked against the Diário Oficial da União.
-- [Lei 13.709/2018 (LGPD), art. 48](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm) — duty to notify ANPD and data subjects.
+Listed in `references/fontes.md` (for maintainers).

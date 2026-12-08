@@ -1,11 +1,11 @@
 ---
 name: jornadas-usuario
-description: "Maps user journeys and flows per persona before any screen is designed: personas and jobs, journey stages, touchpoints, emotions and pain points, happy path and failure paths, Mermaid flow diagrams, and the entry points of each screen. Use when starting a feature, before design-ui, when onboarding or conversion drops, or when auditing whether a product's flows cover real user paths and failure cases. Triggers: jornada do usuário, fluxo de usuário, persona, mapa de jornada, caminho feliz, fluxo de erro, pontos de dor, user journey, user flow, journey map, persona, happy path, edge cases, flow diagram, mermaid. Not for: visual design (design-ui), market sizing (pesquisar-mercado), scope cuts (definir-mvp)."
+description: "User journeys, personas and screen flows with states and edge cases. Triggers: jornada do usuário, fluxo de telas, persona, passo a passo do usuário, user flow."
 license: MIT
 metadata:
   department: produto
   argument-hint: "[review|plan] <persona, feature or flow>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # User journeys and flows
@@ -109,31 +109,8 @@ flowchart TD
 4. When analytics exist, annotate each step with the measured drop-off and compare it with the map.
 5. Retire flows that no longer exist; stale maps mislead more than missing ones.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Personas exist and match the product brief | read `docs/` product files | medium |
-| 2 | Persona claims are tagged as evidence or assumption | scan persona docs | low |
-| 3 | A journey map exists for the primary persona | look for the map | medium |
-| 4 | Primary tasks have flow diagrams with a happy path | read flows | medium |
-| 5 | Failure paths are documented | search for failure tables or error states | high |
-| 6 | Routes in code match the screen inventory | list routes (for example `app/` or router file) and compare | medium |
-| 7 | Each route has an entry point; no orphans | grep links or menu to each route | low |
-| 8 | Code handles each documented failure (validation, 401/403, 404, 409, timeout) | read handlers and UI error states | high |
-| 9 | Empty, loading and error states exist in the UI | grep for those components | medium |
-| 10 | Time or steps to first value are measured | look for analytics events | medium |
-| 11 | Permissions per role are enforced in routes | compare role table with guards | critical if data of other users or patients is exposed |
-| 12 | Destructive or sensitive actions have confirmation, undo or audit | read the code paths | high |
-| 13 | Offline and human touchpoints are considered | read the journey map | low |
-| 14 | Journeys were validated with real users in the last 6 months | look for notes, dates | low |
-| 15 | Diagrams render (valid Mermaid) | paste into a Mermaid renderer or run a linter | low |
-
-## Plan: what this department delivers
-- **foundation:** personas (primary first), jobs, journey stages for the primary persona, role-permission table.
-- **mvp:** flows for the 3–5 key tasks with failure tables, screen inventory with entry points, first-run path, handoff pack for `design-ui`. Acceptance: every in-scope capability from the brief has a flow and every screen has an entry point.
-- **growth:** journeys for secondary personas, support and renewal journeys, funnel analysis against the mapped steps, usability test notes.
-- **Decisions the user must make:** primary persona, which flows are critical for the MVP, which channels (web, mobile, WhatsApp) the journey includes. Recommend one persona and one channel at first.
-- **Dependencies:** `definir-mvp` (scope and persona), `pesquisar-mercado` (jobs, workarounds), `design-ui` (receives), `qualidade` (flows become test cases), security departments (role matrix).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Persona as a stock photo and demographics: add goals, behaviours, pains.
@@ -148,8 +125,4 @@ flowchart TD
 - Feeds `design-ui` with the screen inventory, flows and states; feeds `qualidade` with scenarios; feeds `priorizar` with pain-point opportunities.
 
 ## Sources
-- [NN/g: Journey Mapping 101](https://www.nngroup.com/articles/journey-mapping-101/) — elements of a journey map, one actor, separating research from assumptions.
-- [NN/g: User Journeys vs. User Flows](https://www.nngroup.com/articles/user-journeys-vs-user-flows/) — journeys span channels and time with emotions; flows are in-product task steps.
-- [NN/g: Personas vs. Jobs-to-Be-Done](https://www.nngroup.com/articles/personas-jobs-be-done/) — how personas and jobs complement each other.
-- [Strategyn: Jobs to be Done](https://strategyn.com/jobs-to-be-done/) — solution-free job statements; job map is not a journey map.
-- [Mermaid: Flowchart syntax](https://mermaid.js.org/syntax/flowchart.html) — directions, node shapes, edge labels, subgraphs, the lowercase `end` warning.
+Listed in `references/fontes.md` (for maintainers).

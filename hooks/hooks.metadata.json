@@ -1,15 +1,86 @@
 {
   "$schema": "../schemas/hooks-metadata.schema.json",
-  "note": "Stable ids, minimum profile and purpose of each forja hook. Claude Code does not read this file (it rejects unknown keys in hooks.json); scripts/ci/validate-hooks.mjs checks that both files agree.",
+  "note": "Stable ids, minimum profile and purpose of each forja hook. Claude Code does not read this file (it rejects unknown keys in hooks.json); scripts/ci/validate.mjs checks that both files agree.",
   "hooks": [
-    { "id": "session-start", "script": "hooks/session-start.mjs", "event": "SessionStart", "profile": "minimal", "effect": "context", "description": "Active forja changes, saved session note, detected stack and missing rule sets." },
-    { "id": "router", "script": "hooks/forja-router.mjs", "event": "UserPromptSubmit", "profile": "minimal", "effect": "context", "description": "Makes the diretor run on the 'forja' prefix, on /forja:<skill> (route check) and, if FORJA_AUTO is on, on ordinary requests." },
-    { "id": "git-guard", "script": "hooks/git-guard.mjs", "event": "PreToolUse", "profile": "strict", "effect": "ask", "description": "Asks before force push, reset --hard, clean -f, branch -D, history rewrites, --no-verify. Also on with FORJA_GIT_GUARD=on." },
-    { "id": "bash-guard", "script": "hooks/bash-guard.mjs", "event": "PreToolUse", "profile": "minimal", "effect": "deny|ask|context", "description": "Asks before destructive shell commands; on git commit blocks staged secrets and warns about debug leftovers and non-conventional messages." },
-    { "id": "edit-guard", "script": "hooks/edit-guard.mjs", "event": "PreToolUse", "profile": "minimal", "effect": "deny|ask|context", "description": "Blocks writing secrets, asks before real .env files and before weakening lint/format configs, warns on lockfiles, forja/specs and installed rules." },
-    { "id": "post-edit", "script": "hooks/post-edit.mjs", "event": "PostToolUse", "profile": "standard", "effect": "context", "description": "Debug leftovers in written text; optional formatter (FORJA_FORMAT=on or strict) and TypeScript check (FORJA_TYPECHECK=on)." },
-    { "id": "suggest-compact", "script": "hooks/suggest-compact.mjs", "event": "PostToolUse", "profile": "standard", "effect": "context", "description": "After many tool calls, reminds Claude to suggest /compact at the next boundary (skill compacto)." },
-    { "id": "pre-compact", "script": "hooks/pre-compact.mjs", "event": "PreCompact", "profile": "standard", "effect": "instructions", "description": "Saves .forja/compactacao.md and tells the summarizer what must survive." },
-    { "id": "stop-check", "script": "hooks/stop-check.mjs", "event": "Stop", "profile": "standard", "effect": "message|block", "description": "Debug leftovers and secrets in added lines: tells the user (standard) or makes Claude clean up once (strict)." }
+    {
+      "id": "session-start",
+      "script": "hooks/session-start.mjs",
+      "event": "SessionStart",
+      "profile": "minimal",
+      "effect": "context",
+      "description": "Spending level in force, active forja changes, saved session note, missing rule sets. Drops the session-only level on a new conversation."
+    },
+    {
+      "id": "router",
+      "script": "hooks/forja-router.mjs",
+      "event": "UserPromptSubmit",
+      "profile": "minimal",
+      "effect": "context",
+      "description": "Makes the diretor run on the 'forja' prefix (also 'forja baixo|medio|alto'), on /forja:<skill> (route check) and, if FORJA_AUTO is on, on ordinary requests; every note carries the spending level."
+    },
+    {
+      "id": "git-guard",
+      "script": "hooks/git-guard.mjs",
+      "event": "PreToolUse",
+      "profile": "strict",
+      "effect": "ask",
+      "description": "Asks before force push, reset --hard, clean -f, branch -D, history rewrites, --no-verify. Also on with FORJA_GIT_GUARD=on."
+    },
+    {
+      "id": "bash-guard",
+      "script": "hooks/bash-guard.mjs",
+      "event": "PreToolUse",
+      "profile": "minimal",
+      "effect": "deny|ask|context",
+      "description": "Asks before destructive shell commands; on git commit blocks staged secrets and warns about debug leftovers and non-conventional messages."
+    },
+    {
+      "id": "edit-guard",
+      "script": "hooks/edit-guard.mjs",
+      "event": "PreToolUse",
+      "profile": "minimal",
+      "effect": "deny|ask|context",
+      "description": "Blocks writing secrets, asks before real .env files and before weakening lint/format configs, warns on lockfiles, forja/specs and installed rules."
+    },
+    {
+      "id": "output-trim",
+      "script": "hooks/output-trim.mjs",
+      "event": "PreToolUse",
+      "profile": "standard",
+      "effect": "rewrite",
+      "description": "Test/build/lint commands return only the last N lines (baixo 40, medio 80, alto 200) with the real exit code."
+    },
+    {
+      "id": "post-edit",
+      "script": "hooks/post-edit.mjs",
+      "event": "PostToolUse",
+      "profile": "standard",
+      "effect": "context",
+      "description": "Debug leftovers in written text; optional formatter (FORJA_FORMAT=on or strict) and TypeScript check (FORJA_TYPECHECK=on)."
+    },
+    {
+      "id": "suggest-compact",
+      "script": "hooks/suggest-compact.mjs",
+      "event": "PostToolUse",
+      "profile": "standard",
+      "effect": "context",
+      "description": "After many tool calls, reminds Claude to suggest /compact at the next boundary (skill compacto)."
+    },
+    {
+      "id": "pre-compact",
+      "script": "hooks/pre-compact.mjs",
+      "event": "PreCompact",
+      "profile": "standard",
+      "effect": "instructions",
+      "description": "Saves .forja/compactacao.md and tells the summarizer what must survive."
+    },
+    {
+      "id": "stop-check",
+      "script": "hooks/stop-check.mjs",
+      "event": "Stop",
+      "profile": "standard",
+      "effect": "message|block",
+      "description": "Debug leftovers and secrets in added lines: tells the user (standard) or makes Claude clean up once (strict)."
+    }
   ]
 }

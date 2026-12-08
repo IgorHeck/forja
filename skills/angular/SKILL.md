@@ -1,11 +1,11 @@
 ---
 name: angular
-description: "Angular front-ends: version-aware code (standalone, signals, control flow, inject, signal inputs, resource), feature structure, smart and presentational components, services for HTTP, RxJS operators done right, typed reactive forms, routing with lazy loading, guards and resolvers, functional interceptors, OnPush performance and budgets, accessibility, security (sanitization, CSP, tokens), and tests with TestBed, HttpTestingController, harnesses and Playwright. Builds, reviews, plans and migrates Angular apps (also legacy NgModule apps). Triggers: angular, componente angular, ng generate, signals, rxjs, observable, formulário reativo, ng build, ng test, karma, jasmine, angular material, ngrx, migrar angular, standalone, frontend angular. Not for: React (react-boas-praticas), visual design and design system (design-ui), e2e strategy (testar-webapp)."
+description: "Angular front-ends by version: standalone, signals, RxJS, typed forms, lazy routes, interceptors, OnPush, tests with TestBed; also upgrades. Triggers: angular, componente angular, signals, rxjs, ng build, ng test, ng update."
 license: MIT
 metadata:
   department: stacks
   argument-hint: "[review|plan|migrar] <what to build, or path to review>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Angular
@@ -75,29 +75,8 @@ This department owns how Angular applications are built. The outcome it guarante
 21. Components: render with `TestBed` (or Angular Testing Library), set inputs with `fixture.componentRef.setInput`, query by role/text or Material harnesses, `fakeAsync`/`whenStable` for async; no real timers.
 22. Critical journeys in Playwright (`testar-webapp`, agent `executor-e2e`); coverage via `ng test --code-coverage` with thresholds for services and logic-heavy components (`cobertura-testes`).
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | No `bypassSecurityTrust*`/`innerHTML` with external data | grep | critical |
-| 2 | No secrets in `environment*.ts` | read files | critical |
-| 3 | Subscriptions cleaned up | grep `.subscribe(` and check `takeUntilDestroyed`/async pipe | high |
-| 4 | Inner observables have `catchError`; correct flattening operator on submits | read services/components | high |
-| 5 | OnPush on components | grep `changeDetection` | medium |
-| 6 | `track`/`trackBy` on dynamic lists | templates | medium |
-| 7 | HTTP only in services | grep `HttpClient` in `*.component.ts` | medium |
-| 8 | Feature routes lazy-loaded | `*.routes.ts` | medium |
-| 9 | Budgets defined and passing | `angular.json`, `ng build` | medium |
-| 10 | Forms typed and labelled; errors announced | form templates | medium |
-| 11 | Angular on a supported major | `package.json` vs angular.dev releases | high |
-| 12 | Specs run headless in CI | CI workflow, test script | medium |
-| 13 | Interceptor sends tokens only to own API | interceptor code | high |
-
-## Plan: what this department delivers
-- **Foundation:** Angular version, standalone + signals conventions, folder structure, HTTP layer with interceptors and error mapping, auth flow with the backend, UI library choice (with `design-ui`), test runner + CI, budgets.
-- **MVP:** feature modules for the main journeys with loading/error states and form validation; e2e for the 3–5 critical journeys.
-- **Growth:** performance tuning (`@defer`, SSR if SEO needs it), state library only if needed, i18n, PWA (`mobile-pwa`).
-- **Decisions for the user:** UI component library (Angular Material, PrimeNG, in-house), NgRx or signal stores, Karma vs Jest/Vitest for new suites, SSR or not.
-- **Depends on:** `api-design` (contract), `auth`, `design-ui`, `testar-webapp`.
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Fat components calling `HttpClient` and holding business rules — move to a service/store.
@@ -114,11 +93,4 @@ This department owns how Angular applications are built. The outcome it guarante
 - `corrigir-build` — red `ng build`; `atualizar-dependencias` — `ng update` cadence.
 
 ## Sources
-- [Angular documentation (angular.dev)](https://angular.dev/overview) — components, signals, control flow, DI, routing, forms.
-- [Angular: Signals guide](https://angular.dev/guide/signals) — `signal`, `computed`, `effect`, `linkedSignal`, `resource`.
-- [Angular style guide](https://angular.dev/style-guide) — naming, file organisation, one concept per file.
-- [Angular: Security](https://angular.dev/best-practices/security) — sanitization, bypass APIs, CSP, Trusted Types, XSRF.
-- [Angular: Testing](https://angular.dev/guide/testing) — TestBed, HTTP testing, component harnesses, router testing harness.
-- [Angular: Update guide](https://angular.dev/update-guide) and [releases and support](https://angular.dev/reference/releases) — one major at a time, supported versions.
-- [RxJS documentation](https://rxjs.dev/guide/overview) — flattening operators and error handling.
-- [ECC: angular-developer skill and rules/angular](https://github.com/affaan-m/ECC) (MIT) — version-aware guidance and review checklist; paraphrased.
+Listed in `references/fontes.md` (for maintainers).

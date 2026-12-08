@@ -1,11 +1,11 @@
 ---
 name: cache
-description: Decides what to cache, where and for how long - HTTP caching headers (Cache-Control, ETag, stale-while-revalidate, Vary), CDN, application cache with Redis, memoization, cache-aside vs write-through, TTLs, invalidation, stampede protection, keys that include tenant and version, never caching personal data without care, eviction policy and hit-rate measurement. Use when a page or endpoint is slow, load on the database is high, or when asked to add Redis or CDN caching. Triggers - cache, caching, Redis, CDN, TTL, invalidar cache, Cache-Control, ETag, stale-while-revalidate, cache stampede, memoização, performance, hit rate, cache de sessão. Not for - search index design (busca), schema and indexes (modelar-banco), tenant isolation rules (multi-tenant), sessions and auth tokens (autenticacao-autorizacao).
+description: "Caching: what to cache, where (HTTP, CDN, Redis, app), keys per tenant, TTL and invalidation. Triggers: cache, Redis, lento repetido, cache-control, caching."
 license: MIT
 metadata:
   department: arquitetura-dados
   argument-hint: "[review|plan] <slow endpoint, data to cache, or repo path>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Caching
@@ -101,36 +101,8 @@ This department owns the decision to keep a copy of data closer to the user and 
 39. Set a target per cache (for example hit rate above 80% for reference data) and remove caches that do not reach it or add little latency gain; a low hit rate with high evictions means wrong policy or size, a high expiry count means TTLs are too short.
 40. Add a kill switch (config flag) to bypass the cache, and log cache decisions at debug level with the key and tenant (no payloads).
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | Authenticated and personal responses are never `public` or CDN-cacheable | Read headers in responses (`curl -I` with and without auth); CDN rules | critical |
-| 2 | Clinical/personal data is not stored in shared cache keys without tenant and user | Grep cache `set` calls and keys | critical |
-| 3 | All cache keys include tenant (or are explicitly global) | Read key builders | critical |
-| 4 | Cache entries are removed or expire on patient deletion/tenant offboarding | Read deletion code | high |
-| 5 | Every entry has a TTL | Grep `set` without `EX`/ttl; `redis-cli --scan` + `TTL` sample | medium |
-| 6 | Invalidation happens after the database write, from the owning service | Read write paths | high |
-| 7 | Static assets are fingerprinted with long immutable cache; HTML uses revalidation | `curl -I` on assets and pages | medium |
-| 8 | Explicit `Cache-Control` on all API responses | Read middleware / sample responses | medium |
-| 9 | No `Vary: User-Agent`; no reliance on `Vary: Cookie` at the CDN | Read response headers and CDN config | medium |
-| 10 | Redis has `maxmemory` and a suitable eviction policy; cache not mixed with queues | `CONFIG GET maxmemory*` | high |
-| 11 | Redis requires auth/TLS and is not publicly reachable | Check config and network rules | critical |
-| 12 | Cache failures fall back to the source with a timeout | Read cache wrapper; test with Redis stopped | high |
-| 13 | Stampede protection exists for expensive keys | Read loader code | medium |
-| 14 | TTL jitter is used for bulk-created entries | Read code | low |
-| 15 | Keys carry a version; deploys do not need a flush | Read key builders | low |
-| 16 | Hit rate, evictions and latency are measured and visible | Check dashboards/metrics | medium |
-| 17 | The cache solves a measured problem (baseline documented) | Look for traces/PR notes | low |
-| 18 | Per-process caches hold only short-lived or immutable data | Grep in-memory caches | medium |
-| 19 | Entities written outside the app also trigger invalidation | Review scripts/imports | medium |
-| 20 | Keys do not contain secrets or unbounded raw input | Read key builders | medium |
-
-## Plan: what this department delivers
-- **foundation:** caching policy (what may and may not be cached, including the personal-data rule); key schema with tenant and version; HTTP header defaults in middleware (assets immutable, HTML `no-cache`, authenticated `private`); cache module wrapper with timeout, metrics and kill switch.
-- **mvp:** Redis (single instance, `allkeys-lru`, auth) only if a measured bottleneck exists; cache-aside for the top 2-3 hot reads with TTL and invalidation on write; CDN in front of static assets and public pages; hit-rate dashboard.
-- **growth:** stampede protection for hot keys, stale-while-revalidate at the CDN, generation counters for group invalidation, separate Redis instances for cache and queues, cache warming, periodic review that removes low-value caches.
-
-Decisions the user usually has to make: whether Redis is needed at all yet (recommend no until a measured bottleneck remains after index and query fixes); acceptable staleness per data type; whether any patient-related data may be cached (recommend no for clinical content, short per-user cache for lookups like permissions); CDN vendor. Depends on `multi-tenant` (key and header rules), `busca` (cached facets), `infra-como-codigo` (Redis and CDN provisioning), `observabilidade` (hit-rate monitoring), `lgpd` (personal data in caches), `auth` (permission caching).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Adding Redis before checking indexes and N+1 queries; fix the query first.
@@ -152,9 +124,4 @@ Decisions the user usually has to make: whether Redis is needed at all yet (reco
 - To `auth`: short-TTL permission caching and revocation.
 
 ## Sources
-- [MDN: HTTP caching](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching) — private vs shared caches, Cache-Control directives, ETag validation, Vary, heuristic caching, authenticated content, recommended patterns (`s-maxage` behaviour is general HTTP knowledge, not from this page).
-- [web.dev: stale-while-revalidate](https://web.dev/articles/stale-while-revalidate) — meaning and use of the directive.
-- [Azure Architecture Center: Cache-Aside pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/cache-aside) — read and write paths, why invalidate after the store update, TTL and eviction, consistency issues, when not to use, write-through contrast, no sensitive data.
-- [Redis docs: Key eviction](https://redis.io/docs/latest/develop/reference/eviction/) — `maxmemory`, `allkeys-lru` as default for caches, `noeviction`, not mixing cache and persistent data, hit-rate formula from `INFO stats`.
-- [Redis: Cache stampede prevention](https://redis.antirez.com/fundamental/cache-stampede-prevention.html) — `SET NX PX` lock with token check, early refresh (X-Fetch), serving stale.
-- [Cloudflare blog: Sometimes I cache](https://blog.cloudflare.com/sometimes-i-cache/) — cache lock vs probabilistic early revalidation, and the note that most services do not need it.
+Listed in `references/fontes.md` (for maintainers).

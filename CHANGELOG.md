@@ -4,6 +4,31 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões seguem [SemVer](https://semver.org/lang/pt-BR/).
 
+## 0.3.0 — 2026-12-08
+
+Economia de tokens como prioridade e nível de gasto por projeto. Custo fixo por mensagem de ~26 mil para ~6,3 mil tokens (−75%). Detalhes em [docs/custos.md](docs/custos.md).
+
+### Novo
+- **Nível de gasto** `baixo` | `medio` | `alto`: skill `nivel` (`/forja:nivel`), script `forja-nivel.mjs`, campo `nivel` no `forja/config.yaml`, escopos pessoal (`.forja/nivel`) e de sessão (`.forja/nivel-sessao`), por tarefa (`forja alto: ...`, "capricha", "faz no barato") e padrão do usuário (`FORJA_NIVEL`). Anunciado pelo `session-start` em toda conversa e repetido pelo `forja-router` em todo pedido.
+- **Hook `output-trim`**: testes e builds devolvem só as últimas 40/80/200 linhas (pelo nível), com o código de saída real.
+- **Script `forja-custo.mjs`**: custo de contexto estimado (fixo, sob demanda, agentes por modelo).
+- **Explore em Haiku**: `templates/agents/Explore.md` + `forja-doctor --instalar-explore`.
+- **Orçamentos de tokens no validador**: descrição ≤ 320, descrições visíveis ≤ 18 mil, agentes ≤ 4,5 mil, `common` ≤ 9 mil, corpo de skill ≤ 24 mil caracteres.
+- `docs/custos.md` (PT/EN), `README.md` em cada pasta, `tests/nivel.test.mjs`.
+
+### Alterado
+- **Descrições** de todas as skills com até 300 caracteres (80 mil → 14,7 mil caracteres no contexto) e dos agentes em uma frase (7,8 mil → 3 mil).
+- **15 skills só por comando** (`disable-model-invocation`): pesquisar-mercado, estimar, pagamentos-polar, feedback-clientes, notas-cliente, retrospectiva, regras, nivel, modelos, escrever-skill, criar-mcp, logo, video-lancamento, engenharia-reversa, saas-boilerplate.
+- **Corpos das skills** 23% menores: checklist de revisão e entregas por fase em `references/revisao-e-plano.md`, fontes em `references/fontes.md`.
+- **`diretor`** 21,8 → 13,3 mil caracteres: tabela de nível de gasto, piso de segurança, regra de escalada de modelo, linha de triagem com custo; fluxos revisar/montar/continuar/encaminhar em `references/fluxos.md`.
+- **Modelos e limites dos agentes**: todos com `effort` e `maxTurns`; `verificador` em Haiku (o script faz o trabalho); `revisor-banco`, `cacador-falhas`, `otimizador-performance` de high para medium; `mentor` só no rigor completo.
+- **Registro**: 8 setores de Opus para `sonnet+` (Opus só no nível alto); `homologacao` e `analytics-produto` em Haiku; setores no nível baixo rodam sem subagentes.
+- `revisar`, `impacto` e `verificar` dimensionados pelo nível.
+- **Regras `common`** de 15,7 mil para 7,6 mil caracteres, com regra de respostas diretas.
+- Notas dos hooks `forja-router` e `session-start` mais curtas.
+- `plugin.json` lista os agentes explicitamente.
+- Todas as skills em `forja-version: 0.3.0`.
+
 ## 0.2.0 — 2026-12-08
 
 Revisão completa com base numa leitura inteira do Everything Claude Code (ECC): a forja passa de "skills + 2 hooks" para um plugin com regras, agentes por stack, hooks com perfis, scripts, schemas, testes e CI — tudo ligado ao diretor. Comparativo em [docs/comparativo-ecc.md](docs/comparativo-ecc.md).

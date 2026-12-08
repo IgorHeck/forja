@@ -4,7 +4,7 @@
 //   FORJA_HOOKS=off                    turn every forja hook off
 //   FORJA_HOOK_PROFILE=minimal|standard|strict   (default: standard)
 //   FORJA_DISABLED_HOOKS=id,id         turn single hooks off (ids: router, git-guard, bash-guard,
-//                                      edit-guard, post-edit, session-start, pre-compact,
+//                                      edit-guard, output-trim, post-edit, session-start, pre-compact,
 //                                      suggest-compact, stop-check)
 // Each hook declares the lowest profile where it runs; see docs/hooks.md.
 

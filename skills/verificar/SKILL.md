@@ -1,12 +1,12 @@
 ---
 name: verificar
-description: "Evidence before claims: before saying done, fixed or passing, runs build, type check, lint, tests, secret scan and a diff review, and returns a PASSOU/FALHOU report where a phase that could not run is NÃO VERIFICADO, never passed. No success claim without the command and its output. Ideally run by an agent that did not write the code. Triggers: verificar, verificar a mudança, está pronto?, terminou?, conferir, rodar tudo, antes de commitar, verify, is it done, check before commit, pre-commit check, prove it works. Change mode: with a change name it also checks Completeness, Correctness, Coherence, Impact and Docs coverage of forja/changes/<name>/ and reports CRITICAL, WARNING, SUGGESTION with a scorecard (advisory). Not for: finding the cause of a failure (diagnosticar), reviewing design quality (revisar), deploy readiness (lancar)."
+description: "Proof before saying done: runs build, types, lint, tests, secret and debug scans via scripts/forja-check.mjs and reports PASSOU/FALHOU/NÃO VERIFICADO; change mode checks specs and tasks. Triggers: verificar, está pronto?, antes de commitar, verify."
 license: MIT
 metadata:
   role: tool
   department: qualidade
   argument-hint: "[change-name] (no argument: verifies the current working tree; a change name or \"mudança\" switches to change mode)"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Verification Before Completion
@@ -33,7 +33,7 @@ The last gate before any claim of success. The outcome: a report that says exact
 
 ## Workflow
 1. Detect the commands from the project: `package.json` scripts, `Makefile`, CI workflow (`.github/workflows`), Maven/Gradle wrappers, `pyproject.toml`, `go.mod`, `*.csproj`. Use the project's own names; do not invent scripts. Shortcut: `node "${CLAUDE_PLUGIN_ROOT}/scripts/forja-check.mjs" --simular` lists what forja would run per module (monorepos included); without `--simular` it runs build, types, lint, tests, secret scan, debug-leftover scan and diff, and prints the report table below (`--cobertura` adds coverage, `--continuar` does not stop at the first red, `--json` for machines). Compare its plan with CI and add what CI runs that it missed.
-2. Run the phases in this order, each fully and fresh, stopping to report at the first red when later phases depend on it: install state, build, type check, lint, unit tests, integration or e2e tests (if present and runnable), secret scan, diff review.
+2. Size it to the spending level: e2e and coverage run at `alto`, for affected journeys at `medio`, only on request at `baixo`; the core phases always run. Run the phases in this order, each fully and fresh, stopping to report at the first red when later phases depend on it: install state, build, type check, lint, unit tests, integration or e2e tests (if present and runnable), secret scan, diff review.
 3. Read the whole output and the exit code, count failures, do not trust a summary line alone.
 4. Check the claim itself: for a bug fix, run the original symptom; for a feature, walk the acceptance criteria line by line against the spec or plan.
 5. Review the diff (`git status`, `git diff`): only intended files changed, no debug leftovers, no stray files, no secrets.
@@ -116,8 +116,4 @@ Change report format, in the config language:
 - The `verificador` agent runs this skill in a fresh context; `scripts/forja-check.mjs` is its deterministic engine and shares secret and debug patterns with the `bash-guard`, `edit-guard` and `stop-check` hooks (`scripts/lib/patterns.mjs`).
 
 ## Sources
-- [Superpowers: verification-before-completion](https://github.com/obra/superpowers) (MIT; local clone novos/obra_superpowers) — iron law, gate function, common-failures table; paraphrased.
-- [ECC: verification-loop](https://github.com/affaan-m/ECC) (MIT; local clone repos/affaan-m_ECC) — phase list and PASS/FAIL report idea.
-- [Git: git-diff documentation](https://git-scm.com/docs/git-diff) — reviewing the working tree diff.
-- [OpenSpec: openspec-verify-change](https://github.com/Fission-AI/OpenSpec/blob/main/skills/openspec-verify-change/SKILL.md) (MIT, Fission AI; read) — the three dimensions (completeness, correctness, coherence), CRITICAL/WARNING/SUGGESTION severities, REMOVED/RENAMED handling, advisory stance; the Impact and Docs coverage checks are forja additions.
-- [GitHub Actions: workflow syntax](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions) — where the project's CI commands live (page not fetched this session; open question).
+Listed in `references/fontes.md` (for maintainers).

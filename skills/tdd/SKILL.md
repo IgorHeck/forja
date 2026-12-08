@@ -1,11 +1,11 @@
 ---
 name: tdd
-description: "Builds features and fixes bugs test-first in vertical slices: agree the seams, write one failing behaviour test, watch it fail for the right reason, write the minimum code to pass, repeat, then refactor on green. Tests go through public interfaces, mocks only at system boundaries, expected values from independent sources. Also reviews an existing test suite and plans a test strategy. The argument is the behaviour to build or a path to review. Triggers: tdd, test-first, red green refactor, escrever testes, teste primeiro, teste de regressão, cobertura, testes frágeis, mock demais, pirâmide de testes, vitest, jest, write tests, test strategy. Not for: browser/e2e flows (testar-webapp), load tests (testes-carga), test data (dados-teste)."
+description: "Test-first in vertical slices: one failing behaviour test, minimal code, refactor on green; strategy and suite review. Commands per stack in references/stacks.md. Triggers: tdd, teste primeiro, escrever testes, teste de regressão, test-first."
 license: MIT
 metadata:
   department: qualidade
   argument-hint: "[review|plan] <behaviour to build, or path to the tests>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Test-Driven Development
@@ -98,34 +98,8 @@ describe("scheduler", () => {
 
 The expected value is a literal taken from the rule, the clock is injected, and nothing internal is mocked. After watching it fail with "createScheduler is not a function", write the smallest `createScheduler` and `book` that pass; only then write the next test (for example "accepts back-to-back bookings"), which should force the boundary comparison (`<` versus `<=`) to be decided on purpose.
 
-## Review checklist
-| # | Check | How to verify | Severity if it fails |
-| --- | --- | --- | --- |
-| 1 | A test command exists, is documented and runs in CI on every push | Read `package.json`, CI workflow files | high |
-| 2 | Suite passes from a clean checkout | Run it | high |
-| 3 | Critical paths (auth, money, tenant isolation, scheduling, retention) have tests | List modules, search for matching test files | high |
-| 4 | No test without an assertion; no `expect` of a constant against itself | Grep tests with no `expect`/`assert`; read samples | medium |
-| 5 | Expected values are independent, not recomputed like the code | Read 10 random assertions | medium |
-| 6 | Tests assert behaviour through public interfaces, not private functions or call counts | Grep `toHaveBeenCalledTimes`, private imports, `as any` | medium |
-| 7 | Mocks only at boundaries; own modules are not mocked | Grep `vi.mock`/`jest.mock` targets | medium |
-| 8 | Time and randomness are controlled | Grep `Date.now()`, `new Date()`, `Math.random` in tests and code under test | medium |
-| 9 | No `.skip`, `.only`, `xit`, commented-out tests left behind | Grep | medium |
-| 10 | Tests are independent: pass in random order and alone | Run with shuffle or a single file | medium |
-| 11 | No sleeps used to wait for async results | Grep `setTimeout`, `sleep` in tests | low |
-| 12 | Bug fixes carry regression tests | Check last 10 `fix:` commits for test changes | medium |
-| 13 | Unit layer runs in seconds; slowest tests are known | Run with the runner's duration report | low |
-| 14 | Flaky tests are tracked and fixed | Look for retries in CI config or flaky list | medium |
-| 15 | Pyramid shape is sane (not only e2e) | Count tests per layer | medium |
-| 16 | Test database is isolated and reset per run, never production | Read the test setup and connection strings | critical |
-| 17 | Test names read as behaviour specifications | Skim names | low |
-| 18 | Snapshots are small, reviewed and not the only assertion | Count and size snapshot files | low |
-
-## Plan: what this department delivers
-- **foundation:** one test runner configured with the right TypeScript settings; `npm test` and a watch mode; CI job running it; a documented testing policy (what to test, seams, mocking rules); a test database strategy with isolated schema per run; the first tests for the riskiest domain rule.
-- **mvp:** tests for every critical path listed in rule 23; regression test habit enforced in review; unit layer under 30 seconds as a team budget; contract tests for each external integration at the boundary.
-- **growth:** flaky-test tracking, mutation testing on the core domain to check that tests can fail, e2e smoke suite (`testar-webapp`), performance and load tests (`testes-carga`).
-
-Decisions the user usually has to make: which runner (recommend Vitest for new Vite or Next.js TypeScript projects, or keep the existing one); real test database versus mocks (recommend a real PostgreSQL in Docker or a per-run schema); coverage threshold (recommend none as a gate at first, a no-decrease rule later). Depends on `dados-teste` (fixtures), `testar-webapp` (browser layer), `github` (CI) and `diagnosticar` (regression repros).
+## Review and plan modes
+In **review** or **plan** mode, read `references/revisao-e-plano.md` (checklist with severities and the deliverables per phase). Do not load it for build work.
 
 ## Anti-patterns
 - Writing all the tests first, then all the code; slice vertically.
@@ -149,8 +123,4 @@ Decisions the user usually has to make: which runner (recommend Vitest for new V
 - Agents: `testador` writes the failing tests; `analista-testes` checks a PR's tests; stack skills (`java-spring`, `angular`, `node-typescript`, `python-backend`, `go-backend`, `dotnet`) hold framework specifics.
 
 ## Sources
-- [mattpocock/skills: tdd](https://github.com/mattpocock/skills) (MIT; local clone novos/mattpocock_skills, including tests.md and mocking.md) — seams, vertical slices, tautological and implementation-coupled tests, boundary mocking, injection; paraphrased.
-- [Superpowers: test-driven-development](https://github.com/obra/superpowers) (MIT; local clone) — watch it fail, minimal code, delete code written before the test; paraphrased.
-- [addyosmani/agent-skills: test-driven-development](https://github.com/addyosmani/agent-skills) (MIT; local clone) — stack discovery and test sizing ideas.
-- [Martin Fowler: Test Pyramid](https://martinfowler.com/bliki/TestPyramid.html) — many fast unit tests, fewer service and UI tests, avoid the inverted pyramid, write a unit test for a bug found by a broad test.
-- [Vitest guide](https://vitest.dev/guide/) — runner referenced in the plan (page not fetched this session; open question: confirm fake-timer API names `vi.useFakeTimers` against the docs).
+Listed in `references/fontes.md` (for maintainers).

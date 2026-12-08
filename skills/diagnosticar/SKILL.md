@@ -1,12 +1,12 @@
 ---
 name: diagnosticar
-description: "Hunts hard bugs with a fixed loop: build a fast pass/fail signal, reproduce, minimise, rank falsifiable hypotheses, instrument one variable at a time, fix the root cause, leave a regression test. Never fixes a symptom; after 3 failed fixes it stops and questions the design. The argument is the symptom (error text, failing test, slow page, wrong output). Triggers: diagnosticar, depurar, debugar, bug, erro, não funciona, quebrou, teste falhando, ficou lento, causa raiz, debug this, why is this failing, root cause, flaky, regression. Not for: reviewing a finished change (revisar), proving work is done (verificar), measuring and tuning speed (performance)."
+description: "Root cause of bugs: reproduce, hypotheses, bisect, evidence, then the fix and its regression test. Triggers: bug, erro, não funciona, investigar, por que quebrou, debug."
 license: MIT
 metadata:
   role: tool
   department: qualidade
   argument-hint: "<symptom: error message, failing test, wrong behaviour or slow route>"
-  forja-version: "0.2.0"
+  forja-version: "0.3.0"
 ---
 
 # Diagnose
@@ -85,8 +85,4 @@ A debugging discipline. The outcome it guarantees: the bug is explained by a pro
 - From `testar-webapp`: browser failures that need diagnosis.
 
 ## Sources
-- [Superpowers: systematic-debugging](https://github.com/obra/superpowers) (MIT; local clone novos/obra_superpowers) — root cause first, one hypothesis at a time, three-failures rule; paraphrased.
-- [mattpocock/skills: diagnosing-bugs](https://github.com/mattpocock/skills) (MIT; local clone novos/mattpocock_skills) — feedback-loop-first, minimise, ranked falsifiable hypotheses, tagged debug logs; paraphrased.
-- [addyosmani/agent-skills: debugging-and-error-recovery](https://github.com/addyosmani/agent-skills) (MIT; local clone) — stop-the-line, localise by layer, bisect.
-- [git-bisect documentation](https://git-scm.com/docs/git-bisect) — `git bisect run` automation (standard Git feature; page not re-fetched in this session, open question: confirm flags against the page).
-- [PostgreSQL docs: EXPLAIN](https://www.postgresql.org/docs/current/sql-explain.html) — ANALYZE and BUFFERS for the perf branch; ANALYZE executes the statement.
+Listed in `references/fontes.md` (for maintainers).
