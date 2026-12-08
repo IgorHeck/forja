@@ -1,0 +1,6 @@
+design-ui is an original, merged work. It adapts ideas and structure from:
+- Impeccable by Paul Bakaus (https://github.com/pbakaus/impeccable), Apache License 2.0: surface modes, sub-command playbooks, craft floor.
+- Hallmark by Nutlope (https://github.com/Nutlope/hallmark), MIT License: the quality floor.
+- ui-ux-pro-max-skill by nextlevelbuilder (https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), MIT License: style-bank idea and priority order.
+- frontend-design by Anthropic (https://github.com/anthropics/skills), Apache License 2.0: subject-grounded design and plan-review-build process.
+Text was rewritten, merged and changed for the forja plugin; no upstream file is copied. Apache-2.0 sources: changes were made.

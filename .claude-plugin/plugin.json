@@ -1,0 +1,13 @@
+{
+  "name": "forja",
+  "displayName": "Forja",
+  "version": "0.1.0",
+  "description": "Igor's unified plugin: departments of skills for building systems end to end, coordinated by the diretor skill (review a whole system or plan a new one), plus mentor (Opus) and explorador (Haiku) agents.",
+  "author": {
+    "name": "Igor Henrique Heck",
+    "url": "https://github.com/IgorHeck"
+  },
+  "repository": "https://github.com/IgorHeck/forja",
+  "license": "MIT",
+  "keywords": ["skills", "orchestration", "saas", "lgpd", "brasil", "architecture", "devops"]
+}

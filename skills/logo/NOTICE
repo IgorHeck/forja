@@ -1,0 +1,3 @@
+This skill adapts "logo-design-skill" by kaankiziltug (https://github.com/kaankiziltug/logo-design-skill), MIT License, Copyright (c) 2026 kaankiziltug.
+The files in references/ (except LICENSE-logo-design-skill.txt, TRADEMARKS.md and the forja-written ones), scripts/ and templates/ are copied from that project; the licence text is in references/LICENSE-logo-design-skill.txt.
+The 1,400-logo SVG library of the upstream project is NOT included: those logos are trademarks of their owners (see references/TRADEMARKS.md).

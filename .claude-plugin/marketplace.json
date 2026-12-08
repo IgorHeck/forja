@@ -1,0 +1,7 @@
+{
+  "name": "forja",
+  "owner": { "name": "Igor Henrique Heck" },
+  "plugins": [
+    { "name": "forja", "source": "./", "description": "Departamentos de skills coordenados pelo diretor para revisar e planejar sistemas." }
+  ]
+}
